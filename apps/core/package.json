@@ -16,7 +16,7 @@
     "@witness/detector": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.0",
     "hono": "4.13.16",
-    "postal-mime": "4.0.8",
+    "postal-mime": "4.2.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
