@@ -14,8 +14,8 @@
   },
   "dependencies": {
     "@witness/detector": "workspace:*",
-    "@modelcontextprotocol/sdk": "1.32.0",
-    "hono": "4.13.16",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "hono": "4.13.23",
     "postal-mime": "4.0.8",
     "zod": "4.6.7"
   },
