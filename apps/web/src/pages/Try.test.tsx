@@ -4,15 +4,15 @@ import { renderApp } from '../test/render';
 import { SAMPLES, check } from './Try';
 
 describe('Try it, no account', () => {
-  it('opens without signing in and keeps the crisis line in view', () => {
+  it('opens without signing in and keeps the crisis line in view', async () => {
     renderApp('/try');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('See what Witness would keep.');
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('See what Witness would keep.');
     expect(screen.getAllByRole('link', { name: '988' }).length).toBeGreaterThan(0);
   });
 
-  it('keeps a kind sample word for word', () => {
+  it('keeps a kind sample word for word', async () => {
     renderApp('/try');
-    fireEvent.click(screen.getByRole('button', { name: 'A thank-you text' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'A thank-you text' }));
     expect(screen.getByRole('heading', { name: 'Witness would keep this.' })).toBeInTheDocument();
     expect(screen.getByRole('article', { name: /example/i })).toHaveTextContent(SAMPLES[0]!.text);
   });
@@ -26,10 +26,10 @@ describe('Try it, no account', () => {
     expect(check(SAMPLES[4]!.text).kind).toBe('skip');
   });
 
-  it('checks what the visitor pastes, and only shows exact words', () => {
+  it('checks what the visitor pastes, and only shows exact words', async () => {
     renderApp('/try');
     const text = 'I am so proud of you for finishing that course. You worked so hard for it.';
-    fireEvent.change(screen.getByLabelText('The message, as it was sent'), { target: { value: text } });
+    fireEvent.change(await screen.findByLabelText('The message, as it was sent'), { target: { value: text } });
     fireEvent.click(screen.getByRole('button', { name: 'Check it' }));
     const card = screen.getByRole('article', { name: /example/i });
     expect(text).toContain(card.querySelector('blockquote')?.textContent?.replace(/^“|”$/g, '').trim() ?? '');

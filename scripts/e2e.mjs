@@ -219,9 +219,14 @@ try {
     const assets = join(ROOT, 'apps/web/dist/assets');
     const js = readdirSync(assets).filter((f) => f.endsWith('.js'));
     const bundle = js.map((f) => readFileSync(join(assets, f), 'utf8')).join('\n');
-    const kb = Math.round(Buffer.byteLength(bundle) / 1024);
-    log(`  web bundle ${kb} kB in ${js.length} file(s)`);
-    assert(kb < 400, 'web bundle stays under 400 kB');
+    const kbOf = (f) => statSync(join(assets, f)).size / 1024;
+    const entry = js.filter((f) => f.startsWith('index-'));
+    const entryKb = Math.round(entry.reduce((sum, f) => sum + kbOf(f), 0));
+    const laterKb = Math.round(js.filter((f) => !entry.includes(f)).reduce((sum, f) => sum + kbOf(f), 0));
+    log(`  web bundle ${entryKb} kB to open the app, ${laterKb} kB more for pages loaded when opened (${js.length} files)`);
+    assert(entry.length === 1, 'the web build has one entry bundle');
+    assert(entryKb < 400, 'the bundle every visitor downloads stays under 400 kB');
+    assert(laterKb < 150, 'pages loaded when opened (Setup, Try it, the word list) add under 150 kB');
     // (The privacy page names Anthropic in prose; the SDK would bring its API host and headers.)
     assert(!/api\.anthropic\.com|anthropic-version|@anthropic-ai/.test(bundle), 'the web bundle carries no model SDK');
     assert(bundle.includes('proud of you') && bundle.includes('-from:me'), 'the web bundle has the Gmail filter terms from lexicon.json');
