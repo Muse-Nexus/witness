@@ -1182,3 +1182,22 @@
   margin: 0;
   color: var(--fg);
 }
+
+/* Try it, no account */
+.try-page__samples {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-4, 1rem) 0;
+  flex-wrap: wrap;
+}
+.try-page__form {
+  display: grid;
+  gap: var(--space-3, 0.75rem);
+  margin-bottom: var(--space-5, 1.5rem);
+}
+.try-page__result {
+  margin-bottom: var(--space-6, 2rem);
+}
+.try-page__result .quote-card {
+  max-width: 36rem;
+}

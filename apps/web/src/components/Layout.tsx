@@ -31,6 +31,7 @@ export function SiteHeader() {
           <Link to="/#how" className="nav__link nav__link--wide">
             How it works
           </Link>
+          <NavLink to="/try">Try it</NavLink>
           <NavLink to="/safety">Safety</NavLink>
           <NavLink to="/privacy">Privacy</NavLink>
           <a className="nav__link nav__link--wide" href={LINKS.repo} rel="noopener noreferrer">

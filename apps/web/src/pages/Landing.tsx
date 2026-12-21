@@ -67,8 +67,8 @@ export function Landing() {
               <Link to="/signin" className="btn btn--primary">
                 Start <span aria-hidden="true">→</span>
               </Link>
-              <Link to="/#how" className="btn btn--ghost">
-                How it works
+              <Link to="/try" className="btn btn--ghost">
+                Try it, no account
               </Link>
             </div>
           </div>

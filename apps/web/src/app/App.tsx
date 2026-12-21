@@ -10,6 +10,7 @@ import { Safety } from '../pages/Safety';
 import { Settings } from '../pages/Settings';
 import { CheckEmail, SignIn } from '../pages/SignIn';
 import { Setup } from '../pages/setup/Setup';
+import { Try } from '../pages/Try';
 import { Routes, type Route } from './router';
 import { RequireSession } from './session';
 
@@ -21,6 +22,7 @@ export const ROUTES: Route[] = [
   { path: '/check-email', render: () => <CheckEmail /> },
   { path: '/privacy', render: () => <Privacy /> },
   { path: '/safety', render: () => <Safety /> },
+  { path: '/try', render: () => <Try /> },
   { path: '/app', render: signedIn(<Home />) },
   { path: '/app/maybe', render: signedIn(<Maybe />) },
   { path: '/app/setup', render: signedIn(<Setup />) },
