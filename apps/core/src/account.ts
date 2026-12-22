@@ -11,6 +11,7 @@ import { all, run } from './store/db.js';
 import { exportPage } from './store/items.js';
 import { getRhythm } from './store/rhythm.js';
 import { listBlockedSenders } from './store/senders.js';
+import { getSocialLink } from './store/social.js';
 import { listTokens, tokenInfo } from './store/tokens.js';
 import { getUserById, type UserRow } from './store/users.js';
 
@@ -37,10 +38,11 @@ function streamOf(chunks: AsyncGenerator<string>): ReadableStream<Uint8Array> {
 export function exportStream(env: AppEnv, cfg: Config, keyring: Keyring, user: UserRow, now: number): ReadableStream<Uint8Array> {
   async function* chunks(): AsyncGenerator<string> {
     const db = env.DB;
-    const [rhythm, addresses, tokens, blocked, deliveries] = await Promise.all([
+    const [rhythm, addresses, tokens, social, blocked, deliveries] = await Promise.all([
       getRhythm(db, user.id, user.timezone, now),
       listAddresses(db, user.id),
       listTokens(db, user.id),
+      getSocialLink(db, user.id),
       listBlockedSenders(db, user.id),
       all<{ id: string; item_id: string | null; channel: string; sent_at: number; status: string; feedback: string | null }>(
         db.prepare('SELECT id, item_id, channel, sent_at, status, feedback FROM deliveries WHERE user_id = ?1 ORDER BY sent_at').bind(user.id),
@@ -67,6 +69,7 @@ export function exportStream(env: AppEnv, cfg: Config, keyring: Keyring, user: U
       },
       addresses: addresses.map((a) => ({ address: a.address, verifiedAt: a.verified_at })),
       assistantsAndDevices: tokens.map(tokenInfo),
+      socialFanout: social ? { connectedAt: social.created_at, lastEventAt: social.last_event_at } : null,
       // Keyed hashes plus the display name the person saw when they blocked them.
       blockedSenders: await Promise.all(
         blocked.map(async (b) => ({ senderKey: b.sender_key, label: await keyring.decryptOptional(user.id, b.label_ct), createdAt: b.created_at })),
@@ -108,6 +111,7 @@ const USER_TABLES = [
   'inbound_events',
   'pending_confirmations',
   'tokens',
+  'social_links',
   'sessions',
   'user_addresses',
 ] as const;

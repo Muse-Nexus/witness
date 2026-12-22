@@ -1,47 +1,22 @@
 /*
  * Muse Nexus brand tokens (docs/dev/SPEC.md §4).
- * Dark is the default. Light follows prefers-color-scheme, or `data-theme="light"` on <html>.
- * Components use the role tokens (--bg, --fg, --rule…), never raw palette values.
+ * Light is the default. Dark follows prefers-color-scheme, or `data-theme="dark"` on <html>,
+ * and is deep lagoon, never black. Components use the role tokens (--bg, --fg, --rule…),
+ * not raw palette values.
+ *
+ * The five colours are paper and paint, never text: words are lagoon (or --coral-ink and
+ * --sea-ink where a word needs a colour), so they stay readable on all of them.
  */
 
 :root {
-  color-scheme: dark;
-
   /* Palette */
-  --ink: oklch(0% 0 0);
-  --cream: oklch(96.5% 0.016 90);
-  --coral: oklch(71% 0.17 25);
-  --coral-foreground: oklch(8% 0 0);
-  --lavender: oklch(78% 0.07 300);
-  --mist: oklch(87% 0.025 240);
-  --moss: oklch(58% 0.06 145);
-  --seafoam: oklch(82% 0.07 185);
-  --teal: oklch(60% 0.07 185);
-
-  /* Roles */
-  --bg: var(--ink);
-  --fg: var(--cream);
-  --fg-muted: color-mix(in oklab, var(--cream) 72%, var(--ink));
-  --fg-faint: color-mix(in oklab, var(--cream) 58%, var(--ink));
-  --surface: color-mix(in oklab, var(--cream) 4.5%, var(--ink));
-  --surface-2: color-mix(in oklab, var(--cream) 9%, var(--ink));
-  --field: color-mix(in oklab, var(--cream) 3%, var(--ink));
-  --code: color-mix(in oklab, var(--cream) 2%, var(--ink));
-  --rule: color-mix(in oklab, var(--cream) 14%, transparent);
-  --rule-strong: color-mix(in oklab, var(--cream) 26%, transparent);
-  --focus: var(--coral);
-  --glow-teal: color-mix(in oklab, var(--teal) 26%, transparent);
-  --glow-coral: color-mix(in oklab, var(--coral) 14%, transparent);
-  --shadow-card: 0 1px 0 color-mix(in oklab, var(--cream) 7%, transparent) inset, 0 40px 90px -50px rgb(0 0 0 / 0.9);
-  --shadow-pop: 0 24px 60px -20px rgb(0 0 0 / 0.75);
-
-  /* The contrasting band: cream on a dark page, ink on a light one. */
-  --band-bg: var(--cream);
-  --band-fg: oklch(15% 0.012 60);
-  --band-muted: oklch(38% 0.012 60);
-  --band-rule: color-mix(in oklab, oklch(15% 0.012 60) 14%, transparent);
-  --band-coral: #ad4238;
-  --band-seafoam: #27665c;
+  --coral: #ff8379;
+  --aqua: #85ced1;
+  --orange-pop: #ff9a3c;
+  --illuminating: #f5df4d;
+  --seafoam: #a8ddbd;
+  --lagoon: #123b40;
+  --coral-foreground: var(--lagoon);
 
   /* Type */
   --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
@@ -60,59 +35,156 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Light theme. Declared twice because CSS cannot OR a media query with a selector. */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) {
-    color-scheme: light;
-    --coral: #ad4238;
-    --coral-foreground: #f7f0e3;
-    --seafoam: #27665c;
-    --bg: var(--cream);
-    --fg: oklch(16% 0.012 60);
-    --fg-muted: color-mix(in oklab, oklch(16% 0.012 60) 76%, var(--cream));
-    --fg-faint: color-mix(in oklab, oklch(16% 0.012 60) 64%, var(--cream));
-    --surface: color-mix(in oklab, white 55%, var(--cream));
-    --surface-2: color-mix(in oklab, white 80%, var(--cream));
-    --field: color-mix(in oklab, white 60%, var(--cream));
-    --code: color-mix(in oklab, oklch(16% 0.012 60) 4%, var(--cream));
-    --rule: color-mix(in oklab, oklch(16% 0.012 60) 14%, transparent);
-    --rule-strong: color-mix(in oklab, oklch(16% 0.012 60) 26%, transparent);
-    --glow-teal: color-mix(in oklab, var(--teal) 16%, transparent);
-    --glow-coral: color-mix(in oklab, #ad4238 5%, transparent);
-    --shadow-card: 0 1px 2px rgb(60 40 10 / 0.05), 0 18px 44px -32px rgb(60 40 10 / 0.3);
-    --shadow-pop: 0 20px 50px -20px rgb(60 40 10 / 0.35);
-    --band-bg: oklch(9% 0.004 60);
-    --band-fg: var(--cream);
-    --band-muted: color-mix(in oklab, var(--cream) 72%, var(--ink));
-    --band-rule: color-mix(in oklab, var(--cream) 14%, transparent);
-    --band-coral: oklch(71% 0.17 25);
-    --band-seafoam: oklch(82% 0.07 185);
+:root {
+  color-scheme: light;
+
+  /* Roles */
+  --bg: #f6fbf9;
+  --fg: #123b40;
+  --fg-muted: #406165;
+  --fg-faint: #58757a;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --field: #ffffff;
+  --code: #eaf5f3;
+  --rule: color-mix(in srgb, #123b40 15%, transparent);
+  --rule-strong: color-mix(in srgb, #123b40 30%, transparent);
+  --coral-ink: #a93b2b;
+  --sea-ink: #1a6a6c;
+  --focus: #1a6a6c;
+  --callout: #ffe9e5;
+  --shadow-card: 0 1px 2px rgb(18 59 64 / 0.06), 0 14px 30px -22px rgb(18 59 64 / 0.35);
+  --shadow-pop: 0 18px 44px -18px rgb(18 59 64 / 0.4);
+
+  /* Whole areas of colour: the landing hero, the band and the footer. */
+  --hero-bg: var(--aqua);
+  --hero-fg-muted: #1f474c;
+  --band-bg: #ffd5ad;
+  --band-fg: var(--lagoon);
+  --band-muted: #2b4e50;
+  --band-rule: color-mix(in srgb, var(--lagoon) 24%, transparent);
+  --footer-bg: #cfecdb;
+  --photo-filter: none;
+  --hero-shade: none;
+
+  /* Notes: the paper a kept thing sits on (lib/noteColor.ts chooses which). */
+  --note-coral: #ffbfb5;
+  --note-aqua: #bce4e6;
+  --note-orange: #ffd5ad;
+  --note-yellow: #faed9d;
+  --note-seafoam: #cfecdb;
+  --note-plain: #ffffff;
+  --note-muted: #2b5055;
+  --note-coral-ink: #8f2f21;
+  --note-sea-ink: #14585a;
+  --note-rule: color-mix(in srgb, #123b40 20%, transparent);
+
+  /* Blocks: the top of each signed-in page, and the page behind each setup step (data-top, data-paint). */
+  --block-coral: #ff8379;
+  --block-aqua: #85ced1;
+  --block-orange: #ff9a3c;
+  --block-yellow: #f5df4d;
+  --block-seafoam: #a8ddbd;
+  --block-muted: #143d42;
+}
+
+/* Dark theme. Declared twice because CSS cannot OR a media query with a selector. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --bg: #0f2f34;
+    --fg: #eaf6f2;
+    --fg-muted: #b1c2c1;
+    --fg-faint: #99adad;
+    --surface: #183e44;
+    --surface-2: #1f484e;
+    --field: #143940;
+    --code: #143940;
+    --rule: color-mix(in srgb, #eaf6f2 16%, transparent);
+    --rule-strong: color-mix(in srgb, #eaf6f2 32%, transparent);
+    --coral-ink: #ffa294;
+    --sea-ink: #8fd6cf;
+    --focus: #f5df4d;
+    --callout: #38454a;
+    --shadow-card: 0 14px 30px -22px rgb(0 20 24 / 0.7);
+    --shadow-pop: 0 20px 48px -18px rgb(0 20 24 / 0.75);
+
+    --hero-bg: #17484e;
+    --hero-fg-muted: #c3d5d3;
+    --band-bg: #183e44;
+    --band-fg: #eaf6f2;
+    --band-muted: #b9cac8;
+    --band-rule: color-mix(in srgb, #eaf6f2 18%, transparent);
+    --footer-bg: #143940;
+    --photo-filter: brightness(0.72);
+    --hero-shade: linear-gradient(90deg, #123b40 18%, rgb(18 59 64 / 0) 78%), linear-gradient(#123b40e6, rgb(18 59 64 / 0) 26%);
+
+    --note-coral: #74453f;
+    --note-aqua: #2b565b;
+    --note-orange: #74502c;
+    --note-yellow: #5e5a2a;
+    --note-seafoam: #345a55;
+    --note-plain: #183e44;
+    --note-muted: #d8e6e3;
+    --note-coral-ink: #ffdad3;
+    --note-sea-ink: #b5ebe5;
+    --note-rule: color-mix(in srgb, #eaf6f2 22%, transparent);
+
+    --block-coral: #84463d;
+    --block-aqua: #1f6067;
+    --block-orange: #83541d;
+    --block-yellow: #67611f;
+    --block-seafoam: #2f6854;
+    --block-muted: #deece8;
   }
 }
 
-:root[data-theme='light'] {
-  color-scheme: light;
-  --coral: #ad4238;
-  --coral-foreground: #f7f0e3;
-  --seafoam: #27665c;
-  --bg: var(--cream);
-  --fg: oklch(16% 0.012 60);
-  --fg-muted: color-mix(in oklab, oklch(16% 0.012 60) 76%, var(--cream));
-  --fg-faint: color-mix(in oklab, oklch(16% 0.012 60) 64%, var(--cream));
-  --surface: color-mix(in oklab, white 55%, var(--cream));
-  --surface-2: color-mix(in oklab, white 80%, var(--cream));
-  --field: color-mix(in oklab, white 60%, var(--cream));
-  --code: color-mix(in oklab, oklch(16% 0.012 60) 4%, var(--cream));
-  --rule: color-mix(in oklab, oklch(16% 0.012 60) 14%, transparent);
-  --rule-strong: color-mix(in oklab, oklch(16% 0.012 60) 26%, transparent);
-  --glow-teal: color-mix(in oklab, var(--teal) 16%, transparent);
-  --glow-coral: color-mix(in oklab, #ad4238 5%, transparent);
-  --shadow-card: 0 1px 2px rgb(60 40 10 / 0.05), 0 18px 44px -32px rgb(60 40 10 / 0.3);
-  --shadow-pop: 0 20px 50px -20px rgb(60 40 10 / 0.35);
-  --band-bg: oklch(9% 0.004 60);
-  --band-fg: var(--cream);
-  --band-muted: color-mix(in oklab, var(--cream) 72%, var(--ink));
-  --band-rule: color-mix(in oklab, var(--cream) 14%, transparent);
-  --band-coral: oklch(71% 0.17 25);
-  --band-seafoam: oklch(82% 0.07 185);
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0f2f34;
+  --fg: #eaf6f2;
+  --fg-muted: #b1c2c1;
+  --fg-faint: #99adad;
+  --surface: #183e44;
+  --surface-2: #1f484e;
+  --field: #143940;
+  --code: #143940;
+  --rule: color-mix(in srgb, #eaf6f2 16%, transparent);
+  --rule-strong: color-mix(in srgb, #eaf6f2 32%, transparent);
+  --coral-ink: #ffa294;
+  --sea-ink: #8fd6cf;
+  --focus: #f5df4d;
+  --callout: #38454a;
+  --shadow-card: 0 14px 30px -22px rgb(0 20 24 / 0.7);
+  --shadow-pop: 0 20px 48px -18px rgb(0 20 24 / 0.75);
+
+  --hero-bg: #17484e;
+  --hero-fg-muted: #c3d5d3;
+  --band-bg: #183e44;
+  --band-fg: #eaf6f2;
+  --band-muted: #b9cac8;
+  --band-rule: color-mix(in srgb, #eaf6f2 18%, transparent);
+  --footer-bg: #143940;
+  --photo-filter: brightness(0.72);
+  --hero-shade: linear-gradient(90deg, #123b40 18%, rgb(18 59 64 / 0) 78%), linear-gradient(#123b40e6, rgb(18 59 64 / 0) 26%);
+
+  --note-coral: #74453f;
+  --note-aqua: #2b565b;
+  --note-orange: #74502c;
+  --note-yellow: #5e5a2a;
+  --note-seafoam: #345a55;
+  --note-plain: #183e44;
+  --note-muted: #d8e6e3;
+  --note-coral-ink: #ffdad3;
+  --note-sea-ink: #b5ebe5;
+  --note-rule: color-mix(in srgb, #eaf6f2 22%, transparent);
+
+  --block-coral: #84463d;
+  --block-aqua: #1f6067;
+  --block-orange: #83541d;
+  --block-yellow: #67611f;
+  --block-seafoam: #2f6854;
+  --block-muted: #deece8;
 }

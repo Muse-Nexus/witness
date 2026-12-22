@@ -1,7 +1,7 @@
 export type ThemeOverride = 'light' | 'dark';
 
 /**
- * Dark is the default and light follows prefers-color-scheme (see tokens.css).
+ * Light is the default and dark follows prefers-color-scheme (see tokens.css).
  * `?theme=light|dark` pins one for the visit, which is how screenshots are taken.
  */
 export function applyThemeOverride(search: string, root: HTMLElement = document.documentElement): ThemeOverride | null {

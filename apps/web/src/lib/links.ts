@@ -14,6 +14,8 @@ export const LINKS = {
   macDownload: `${REPO_URL}/releases/download/mac-v0.2.2/Witness-0.2.2.dmg`,
   macGuide: repoDoc('docs/guides/mac.md'),
   iphoneGuide: repoDoc('docs/guides/iphone.md'),
+  placesGuide: repoDoc('docs/guides/chats-meetings-social.md'),
+  assistantsGuide: repoDoc('docs/guides/assistants.md'),
   license: repoDoc('LICENSE'),
   studio: 'https://musenexus.studio',
   crisisUS: 'https://988lifeline.org',

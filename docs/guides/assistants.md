@@ -16,6 +16,7 @@ claude.ai cannot connect yet**; that needs OAuth, which is planned (see the
 | `witness_offer` | Asks first: gives your assistant a gentle question to ask you | No |
 | `witness_reveal` | Shows one thing you kept, only after you say yes to that question | Yes, one thing |
 | `witness_search` | Finds things you kept when you ask it to find something. **Off unless you turn it on** when you create the key | Yes, when you ask |
+| `witness_gather` | Sends in kind things it found on its own, in places you turned on. **Off unless you turn it on** | No. What it finds waits in Maybe |
 | `witness_add` | Keeps something you want kept, labeled "Added by" the key's name | No. It answers every add the same way, so it never says whether something was kept |
 | `witness_pause` | Pauses Witness for 1 to 90 days: no Witness emails, and your assistant does not ask | No |
 
@@ -115,6 +116,41 @@ A client that only runs local (stdio) servers can use a bridge such as the
 open-source `mcp-remote` package. Connectors in the claude.ai apps need OAuth,
 which Witness does not support yet; it is planned (see the
 [roadmap](../../ROADMAP.md)).
+
+## Let it look on its own
+
+If your assistant can already read your chats, meetings or social messages, it
+can look there for kind things people said to you. This is off until you turn it
+on, one place at a time:
+
+1. Open **Settings → Assistants and devices**, and open **Let it look for kind
+   things on its own** under the assistant.
+2. Turn on the places you want: social media, chat apps, meetings, voice memos
+   and recordings, notes, or email.
+3. Make sure the assistant itself is connected to that app. Witness does not
+   connect it for you.
+4. Copy the words Witness gives you and paste them to your assistant. If it can
+   run things on a schedule, once a week is plenty.
+
+**What Witness enforces itself:**
+
+- Only the places you turned on are accepted, and turning one off works at once.
+- Everything it finds waits in Maybe. It is never saved, emailed or offered until
+  you choose **Keep**.
+- What does not read as kind is dropped, and the same message is never added
+  twice.
+- The answer is always the same, so the assistant never learns what was kept.
+- Each one is labeled **Found by** and the assistant's name. Words from meetings
+  and recordings also say **Written down from speech**.
+
+**What it relies on the assistant for:** Witness cannot see the original, so it
+cannot check that the words are exact. The assistant is told to copy them, never
+to send a summary or your own words, and to leave out anything it is unsure of.
+Assistants make mistakes, so read one before you keep it.
+
+To look, the assistant has to read those places, and what it reads goes to its
+provider under that provider's terms. If you would rather it did not, bring in
+[a file](chats-meetings-social.md) instead: your browser reads that by itself.
 
 ## 3. Check it
 

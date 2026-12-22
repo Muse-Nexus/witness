@@ -128,12 +128,42 @@ export function PublicPage({ children, className }: { children: ReactNode; class
   );
 }
 
-export function AppPage({ children, className }: { children: ReactNode; className?: string }) {
+/** The five colours, for blocks behind words. */
+export type Paint = 'coral' | 'aqua' | 'orange' | 'yellow' | 'seafoam';
+
+/**
+ * A signed-in page. Give it `top` and `block` for a page that opens with a block of colour
+ * running up through the header, or `paint` to colour the whole page behind white cards.
+ */
+export function AppPage({
+  children,
+  className,
+  block,
+  top,
+  paint,
+}: {
+  children: ReactNode;
+  className?: string;
+  block?: Paint;
+  top?: ReactNode;
+  paint?: Paint;
+}) {
   return (
-    <div className="page page--app">
+    <div className="page page--app" data-top={top ? block : undefined} data-paint={paint}>
       <SkipLink />
       <AppHeader />
-      <Main className={className}>{children}</Main>
+      <Main className={top ? undefined : className}>
+        {top ? (
+          <>
+            <div className="page-top">
+              <div className="container">{top}</div>
+            </div>
+            <div className={className}>{children}</div>
+          </>
+        ) : (
+          children
+        )}
+      </Main>
       <Footer />
     </div>
   );

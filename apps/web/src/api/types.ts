@@ -67,6 +67,35 @@ export interface NewItem {
   image?: ImageUpload;
 }
 
+/** One thing the person chose on the import page: `POST /api/v1/capture` with `reviewed`. */
+export interface NewImport {
+  sourceType: 'import';
+  reviewed: true;
+  text: string;
+  fromName?: string;
+  occurredAt?: number;
+  sourceLabel: string;
+  /** Made from the words, so bringing the same chat in again adds nothing twice. */
+  sourceRef: string;
+  threadKind: 'direct' | 'group';
+  /** Written down from speech by software. */
+  transcribed?: boolean;
+}
+
+export interface ImportResult {
+  status: 'saved' | 'maybe' | 'excluded' | 'duplicate' | 'blocked';
+  id?: string;
+}
+
+/** The person's link to Social Fanout, or null. */
+export interface SocialConnection {
+  connectedAt: number;
+  lastEventAt: number | null;
+}
+
+/** Where an assistant may look on its own. Each is a `gather:<source>` scope; core's GATHER_SOURCES. */
+export type GatherSource = 'social' | 'chats' | 'meetings' | 'recordings' | 'notes' | 'email';
+
 export interface ItemPatch {
   status?: ItemStatus;
   /** null puts the item back to unsorted: it then shows no kind. */
