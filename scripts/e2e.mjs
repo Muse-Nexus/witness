@@ -325,8 +325,8 @@ try {
     ]) {
       const { status, html, title } = await get(path);
       assert(status === 200 && html.includes(words), `${path} has its words in the HTML`);
-      assert(html.includes(`<link rel="canonical" href="https://witness.musenexus.studio${path}" />`), `${path} names its own address`);
-      assert(/<meta name="description" content="[^"]{70,170}"/.test(html) && !html.includes('noindex'), `${path} has a description and may be indexed`);
+      assert(html.includes(`rel="canonical" href="https://witness.musenexus.studio${path}" />`), `${path} names its own address`);
+      assert(/<meta data-head="[^"]+" name="description" content="[^"]{70,170}"/.test(html) && !html.includes('noindex'), `${path} has a description and may be indexed`);
       assert(/call or text (<!-- -->)?<a href="tel:988">988/.test(html), `${path} has the crisis line without JavaScript`);
       titles.add(title);
     }
@@ -346,6 +346,11 @@ try {
       await page.waitForText('988');
       page.assertClean(path);
     }
+    // Moving on from a page leaves none of its address or description behind.
+    await page.goto(`${ORIGIN}/safety`);
+    await page.click('Sign in');
+    await page.waitForText('Sign in with your email.');
+    assert((await page.eval(`document.head.querySelectorAll('[data-head]').length + ':' + document.querySelector('meta[name=robots]')?.content`)) === '0:noindex', 'sign-in, reached by a link, is kept out of search');
     await page.goto(`${ORIGIN}/try`);
     await page.click('A thank-you text');
     await page.waitForText('Witness would keep this.');

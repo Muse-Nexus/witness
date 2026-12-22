@@ -59,6 +59,7 @@ function structuredData(path, meta) {
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 }
 
+/** Marked with the page it is about, so the app can drop it when someone moves on (src/lib/useTitle.ts). */
 function publicHead(path, meta) {
   const [title, description, url, image] = [meta.title, meta.description, urlOf(path), urlOf('/og.png')].map(escape);
   return [
@@ -79,7 +80,9 @@ function publicHead(path, meta) {
     `<meta property="og:image:alt" content="${escape(IMAGE_ALT)}" />`,
     '<meta name="twitter:card" content="summary_large_image" />',
     `<script type="application/ld+json">${structuredData(path, meta)}</script>`,
-  ].join('\n    ');
+  ]
+    .map((tag) => (tag.startsWith('<title>') ? tag : tag.replace(/^<\w+/, (open) => `${open} data-head="${escape(path)}"`)))
+    .join('\n    ');
 }
 
 const privateHead = (title) => `<title>${escape(title)}</title>\n    <meta name="robots" content="noindex" />`;

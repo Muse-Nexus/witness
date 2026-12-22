@@ -12,8 +12,7 @@ const EXAMPLE: QuoteCardItem = {
   quote:
     'I never said it properly, so here it is. Those Sunday calls last winter got me through. Thank you for checking on me, every single week.',
   fromName: 'Noa',
-  // Noon, so it is the same day in the page written at build time and in the reader's time zone.
-  occurredAt: Date.UTC(2026, 0, 12, 12),
+  occurredAt: Date.UTC(2026, 0, 12),
   sourceLabel: 'iMessage',
   sourceType: 'text',
   category: 'gratitude',
