@@ -317,33 +317,33 @@
 
 /* ---------- Home ---------- */
 
-/* The top of a signed-in page: one block of colour, header included. */
-.page--app[data-top='coral'],
+/* The top of a page: one block of colour, header included. */
+.page[data-top='coral'],
 [data-block='coral'] {
   --block: var(--block-coral);
 }
 
-.page--app[data-top='aqua'],
+.page[data-top='aqua'],
 [data-block='aqua'] {
   --block: var(--block-aqua);
 }
 
-.page--app[data-top='orange'],
+.page[data-top='orange'],
 [data-block='orange'] {
   --block: var(--block-orange);
 }
 
-.page--app[data-top='yellow'],
+.page[data-top='yellow'],
 [data-block='yellow'] {
   --block: var(--block-yellow);
 }
 
-.page--app[data-top='seafoam'],
+.page[data-top='seafoam'],
 [data-block='seafoam'] {
   --block: var(--block-seafoam);
 }
 
-.page--app[data-top] .site-header,
+.page[data-top] .site-header,
 .page-top {
   --fg-muted: var(--block-muted);
   --fg-faint: var(--block-muted);
@@ -358,7 +358,7 @@
 }
 
 /* The coral period stays, deep enough to see on every colour. */
-.page--app[data-top] .wordmark__dot {
+.page[data-top] .wordmark__dot {
   color: var(--note-coral-ink);
 }
 
@@ -1320,6 +1320,81 @@
 .crisis-box p {
   margin: 0;
   color: var(--fg);
+}
+
+/* Try it, no account ------------------------------------------------------ */
+
+.try-page {
+  padding-bottom: var(--section);
+}
+
+.try-page__top {
+  max-width: 44rem;
+}
+
+.try-page__top .lede {
+  margin-top: 1rem;
+}
+
+/* Half on the colour, like the box on Bring in. */
+.try-page__desk {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+  margin-top: -2.25rem;
+  padding: 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+@media (min-width: 60rem) {
+  .try-page__desk {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    min-height: 24rem;
+    padding: 2.25rem;
+  }
+}
+
+.try-page__form {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+}
+
+.try-page__samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.try-page__result h2 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.try-page__result p + .quote-card,
+.try-page__result h2 + p {
+  margin-top: 0.6rem;
+}
+
+.try-page__result .quote-card {
+  margin-top: 1.25rem;
+}
+
+.try-page__hint {
+  color: var(--fg-muted);
+}
+
+.try-page__about {
+  max-width: 44rem;
+  margin-top: 3rem;
 }
 
 /* Bring in a chat or a transcript ---------------------------------------- */
