@@ -259,20 +259,20 @@ be small and still useful.
 
 ---
 
-## 11. A light social preview image
+## 11. A dark social preview image
 
 **Labels:** `good first issue`, `design`, `brand`
 
 **Context.** Links to Witness unfurl with `apps/web/public/og.png` (1200 × 630,
-dark), rendered from `apps/web/brand/og.html` by `apps/web/scripts/brand.mjs`
-(`bun run brand` in `apps/web`). There is no light variant yet.
+light), rendered from `apps/web/brand/og.html` by `apps/web/scripts/brand.mjs`
+(`bun run brand` in `apps/web`). There is no dark variant yet.
 
 **Acceptance criteria**
 
-- A light variant in `apps/web/brand/` (cream background, black text, the
-  `MUSE NEXUS` eyebrow over `Witness.` in Fraunces with the light-mode coral
-  period, and the tagline "A witness to your life."), rendered by the same
-  script to a second file.
+- A dark variant in `apps/web/brand/` (deep lagoon background, never black, the
+  `MUSE NEXUS` eyebrow over `Witness.` in Fraunces with the coral period, and
+  the tagline "A witness to your life."), rendered by the same script to a
+  second file.
 - Any sample quote is clearly labeled "Example" and is obviously fictional.
 - Text is legible at small sizes. Files are optimized.
 - Fonts used under their licenses (Fraunces and Inter are under the SIL Open

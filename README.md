@@ -28,7 +28,7 @@ chose while you were doing well.
    [Privacy](docs/PRIVACY.md)), open source, self-hostable. Download or delete
    everything at any time.
 
-![Witness home screen in dark mode, showing synthetic example evidence](docs/assets/screens/home-desktop-dark.png)
+![Witness home screen, showing synthetic example evidence as coloured paper notes](docs/assets/screens/home-desktop-light.png)
 
 ## Status
 

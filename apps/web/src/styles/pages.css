@@ -2,121 +2,98 @@
 
 /* ---------- Landing ---------- */
 
+/* The photograph runs behind the header too, so the page opens in one field of aqua. */
+.page--public:has(.hero) {
+  background: var(--bg);
+}
+
+.page--public:has(.hero) .site-header,
+.hero {
+  --fg-muted: var(--hero-fg-muted);
+}
+
 .hero {
   position: relative;
-  isolation: isolate;
-  padding-block: clamp(3rem, 9vw, 8rem) clamp(4rem, 9vw, 7rem);
+  display: flex;
+  align-items: center;
+  min-height: min(44rem, 82vh);
+  margin-top: -84px;
+  padding-block: calc(84px + 3rem) 5rem;
+  background: var(--hero-bg);
 }
 
-.hero::before {
+.hero__picture,
+.hero__picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero__picture img {
+  object-fit: cover;
+  object-position: 100% 50%;
+  filter: var(--photo-filter);
+}
+
+.hero__picture::after {
   content: '';
   position: absolute;
-  inset: -84px 0 -35%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(34% 44% at 76% 36%, var(--glow-teal), transparent 72%),
-    radial-gradient(26% 30% at 4% 62%, var(--glow-coral), transparent 70%);
-  /* Fade out instead of stopping at the section edge. */
-  mask-image: linear-gradient(to bottom, black 55%, transparent);
+  inset: 0;
+  background: var(--hero-shade);
 }
 
-.hero__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-  align-items: center;
-  gap: clamp(2.5rem, 6vw, 6rem);
+.hero > .container {
+  position: relative;
+}
+
+.hero .btn--ghost {
+  border-color: var(--fg);
+  color: var(--fg);
+}
+
+.hero__text {
+  max-width: 36rem;
 }
 
 .hero .display {
-  margin-top: 1.75rem;
+  margin-top: 1.25rem;
 }
 
-.hero .display em {
+.hero__line {
   display: block;
 }
 
 .hero__lede {
-  margin-top: 2rem;
-  max-width: 31rem;
+  margin-top: 1.75rem;
+  max-width: 29rem;
 }
 
 .hero .button-row {
   margin-top: 2.25rem;
 }
 
-.hero__art {
-  position: relative;
-  justify-self: end;
+/* What arrives: the subject line, then the note. */
+.arrival {
   width: 100%;
   max-width: 470px;
-}
-
-.constellation {
-  position: absolute;
-  inset: -22% -18% -18% -24%;
-  z-index: -1;
-  width: auto;
-  height: auto;
-  pointer-events: none;
-  color: var(--teal);
+  justify-self: end;
 }
 
 .delivery-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  margin-bottom: 1rem;
-  padding: 0.45rem 0.95rem;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-pill);
-  background: color-mix(in oklab, var(--bg) 70%, transparent);
-  backdrop-filter: blur(10px);
+  margin-bottom: 0.9rem;
   color: var(--fg-muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .delivery-chip__dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--coral);
-  box-shadow: 0 0 0 4px color-mix(in oklab, var(--coral) 18%, transparent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero__text > *,
-  .hero__art {
-    animation: rise 0.9s var(--ease) both;
-  }
-
-  .hero__text > :nth-child(2) {
-    animation-delay: 0.06s;
-  }
-
-  .hero__text > :nth-child(3) {
-    animation-delay: 0.12s;
-  }
-
-  .hero__text > :nth-child(4) {
-    animation-delay: 0.18s;
-  }
-
-  .hero__art {
-    animation-delay: 0.24s;
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 .section {
@@ -126,12 +103,12 @@
 .section__head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 1.5rem clamp(2rem, 6vw, 6rem);
-  margin-top: 1.5rem;
+  align-items: center;
+  gap: 2.5rem clamp(2rem, 6vw, 6rem);
 }
 
 .section__intro {
+  margin-top: 1.5rem;
   max-width: 30rem;
   color: var(--fg-muted);
   font-size: 1.0625rem;
@@ -148,18 +125,18 @@
 
 .beat {
   padding-top: 1.5rem;
-  border-top: 1px solid var(--rule);
+  border-top: 6px solid var(--coral);
 }
 
-.beat__num {
-  color: var(--coral);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
+.beat:nth-child(2) {
+  border-top-color: var(--illuminating);
+}
+
+.beat:nth-child(3) {
+  border-top-color: var(--seafoam);
 }
 
 .beat__title {
-  margin-top: 1.25rem;
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem);
   font-weight: 400;
@@ -172,14 +149,11 @@
   color: var(--fg-muted);
 }
 
-/* A band in the opposite theme, echoing the studio site's cream sections. */
+/* A band of orange pop, thinned. */
 .band {
   --fg: var(--band-fg);
   --fg-muted: var(--band-muted);
   --rule: var(--band-rule);
-  --coral: var(--band-coral);
-  --seafoam: var(--band-seafoam);
-  --focus: var(--band-coral);
   margin-top: var(--section);
   padding-block: clamp(4rem, 9vw, 7.5rem);
   background: var(--band-bg);
@@ -192,8 +166,12 @@
   gap: clamp(2.5rem, 6vw, 6rem);
 }
 
-.band .display-md {
-  margin-top: 1.5rem;
+.band__photo {
+  width: 100%;
+  height: auto;
+  margin-top: 2.25rem;
+  border-radius: var(--radius-lg);
+  filter: var(--photo-filter);
 }
 
 .sources {
@@ -228,10 +206,6 @@
   gap: 1.5rem clamp(2.5rem, 6vw, 6rem);
 }
 
-.honest > .eyebrow {
-  grid-column: 1 / -1;
-}
-
 .honest__body {
   display: flex;
   flex-direction: column;
@@ -242,9 +216,8 @@
 
 .crisis-callout {
   padding: 1.1rem 1.25rem;
-  border-left: 2px solid var(--coral);
-  background: color-mix(in oklab, var(--coral) 6%, transparent);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--callout);
+  border-radius: var(--radius-sm);
   color: var(--fg);
 }
 
@@ -252,7 +225,7 @@
 .crisis-box a {
   color: var(--fg);
   font-weight: 500;
-  text-decoration-color: var(--coral);
+  text-decoration-color: var(--coral-ink);
   /* A thumb-sized target (44 px) without moving the text around it. */
   display: inline-block;
   min-width: 44px;
@@ -269,14 +242,43 @@
 }
 
 @media (max-width: 900px) {
-  .hero__grid,
   .section__head,
   .band__grid,
   .honest {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .hero__art {
+  .hero {
+    display: block;
+    min-height: 0;
+    padding-block: calc(84px + 1.5rem) 0;
+  }
+
+  .hero__picture,
+  .hero__picture img {
+    position: static;
+    display: block;
+    height: auto;
+  }
+
+  .hero__picture::after {
+    content: none;
+  }
+
+  .hero__picture {
+    max-width: 30rem;
+    margin: 0.5rem auto 0;
+    /* The picture's aqua and the page's meet without an edge. */
+    mask-image: linear-gradient(to bottom, transparent, black 18%);
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .arrival {
     justify-self: start;
   }
 
@@ -294,9 +296,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .constellation {
-    inset: -12% -30% -10% -10%;
-  }
 }
 
 /* ---------- Sign in ---------- */
@@ -377,7 +376,7 @@
   align-items: center;
   min-height: var(--tap);
   color: var(--fg-muted);
-  text-decoration-color: var(--coral);
+  text-decoration-color: var(--coral-ink);
 }
 
 .source-list__item--link a:hover {
@@ -406,27 +405,25 @@
   padding: 1.1rem 1.25rem 1.1rem 1.5rem;
   border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
-  background: color-mix(in oklab, var(--surface) 55%, transparent);
+  background: var(--surface);
   transition: border-color 0.2s var(--ease);
 }
 
 .add-box:focus-within {
-  border-color: color-mix(in oklab, var(--coral) 55%, transparent);
+  border-color: color-mix(in oklab, var(--coral-ink) 55%, transparent);
 }
 
 .add-box.is-dragging {
   border-style: dashed;
-  border-color: var(--coral);
+  border-color: var(--coral-ink);
   background: color-mix(in oklab, var(--coral) 5%, transparent);
 }
 
 .add-box__title {
   grid-area: title;
   color: var(--fg-muted);
-  font-size: 0.75rem;
+  font-size: 0.9375rem;
   font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
 }
 
 .add-box__quote {
@@ -529,6 +526,10 @@
   font-size: 0.75rem;
 }
 
+.home__find {
+  margin-bottom: 1.75rem;
+}
+
 .gallery {
   margin: 0;
   padding: 0;
@@ -628,7 +629,7 @@
 }
 
 .steps__link[aria-current='step'] {
-  border-left-color: var(--coral);
+  border-left-color: var(--coral-ink);
   color: var(--fg);
 }
 
@@ -641,7 +642,7 @@
 }
 
 .steps__link[aria-current='step'] .steps__num {
-  color: var(--coral);
+  color: var(--coral-ink);
 }
 
 .steps__optional {
@@ -719,7 +720,7 @@
   }
 
   .steps__link[aria-current='step'] {
-    border-bottom-color: var(--coral);
+    border-bottom-color: var(--coral-ink);
   }
 
   .steps__num {
@@ -762,7 +763,7 @@
   height: 2rem;
   border: 1px solid var(--rule-strong);
   border-radius: 50%;
-  color: var(--coral);
+  color: var(--coral-ink);
   font-family: var(--font-display);
   font-style: italic;
   font-size: 1rem;
@@ -797,8 +798,8 @@
 
 .confirm-box--found {
   border-style: solid;
-  border-color: color-mix(in oklab, var(--seafoam) 50%, transparent);
-  background: color-mix(in oklab, var(--seafoam) 6%, transparent);
+  border-color: color-mix(in oklab, var(--sea-ink) 50%, transparent);
+  background: color-mix(in oklab, var(--sea-ink) 6%, transparent);
 }
 
 .confirm-box--found .copy {
@@ -943,7 +944,7 @@
 
 .ask-first__list li::before {
   content: counter(ask);
-  color: var(--coral);
+  color: var(--coral-ink);
   font-family: var(--font-display);
   font-style: italic;
 }
@@ -1017,9 +1018,9 @@
 }
 
 .day input:checked + span[aria-hidden='true'] {
-  border-color: var(--fg);
-  background: var(--fg);
-  color: var(--bg);
+  border-color: transparent;
+  background: var(--aqua);
+  color: var(--lagoon);
 }
 
 .day input:focus-visible + span[aria-hidden='true'] {
@@ -1120,7 +1121,7 @@
   align-items: flex-start;
   gap: 1rem;
   padding: 1.35rem;
-  border: 1px solid color-mix(in oklab, var(--coral) 35%, transparent);
+  border: 1px solid color-mix(in oklab, var(--coral-ink) 35%, transparent);
   border-radius: var(--radius-lg);
   color: var(--fg-muted);
 }
@@ -1173,9 +1174,8 @@
 
 .crisis-box {
   padding: 1.25rem 1.4rem;
-  border-left: 2px solid var(--coral);
-  border-radius: 0 var(--radius) var(--radius) 0;
-  background: color-mix(in oklab, var(--coral) 7%, transparent);
+  border-radius: var(--radius);
+  background: var(--callout);
 }
 
 .crisis-box p {
