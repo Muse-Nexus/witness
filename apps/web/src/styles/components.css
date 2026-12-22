@@ -60,7 +60,7 @@
 .nav__link[aria-current='page'] {
   color: var(--fg);
   text-decoration: underline;
-  text-decoration-color: var(--coral);
+  text-decoration-color: var(--coral-ink);
   text-underline-offset: 0.5em;
 }
 
@@ -111,7 +111,7 @@
 }
 
 .wordmark__dot {
-  color: var(--coral);
+  color: var(--coral-ink);
 }
 
 .wordmark--lg .wordmark__name {
@@ -164,17 +164,17 @@
 }
 
 .btn--primary:hover:not(:disabled) {
-  background: color-mix(in oklab, var(--coral) 86%, var(--fg));
+  background: color-mix(in oklab, var(--coral) 88%, var(--lagoon));
 }
 
 .btn--ghost {
-  border-color: color-mix(in oklab, var(--seafoam) 55%, transparent);
-  color: var(--seafoam);
+  border-color: color-mix(in oklab, var(--sea-ink) 55%, transparent);
+  color: var(--sea-ink);
 }
 
 .btn--ghost:hover:not(:disabled) {
-  border-color: var(--seafoam);
-  background: color-mix(in oklab, var(--seafoam) 8%, transparent);
+  border-color: var(--sea-ink);
+  background: color-mix(in oklab, var(--sea-ink) 8%, transparent);
 }
 
 .btn--quiet {
@@ -188,13 +188,13 @@
 }
 
 .btn--danger {
-  border-color: color-mix(in oklab, var(--coral) 60%, transparent);
-  color: var(--coral);
+  border-color: color-mix(in oklab, var(--coral-ink) 60%, transparent);
+  color: var(--coral-ink);
 }
 
 .btn--danger:hover:not(:disabled) {
   background: color-mix(in oklab, var(--coral) 10%, transparent);
-  border-color: var(--coral);
+  border-color: var(--coral-ink);
 }
 
 .btn--small {
@@ -221,14 +221,14 @@
   color: var(--fg);
   font-weight: 500;
   text-decoration: none;
-  background-image: linear-gradient(var(--coral), var(--coral));
+  background-image: linear-gradient(currentColor, currentColor);
   background-size: 100% 1px;
   background-position: 0 calc(100% - 8px);
   background-repeat: no-repeat;
 }
 
 .link-arrow:hover {
-  color: var(--coral);
+  color: var(--coral-ink);
 }
 
 .quiet-link {
@@ -243,7 +243,7 @@
 .quiet-link:hover {
   color: var(--fg);
   text-decoration: underline;
-  text-decoration-color: var(--coral);
+  text-decoration-color: var(--coral-ink);
 }
 
 .back-link {
@@ -266,13 +266,11 @@
   align-items: center;
   height: 24px;
   padding: 0 0.625rem;
-  border: 1px solid color-mix(in oklab, var(--coral) 60%, transparent);
+  border: 1px solid var(--rule-strong);
   border-radius: var(--radius-pill);
-  color: var(--coral);
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  color: var(--fg);
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 
 /* Rules */
@@ -282,16 +280,6 @@
   margin: 0 0 2.5rem;
   border: 0;
   background: var(--rule);
-}
-
-.rule--glow {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in oklab, var(--teal) 60%, transparent) 18%,
-    color-mix(in oklab, var(--seafoam) 50%, transparent) 60%,
-    transparent
-  );
 }
 
 /* Fields */
@@ -376,7 +364,7 @@
 }
 
 .form-error {
-  color: var(--coral);
+  color: var(--coral-ink);
   font-size: 0.9375rem;
 }
 
@@ -512,7 +500,7 @@
 
 .tabs__tab[aria-selected='true'] {
   color: var(--fg);
-  border-bottom-color: var(--coral);
+  border-bottom-color: var(--coral-ink);
 }
 
 .tabs__tab:focus-visible {
@@ -527,13 +515,37 @@
   outline-offset: 6px;
 }
 
-/* Evidence cards */
+/* Evidence cards: each kept thing is a note, on the paper of whoever said it (lib/noteColor.ts). */
+
+[data-note] {
+  --note: var(--note-plain);
+}
+
+[data-note='coral'] {
+  --note: var(--note-coral);
+}
+
+[data-note='aqua'] {
+  --note: var(--note-aqua);
+}
+
+[data-note='orange'] {
+  --note: var(--note-orange);
+}
+
+[data-note='yellow'] {
+  --note: var(--note-yellow);
+}
+
+[data-note='seafoam'] {
+  --note: var(--note-seafoam);
+}
 
 .quote-mark {
   display: block;
   height: 2.5rem;
   margin-left: -0.05em;
-  color: var(--coral);
+  color: var(--fg);
   font-family: var(--font-display);
   font-size: 6rem;
   font-style: normal;
@@ -542,19 +554,26 @@
 }
 
 .quote-card {
+  /* Deeper than on the page, so every word and button reads on every paper (contrast.test.ts). */
+  --fg-muted: var(--note-muted);
+  --fg-faint: var(--note-muted);
+  --coral-ink: var(--note-coral-ink);
+  --sea-ink: var(--note-sea-ink);
+  --rule: var(--note-rule);
   position: relative;
   padding: 1.25rem 1.5rem 1.25rem;
-  border: 1px solid var(--rule);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--note);
   box-shadow: var(--shadow-card);
   transition:
     border-color 0.25s var(--ease),
     opacity 0.25s var(--ease);
 }
 
+.quote-card[data-note='plain'],
 .quote-card:hover {
-  border-color: var(--rule-strong);
+  border-color: var(--rule);
 }
 
 .quote-card.is-raised {
@@ -575,7 +594,7 @@
 
 .quote-card__category {
   margin: 0;
-  color: var(--seafoam);
+  color: var(--sea-ink);
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.2em;
@@ -746,7 +765,7 @@
 }
 
 .menu__item--danger {
-  color: var(--coral);
+  color: var(--coral-ink);
 }
 
 .menu__item:hover,
@@ -819,7 +838,7 @@
 
 .disclosure > summary::after {
   content: '+';
-  color: var(--coral);
+  color: var(--coral-ink);
   font-size: 1.25rem;
   font-weight: 400;
 }
@@ -849,7 +868,7 @@
 .site-footer {
   margin-top: clamp(3.5rem, 8vw, 6.5rem);
   padding-block: 2.5rem 3rem;
-  border-top: 1px solid var(--rule);
+  background: var(--footer-bg);
 }
 
 .site-footer__top {
@@ -892,7 +911,7 @@
 }
 
 .site-footer__line a:hover {
-  text-decoration-color: var(--coral);
+  text-decoration-color: var(--coral-ink);
 }
 
 .site-footer__crisis {

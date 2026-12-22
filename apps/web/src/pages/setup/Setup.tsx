@@ -10,11 +10,11 @@ import { TextsStep } from './TextsStep';
 export function Setup() {
   const param = useSearchParam('step');
   const current: StepId = isStep(param) ? param : 'email';
-  const label = STEPS.find((s) => s.id === current)?.label;
-  useTitle(`Set up · ${label}`);
+  const step = STEPS.find((s) => s.id === current)!;
+  useTitle(`Set up · ${step.label}`);
 
   return (
-    <AppPage className="container setup">
+    <AppPage className="container setup" paint={step.paint}>
       <div className="setup__grid">
         <nav className="steps" aria-label="Setup steps">
           <p className="steps__intro">
@@ -22,7 +22,7 @@ export function Setup() {
           </p>
           <ol className="steps__list">
             {STEPS.map((step, i) => (
-              <li key={step.id} className={step.optional ? 'steps__item steps__item--optional' : 'steps__item'}>
+              <li key={step.id} className={step.optional ? 'steps__item steps__item--optional' : 'steps__item'} data-block={step.paint}>
                 <Link
                   to={stepHref(step.id)}
                   replace
@@ -30,7 +30,7 @@ export function Setup() {
                   aria-current={step.id === current ? 'step' : undefined}
                 >
                   <span className="steps__num" aria-hidden="true">
-                    {step.optional ? '+' : String(i + 1).padStart(2, '0')}
+                    {step.optional ? '+' : i + 1}
                   </span>
                   <span className="steps__label">
                     {step.label}

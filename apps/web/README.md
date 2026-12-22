@@ -40,22 +40,24 @@ missing crisis line.
 | `src/components/` | Wordmark, cards, menus, copy fields, tabs, rhythm form, assistant keys |
 | `src/pages/` | Landing, sign-in, home, maybe, setup (one file per step), settings, privacy, safety |
 | `src/lib/` | Formatting, assistant configs, links (the repo URL lives in `links.ts`). The Gmail filter comes from `@witness/detector/gmail` (the cue terms in `packages/detector/lexicon.json`) |
-| `src/styles/tokens.css` | Muse Nexus brand tokens; dark default, light via `prefers-color-scheme` |
+| `src/styles/tokens.css` | Muse Nexus brand tokens; light default, dark via `prefers-color-scheme` |
 | `public/_headers` | Strict CSP and security headers for Workers static assets |
-| `brand/` | Sources for `og.png` and `apple-touch-icon.png` |
+| `brand/` | Sources for `og.png` and the icons |
 
 ## Brand and voice
 
-Muse Nexus: black ink, warm cream, coral accent; Fraunces for display and for every
-quoted word (italic, with a coral opening mark), Inter for the interface; the coral
-block cursor before eyebrows; hairline rules; lots of space. Copy is calm, plain and
+Muse Nexus: lagoon ink on coral, aqua, orange pop, illuminating yellow and seafoam paper,
+never black; Fraunces for display and for every quoted word (italic, with a large opening
+mark), Inter for the interface; one person's words always on the same paper
+(`src/lib/noteColor.ts`); hairline rules; lots of space. Copy is calm, plain and
 second person, with no exclamation marks and nothing that tells anyone how to feel.
 Append `?theme=light` or `?theme=dark` to any URL to pin a theme.
 
 ## Images
 
 ```sh
-node scripts/brand.mjs      # brand/ → public/og.png, public/apple-touch-icon.png
+node scripts/brand.mjs      # brand/og.html over brand/og-scene.webp → public/og.png
+python brand/notes.py       # Blender renders of the note pile and icon (see the file)
 node scripts/screens.mjs    # README screenshots → docs/assets/screens (mock server on :5391)
 ```
 

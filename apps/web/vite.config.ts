@@ -35,7 +35,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    css: false,
+    // Styles are blank in tests, except the tokens that contrast.test.ts measures.
+    css: { include: [/tokens\.css/] },
     restoreMocks: true,
   },
 });

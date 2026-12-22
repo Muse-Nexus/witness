@@ -18,6 +18,13 @@ else anything.
 Delivery emails fall back to Georgia and system fonts where web fonts are not
 available.
 
+## Images
+
+The pictures of paper notes, the keepsake box and the two sample photos in the
+mock data were generated with Higgsfield from written prompts. The share card
+and the app icon are Blender renders of `apps/web/brand/notes.py`. None of them
+shows a real person, place or message.
+
 ## Third-party code
 
 This repository does not vendor third-party source code. Runtime and

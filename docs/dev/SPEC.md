@@ -75,17 +75,32 @@ Heavily branded Muse Nexus. Match https://musenexus.studio.
 - Tagline: **A witness to your life.**
 - Sub-line: *Witness quietly keeps the real, kind things people say and do for
   you, and emails you one on the days you choose.*
-- Palette (CSS custom properties; dark is the default, light supported):
-  - `--ink` `oklch(0% 0 0)` (dark bg) · `--cream` `oklch(96.5% .016 90)` (≈ #F7F2E8, text on dark / bg in light)
-  - `--coral` dark mode `oklch(71% .17 25)`, light mode `#ad4238`; `--coral-foreground` `#f7f0e3` (light) / `oklch(8% 0 0)` (dark)
-  - accents: `--lavender oklch(78% .07 300)`, `--mist oklch(87% .025 240)`, `--moss oklch(58% .06 145)`,
-    `--seafoam oklch(82% .07 185)` (light `#27665c`), `--teal oklch(60% .07 185)`
-  - hairlines: `color-mix(in oklab, var(--cream) 14%, transparent)`
+- Palette (CSS custom properties; light is the default, dark follows the device):
+  - `--coral` `#ff8379` · `--aqua` `#85ced1` · `--orange-pop` `#ff9a3c` ·
+    `--illuminating` `#f5df4d` · `--seafoam` `#a8ddbd`
+  - words are `--lagoon` `#123b40` on a `#f6fbf9` page. Dark mode is deep lagoon
+    `#0f2f34` with `#eaf6f2` words. Never black.
+  - the five colours are paper and paint, never text. Where a word needs a colour, use
+    `--coral-ink` or `--sea-ink` (deeper on notes: `--note-coral-ink`, `--note-sea-ink`). Text keeps at least 4.5:1 on every paper.
+  - hairlines: lagoon at 15%
+  - blocks: in the app, colour comes in blocks, not accents. Each signed-in page opens with one
+    colour running up through the header (`--block-*`: Home yellow, Maybe aqua, Settings
+    seafoam); each setup step turns the whole page its own colour (`--note-*`) behind white
+    cards; each settings section has its name on a block. Notes are the only colour that means
+    something (who said it).
+  - `apps/web/src/styles/contrast.test.ts` measures every ink on every note and block, in both
+    themes.
+- Notes: a kept thing is a note on coloured paper. The colour comes only from who said it
+  (`apps/web/src/lib/noteColor.ts`, and the same rule in `apps/core/src/templates/brand.ts`
+  for emails): one person, one paper. Never from the category, which is a guess (SAFETY §2).
+  Plain paper when nobody knows who said it.
 - Type: **Fraunces** (display, and all quoted evidence in italic, opsz), **Inter**
   (UI, 400/500/600). Google Fonts:
   `https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght@9..144,0,400;9..144,0,500;9..144,1,400&family=Inter:wght@400;500;600&display=swap`
-- Motifs: coral block cursor `▍` before section eyebrows; hairline rules; generous
-  black space; evidence quotes large in Fraunces italic with a coral opening mark.
+- Motifs: coloured paper notes; coral block cursor `▍` before eyebrows; hairline rules;
+  generous space; evidence quotes large in Fraunces italic with a large opening mark.
+- Pictures are photographs or renders of paper, never vector drawings, and never show a
+  person or a readable message unless it is labelled Example.
 - Voice: calm, plain, warm, second person, short sentences. No exclamation marks,
   no therapy-speak, no "you've got this". Footer: "Made by Muse Nexus in Hawaiʻi ·
   Open source (MIT)".

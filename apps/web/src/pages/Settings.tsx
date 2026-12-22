@@ -506,10 +506,17 @@ export function Settings() {
     : 'Off. Nothing is emailed.';
 
   return (
-    <AppPage className="container settings">
-      <Eyebrow>Your account</Eyebrow>
-      <h1 className="display-sm">Settings.</h1>
-      <p className="lede">Everything here can be changed any time.</p>
+    <AppPage
+      className="container settings"
+      block="seafoam"
+      top={
+        <>
+          <Eyebrow>Your account</Eyebrow>
+          <h1 className="display-sm">Settings.</h1>
+          <p className="lede">Everything here can be changed any time.</p>
+        </>
+      }
+    >
 
       <Section id="rhythm" title="When Witness emails you" intro={rhythm.data ? summary : undefined}>
         {rhythm.loading && !rhythm.data ? (

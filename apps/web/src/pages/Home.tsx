@@ -258,40 +258,44 @@ export function Home() {
   }
 
   return (
-    <AppPage className="home">
-      <section className="container home__status" aria-labelledby="home-title">
-        <h1 id="home-title" className="visually-hidden">
-          Home
-        </h1>
-        <Eyebrow>{formatWeekdayDate(now)}</Eyebrow>
-        {sentence ? (
-          <p className="status-line">
-            <span className="status-line__lead">{sentence.lead}</span> {keepNumbersWithUnits(sentence.rest.join(' '))}
-          </p>
-        ) : (
-          <p className="status-line status-line--loading" aria-hidden="true">
-            {' '}
-          </p>
-        )}
-        <ul className="source-list" aria-label="Sources">
-          {sources.map((s) => (
-            <li key={s.type} className="source-list__item">
-              <span className="source-list__dot" aria-hidden="true" />
-              {SOURCE_LABELS[s.type]}
-              <span className="source-list__when">{relativeAgo(s.lastAt as number, now)}</span>
-            </li>
-          ))}
-          <li className="source-list__item source-list__item--link">
-            <Link to="/app/setup">{sources.length ? 'Connect another' : 'Connect email or texts'}</Link>
-          </li>
-          {status.data && !status.data.rhythm.enabled && (
-            <li className="source-list__item source-list__item--link">
-              <Link to="/app/setup?step=rhythm">Choose when Witness emails you</Link>
-            </li>
+    <AppPage
+      className="home"
+      block="yellow"
+      top={
+        <section aria-labelledby="home-title">
+          <h1 id="home-title" className="visually-hidden">
+            Home
+          </h1>
+          <Eyebrow>{formatWeekdayDate(now)}</Eyebrow>
+          {sentence ? (
+            <p className="status-line">
+              <span className="status-line__lead">{sentence.lead}</span> {keepNumbersWithUnits(sentence.rest.join(' '))}
+            </p>
+          ) : (
+            <p className="status-line status-line--loading" aria-hidden="true">
+              {' '}
+            </p>
           )}
-        </ul>
-      </section>
-
+          <ul className="source-list" aria-label="Sources">
+            {sources.map((s) => (
+              <li key={s.type} className="source-list__item">
+                <span className="source-list__dot" aria-hidden="true" />
+                {SOURCE_LABELS[s.type]}
+                <span className="source-list__when">{relativeAgo(s.lastAt as number, now)}</span>
+              </li>
+            ))}
+            <li className="source-list__item source-list__item--link">
+              <Link to="/app/setup">{sources.length ? 'Connect another' : 'Connect email or texts'}</Link>
+            </li>
+            {status.data && !status.data.rhythm.enabled && (
+              <li className="source-list__item source-list__item--link">
+                <Link to="/app/setup?step=rhythm">Choose when Witness emails you</Link>
+              </li>
+            )}
+          </ul>
+        </section>
+      }
+    >
       <section className="container home__add">
         <AddSomething
           onAdded={(item) => {
