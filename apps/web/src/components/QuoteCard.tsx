@@ -325,9 +325,9 @@ export function QuoteCard({ item, handlers, mode = 'saved' }: { item: QuoteCardI
 }
 
 /** The landing page sample. Clearly labelled so nobody mistakes it for real evidence. */
-export function ExampleCard({ item }: { item: QuoteCardItem }) {
+export function ExampleCard({ item, note }: { item: QuoteCardItem; note?: ReturnType<typeof noteColor> }) {
   return (
-    <article className="quote-card quote-card--example" data-note={noteColor(item.fromName)} aria-label="Example of a saved message">
+    <article className="quote-card quote-card--example" data-note={note ?? noteColor(item.fromName)} aria-label="Example of a saved message">
       <QuoteBody
         item={item}
         label={

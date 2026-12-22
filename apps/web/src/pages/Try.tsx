@@ -19,6 +19,9 @@ export const SAMPLES: { label: string; text: string }[] = [
   { label: 'Plans', text: 'Running ten minutes late, see you at the cafe.' },
 ];
 
+// One paper for every example here, whatever the answer: a colour never says how kind something is.
+const NOTE = 'coral';
+
 type Result =
   | { kind: 'save' | 'maybe'; quote: string }
   | { kind: 'skip'; why: string }
@@ -67,88 +70,98 @@ export function Try() {
   }
 
   return (
-    <PublicPage className="container prose-page try-page">
-      <Eyebrow>Try it · No account</Eyebrow>
-      <h1 className="display-sm">See what Witness would keep.</h1>
-      <p className="lede">
-        Paste a message someone sent you, or pick a sample. The check runs in this browser tab. Nothing you type here is
-        sent anywhere or saved.
-      </p>
-
-      <ul className="button-row try-page__samples" aria-label="Samples">
-        {SAMPLES.map((s) => (
-          <li key={s.label}>
-            <button
-              type="button"
-              className="btn btn--quiet"
-              onClick={() => {
-                setText(s.text);
-                run(s.text);
-              }}
-            >
-              {s.label}
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      <form onSubmit={onSubmit} className="try-page__form">
-        <div className="field">
-          <label htmlFor={`${id}-text`}>The message, as it was sent</label>
-          <textarea id={`${id}-text`} rows={4} value={text} onChange={(e) => setText(e.target.value)} maxLength={4000} />
+    <PublicPage
+      className="container try-page"
+      block="aqua"
+      top={
+        <div className="try-page__top">
+          <Eyebrow>No account needed</Eyebrow>
+          <h1 className="display-sm">See what Witness would keep.</h1>
+          <p className="lede">
+            Paste a message someone sent you, or pick a sample. The check runs in this browser tab. Nothing you type here
+            is sent anywhere or saved.
+          </p>
         </div>
-        <button type="submit" className="btn btn--primary">
-          Check it
-        </button>
-      </form>
+      }
+    >
+      <div className="try-page__desk">
+        <form onSubmit={onSubmit} className="try-page__form">
+          <ul className="try-page__samples" aria-label="Samples">
+            {SAMPLES.map((s) => (
+              <li key={s.label}>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--small"
+                  onClick={() => {
+                    setText(s.text);
+                    run(s.text);
+                  }}
+                >
+                  {s.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="field">
+            <label htmlFor={`${id}-text`}>The message, as it was sent</label>
+            <textarea id={`${id}-text`} rows={4} value={text} onChange={(e) => setText(e.target.value)} maxLength={4000} />
+          </div>
+          <div>
+            <button type="submit" className="btn btn--primary">
+              Check it
+            </button>
+          </div>
+        </form>
 
-      <section aria-live="polite" className="try-page__result">
-        {result?.kind === 'save' && (
-          <>
-            <h2>Witness would keep this.</h2>
-            <p>It keeps the other person's exact words. On a day you chose, this is what it would bring back:</p>
-            <ExampleCard item={cardFor(result.quote)} />
-          </>
-        )}
-        {result?.kind === 'maybe' && (
-          <>
-            <h2>Witness would put this in Maybe.</h2>
-            <p>
-              It is not sure, so it would set these words aside instead of keeping them. You never have to look in Maybe,
-              and nothing in Maybe is emailed to you.
-            </p>
-            <ExampleCard item={cardFor(result.quote)} />
-          </>
-        )}
-        {result?.kind === 'skip' && (
-          <>
-            <h2>Witness would not keep this.</h2>
-            <p>{result.why}</p>
-          </>
-        )}
-        {result?.kind === 'harm' && (
-          <>
-            <h2>Witness never keeps messages like this one.</h2>
-            <p>
-              If you are in crisis, call or text <a href="tel:988">988</a> in the US, or find a line near you at{' '}
-              <a href={LINKS.crisisWorld} rel="noopener noreferrer">
-                findahelpline.com
-              </a>
-              .
-            </p>
-          </>
-        )}
-      </section>
+        <section aria-live="polite" className="try-page__result">
+          {!result && <p className="try-page__hint">What Witness would do with it shows here.</p>}
+          {result?.kind === 'save' && (
+            <>
+              <h2>Witness would keep this.</h2>
+              <p>It keeps the other person's exact words. On a day you chose, this is what it would bring back:</p>
+              <ExampleCard item={cardFor(result.quote)} note={NOTE} />
+            </>
+          )}
+          {result?.kind === 'maybe' && (
+            <>
+              <h2>Witness would put this in Maybe.</h2>
+              <p>
+                It is not sure, so it would set these words aside instead of keeping them. You never have to look in Maybe,
+                and nothing in Maybe is emailed to you.
+              </p>
+              <ExampleCard item={cardFor(result.quote)} note={NOTE} />
+            </>
+          )}
+          {result?.kind === 'skip' && (
+            <>
+              <h2>Witness would not keep this.</h2>
+              <p>{result.why}</p>
+            </>
+          )}
+          {result?.kind === 'harm' && (
+            <>
+              <h2>Witness never keeps messages like this one.</h2>
+              <p>
+                If you are in crisis, call or text <a href="tel:988">988</a> in the US, or find a line near you at{' '}
+                <a href={LINKS.crisisWorld} rel="noopener noreferrer">
+                  findahelpline.com
+                </a>
+                .
+              </p>
+            </>
+          )}
+        </section>
+      </div>
 
-      <div className="prose">
+      <div className="prose try-page__about">
         <h2>What this shows, and what it leaves out</h2>
         <p>
           This is the same public list of kind phrases the real Witness uses. The hosted version can also ask a model about
           borderline messages, and the model may only point at exact words. That check is off on this page.
         </p>
         <p>
-          The real Witness takes messages by email forwarding, an iPhone Shortcut, Witness for Mac, or an AI assistant, and
-          emails you one on the days you choose.
+          The real Witness takes messages by email forwarding, an iPhone Shortcut, Witness for Mac, a WhatsApp chat or a
+          transcript you bring in, or an AI assistant, and emails you one on the days you choose.
         </p>
         <p className="button-row">
           <Link to="/signin" className="btn btn--primary">

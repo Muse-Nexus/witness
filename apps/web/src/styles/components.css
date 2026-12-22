@@ -321,6 +321,10 @@
   transition: border-color 0.2s var(--ease);
 }
 
+.field textarea {
+  padding-block: 0.7rem;
+}
+
 .field input:hover,
 .field select:hover {
   border-color: color-mix(in oklab, var(--fg) 40%, transparent);

@@ -82,6 +82,7 @@ export function Footer() {
         <div className="site-footer__top">
           <Wordmark />
           <nav className="site-footer__links" aria-label="Footer">
+            <Link to="/try">Try it</Link>
             <Link to="/safety">Safety</Link>
             <Link to="/privacy">Privacy</Link>
             <a href={LINKS.selfHost} rel="noopener noreferrer">
@@ -132,12 +133,34 @@ function Main({ children, className }: { children: ReactNode; className?: string
   );
 }
 
-export function PublicPage({ children, className }: { children: ReactNode; className?: string }) {
+/** Any public page. Give it `top` and `block` to open with a block of colour, as signed-in pages do. */
+export function PublicPage({
+  children,
+  className,
+  block,
+  top,
+}: {
+  children: ReactNode;
+  className?: string;
+  block?: Paint;
+  top?: ReactNode;
+}) {
   return (
-    <div className="page page--public">
+    <div className="page page--public" data-top={top ? block : undefined}>
       <SkipLink />
       <SiteHeader />
-      <Main className={className}>{children}</Main>
+      <Main className={top ? undefined : className}>
+        {top ? (
+          <>
+            <div className="page-top">
+              <div className="container">{top}</div>
+            </div>
+            <div className={className}>{children}</div>
+          </>
+        ) : (
+          children
+        )}
+      </Main>
       <Footer />
     </div>
   );
