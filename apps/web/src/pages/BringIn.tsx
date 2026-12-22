@@ -128,16 +128,18 @@ function Chooser({ onRead }: { onRead: (opened: Opened) => void }) {
         <h2 id={`${id}-how`} className="source-card__title">
           Where to find it
         </h2>
-        {HOW.map((h) => (
-          <details key={h.title} className="disclosure">
-            <summary>{h.title}</summary>
-            <ul className="plain-steps">
-              {h.steps.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-          </details>
-        ))}
+        <ul className="bring__places">
+          {HOW.map((h) => (
+            <li key={h.title} className="bring__place">
+              <h3 className="source-card__title">{h.title}</h3>
+              <ul className="plain-steps">
+                {h.steps.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
         <p className="fine-print">
           <a href={LINKS.placesGuide} rel="noopener noreferrer">
             The guide
@@ -212,14 +214,22 @@ function Chosen({ opened, onAnother }: { opened: Opened; onAnother: () => void }
     setError(null);
     const details = { label, speaker, at: date ? fromDateInputValue(date) : undefined };
     const done = new Set<string>();
+    let blocked = false;
     try {
       // One at a time, so a stop part way leaves exactly the ones not kept yet.
       for (const f of found.filter((x) => ticked.has(x.id))) {
         const result = await api.bringIn(await toImport(c, f, details));
-        if (result.status === 'blocked') continue;
-        done.add(f.id);
+        // Only what is really in Witness leaves the page. A name typed here can change the answer.
+        if (result.status === 'blocked') blocked = true;
+        else if (result.status !== 'excluded') done.add(f.id);
       }
-      if (done.size < ticked.size) setError('Some were not kept, because you chose never to save from that person.');
+      if (done.size < ticked.size) {
+        setError(
+          blocked
+            ? 'What is still ticked was not kept, because you chose never to save from that person.'
+            : 'Witness did not keep what is still ticked. To keep it anyway, add the words yourself on Home.',
+        );
+      }
     } catch {
       setError('Some were not kept. The ones still here can be tried again.');
     } finally {
@@ -381,13 +391,20 @@ export function BringIn() {
   useTitle('Bring in a chat or transcript');
   const [opened, setOpened] = useState<Opened | null>(null);
   return (
-    <AppPage className="container bring-page">
-      <Eyebrow>Chats and transcripts</Eyebrow>
-      <h1 className="display-sm">Bring in a chat or a transcript.</h1>
-      <p className="lede">
-        Witness reads it here, in your browser, and shows you the kind things people said. Only what you tick is sent to
-        Witness. The rest never leaves this page.
-      </p>
+    <AppPage
+      className="container bring-page"
+      block="orange"
+      top={
+        <>
+          <Eyebrow>Chats and transcripts</Eyebrow>
+          <h1 className="display-sm">Bring in a chat or a transcript.</h1>
+          <p className="lede">
+            Witness reads it here, in your browser, and shows you the kind things people said. Only what you tick is sent
+            to Witness. The rest never leaves this page.
+          </p>
+        </>
+      }
+    >
       {opened ? <Chosen opened={opened} onAnother={() => setOpened(null)} /> : <Chooser onRead={setOpened} />}
     </AppPage>
   );

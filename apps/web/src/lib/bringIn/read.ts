@@ -249,6 +249,19 @@ const named = (line: string): { from: string | null; text: string } => {
   return m && m[1]!.trim().split(/\s+/).length <= 5 ? { from: m[1]!.trim(), text: m[2]! } : { from: null, text: line };
 };
 
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', nbsp: ' ', lrm: '', rlm: '' };
+
+/** A caption's words, without its styling tags, and with its escapes undone once (WebVTT §3.1). */
+function captionWords(raw: string): string {
+  let words = raw;
+  let before: string;
+  do {
+    before = words;
+    words = words.replace(/<\/?[a-z\d][^<>]*>/gi, '');
+  } while (words !== before);
+  return words.replace(/&(amp|lt|gt|nbsp|lrm|rlm);/g, (_, name: string) => ENTITIES[name]!).trim();
+}
+
 function readCaptions(text: string): Conversation | null {
   const lines = text.replace(/^\ufeff/, '').split(/\r?\n/);
   if (!lines.some((l) => CUE.test(l.trim()))) return null;
@@ -259,7 +272,7 @@ function readCaptions(text: string): Conversation | null {
     while (i + 1 < lines.length && lines[i + 1]!.trim() !== '') cue.push(lines[(i += 1)]!.trim());
     const raw = cue.join(' ');
     const voice = /^<v(?:\.[^\s>]+)?\s+([^>]+)>/.exec(raw)?.[1]?.trim();
-    const words = raw.replace(/<\/?[a-z][^>]*>/gi, '').replace(/<\d[^>]*>/g, '').trim();
+    const words = captionWords(raw);
     if (!words) continue;
     // A caption with no name stays without one: it may be anyone.
     parts.push(voice ? { from: voice, text: words } : named(words));

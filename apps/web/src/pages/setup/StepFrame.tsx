@@ -1,15 +1,16 @@
 import type { ReactNode } from 'react';
 import { Link } from '../../app/router';
 import { Eyebrow } from '../../components/Brand';
+import type { Paint } from '../../components/Layout';
 
 export type StepId = 'email' | 'texts' | 'rhythm' | 'places' | 'assistant';
 
-export const STEPS: { id: StepId; label: string; short: string; optional?: boolean }[] = [
-  { id: 'email', label: 'Forward email', short: 'Email' },
-  { id: 'texts', label: 'Texts & photos', short: 'Texts' },
-  { id: 'rhythm', label: 'When to email you', short: 'Schedule' },
-  { id: 'places', label: 'Chats, meetings & social', short: 'More', optional: true },
-  { id: 'assistant', label: 'Your AI assistant', short: 'Assistant', optional: true },
+export const STEPS: { id: StepId; label: string; short: string; paint: Paint; optional?: boolean }[] = [
+  { id: 'email', label: 'Forward email', short: 'Email', paint: 'aqua' },
+  { id: 'texts', label: 'Texts & photos', short: 'Texts', paint: 'coral' },
+  { id: 'rhythm', label: 'When to email you', short: 'Schedule', paint: 'yellow' },
+  { id: 'places', label: 'Chats, meetings & social', short: 'More', paint: 'orange', optional: true },
+  { id: 'assistant', label: 'Your AI assistant', short: 'Assistant', paint: 'seafoam', optional: true },
 ];
 
 const REQUIRED = STEPS.filter((s) => !s.optional).length;

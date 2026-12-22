@@ -66,6 +66,17 @@ describe('Bring in', () => {
     expect(callsTo(mock, 'POST', '/api/v1/capture')[0]!.body).toMatchObject({ fromName: 'Aunty Leilani', sourceLabel: 'Voice memo', transcribed: true });
   });
 
+  it('never says Kept for something Witness did not keep', async () => {
+    renderApp('/app/bring-in');
+    await paste(PROUD);
+    // The rules leave out mail sent "via" a service, and here that is what the typed name looks like.
+    fireEvent.change(await screen.findByLabelText(/Who is speaking/), { target: { value: 'Robin via Zoom' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Keep what is ticked' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Witness did not keep what is still ticked');
+    expect(screen.queryByText('Kept.', { exact: false })).not.toBeInTheDocument();
+    expect(within(screen.getByRole('list', { name: 'Kind things people said' })).getAllByRole('listitem')).toHaveLength(1);
+  });
+
   it('never reads finding nothing as meaning anything', async () => {
     renderApp('/app/bring-in');
     await paste('13/03/2026, 10:00 - Robin: See you at noon\n13/03/2026, 10:01 - Kai: ok');

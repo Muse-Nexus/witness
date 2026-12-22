@@ -102,6 +102,14 @@ describe('transcripts', () => {
     expect(readConversation(zoom).people).toEqual(['Robin Example', 'Kai']);
   });
 
+  it('drops caption styling, even broken, and gives back & and <3 as they were said', () => {
+    const cue = (text: string) => readConversation(`WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n${text}`).said[0]!.text;
+    expect(cue('<v Robin><c.loud>You &amp; me,</c> <00:00:02.000>I &lt;3 you</v>')).toBe('You & me, I <3 you');
+    expect(cue('<v Robin>I <3 you')).toBe('I <3 you');
+    expect(cue('<v Robin>&amp;lt;b&amp;gt;')).toBe('&lt;b&gt;');
+    expect(cue('<v Robin><scr<b>ipt>hello')).not.toContain('<scr');
+  });
+
   it('reads .srt, and leaves a line with no name without one', () => {
     const c = readConversation('1\n00:00:01,000 --> 00:00:03,000\nRobin Example: I am so proud of you. You did this.\n\n2\n00:00:04,000 --> 00:00:05,000\nWell done');
     expect(c.said).toEqual([robin, { from: null, text: 'Well done', at: null }]);

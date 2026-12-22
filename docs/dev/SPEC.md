@@ -81,8 +81,15 @@ Heavily branded Muse Nexus. Match https://musenexus.studio.
   - words are `--lagoon` `#123b40` on a `#f6fbf9` page. Dark mode is deep lagoon
     `#0f2f34` with `#eaf6f2` words. Never black.
   - the five colours are paper and paint, never text. Where a word needs a colour, use
-    `--coral-ink` or `--sea-ink`. Text keeps at least 4.5:1 on every paper.
+    `--coral-ink` or `--sea-ink` (deeper on notes: `--note-coral-ink`, `--note-sea-ink`). Text keeps at least 4.5:1 on every paper.
   - hairlines: lagoon at 15%
+  - blocks: in the app, colour comes in blocks, not accents. Each signed-in page opens with one
+    colour running up through the header (`--block-*`: Home yellow, Maybe aqua, Bring in
+    orange pop, Settings seafoam); each setup step turns the whole page its own colour (`--note-*`) behind white
+    cards; each settings section has its name on a block. Notes are the only colour that means
+    something (who said it).
+  - `apps/web/src/styles/contrast.test.ts` measures every ink on every note and block, in both
+    themes.
 - Notes: a kept thing is a note on coloured paper. The colour comes only from who said it
   (`apps/web/src/lib/noteColor.ts`, and the same rule in `apps/core/src/templates/brand.ts`
   for emails): one person, one paper. Never from the category, which is a guess (SAFETY §2).
@@ -1031,8 +1038,9 @@ router (History API). Talks only to the same-origin core API. Routes:
   they gave before, then the account's name or email, and only a single clear match counts.
   Otherwise it asks once, shows nothing until answered, and remembers (`display_name` when
   empty, and this browser's `localStorage`). A date that could mean two days is left unknown.
-  Sure finds start ticked; in a group nothing does. Loaded on demand, so the rules are not in
-  what every visit loads.
+  Sure finds start ticked; in a group nothing does. Something the server still turns down stays
+  on the page, ticked, and is never reported as kept. Loaded on demand, to keep what every visit
+  loads under the 400 kB the end-to-end test allows.
 - `/app/maybe`, `/app/settings` (rhythm, pause, sources/addresses, assistants/tokens,
   blocked senders, export, delete account, sign out), `/privacy`, `/safety`,
   `/d?t=` handled by core (server-rendered confirm page, branded).
