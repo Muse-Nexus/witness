@@ -4,13 +4,15 @@
  * secrets and turns the string vars into a typed config.
  */
 
-export type AppEnv = Omit<Env, 'EMAIL'> & {
+export type AppEnv = Omit<Env, 'EMAIL' | 'SOCIAL_FANOUT_URL'> & {
   /** Optional: self-hosters using Resend or the log mailer may remove the binding. */
   EMAIL?: SendEmail;
   RESEND_API_KEY?: string;
   ANTHROPIC_API_KEY?: string;
   /** Explicit operator retention opt-in; absent/off preserves existing discards. */
   WITNESS_PERSONAL_LIST_REVIEW?: string;
+  /** Where Social Fanout runs, for people who host their own. Defaults to https://socialfanout.com. */
+  SOCIAL_FANOUT_URL?: string;
 };
 
 export type MailerKind = 'log' | 'cloudflare' | 'resend';
@@ -32,6 +34,8 @@ export interface Config {
   judge: 'none' | 'anthropic';
   personalListReview: boolean;
   model: string;
+  /** Origin of Social Fanout. Only the operator sets it: a person's key is sent here. */
+  socialFanoutUrl: string;
   /** Cookies get `Secure` everywhere except plain-http localhost development. */
   secureCookies: boolean;
   /** GET /api/v1/dev/outbox exists only for the log mailer on localhost. */
@@ -100,6 +104,20 @@ export function inboundSlugOf(cfg: Config, recipient: string): string | null {
   return /^[a-z0-9]{10}$/.test(candidate) ? candidate : null;
 }
 
+/** An https origin (plain http only on this machine, for development). */
+function socialFanoutOrigin(value: string | undefined): string {
+  const v = (value ?? '').trim();
+  if (v === '') return 'https://socialfanout.com';
+  let url: URL;
+  try {
+    url = new URL(v);
+  } catch {
+    throw new ConfigError('SOCIAL_FANOUT_URL must be an absolute URL');
+  }
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && isLocalhost(url))) throw new ConfigError('SOCIAL_FANOUT_URL must use https');
+  return url.origin;
+}
+
 export function config(env: AppEnv): Config {
   let appUrl: URL;
   try {
@@ -128,6 +146,7 @@ export function config(env: AppEnv): Config {
     ),
     // The model stage only runs with a key; without one the rules verdict stands.
     judge: judgeRequested === 'anthropic' && env.ANTHROPIC_API_KEY ? 'anthropic' : 'none',
+    socialFanoutUrl: socialFanoutOrigin(env.SOCIAL_FANOUT_URL),
     model: (env.WITNESS_MODEL ?? '').trim() || 'claude-haiku-4-5',
     secureCookies: !(local && appUrl.protocol === 'http:'),
     devOutbox: mailer === 'log' && local,

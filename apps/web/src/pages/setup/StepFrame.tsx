@@ -2,12 +2,13 @@ import type { ReactNode } from 'react';
 import { Link } from '../../app/router';
 import { Eyebrow } from '../../components/Brand';
 
-export type StepId = 'email' | 'texts' | 'rhythm' | 'assistant';
+export type StepId = 'email' | 'texts' | 'rhythm' | 'places' | 'assistant';
 
 export const STEPS: { id: StepId; label: string; short: string; optional?: boolean }[] = [
   { id: 'email', label: 'Forward email', short: 'Email' },
   { id: 'texts', label: 'Texts & photos', short: 'Texts' },
   { id: 'rhythm', label: 'When to email you', short: 'Schedule' },
+  { id: 'places', label: 'Chats, meetings & social', short: 'More', optional: true },
   { id: 'assistant', label: 'Your AI assistant', short: 'Assistant', optional: true },
 ];
 

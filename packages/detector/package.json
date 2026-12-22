@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./gmail": "./src/gmail.ts",
+    "./rules": "./src/rules.ts",
     "./lexicon.json": "./lexicon.json"
   },
   "scripts": {

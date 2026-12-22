@@ -299,6 +299,11 @@ export function Home() {
             void status.reload();
           }}
         />
+        <p className="home__bring">
+          <Link to="/app/bring-in" className="quiet-link">
+            Bring in a whole chat or a transcript
+          </Link>
+        </p>
       </section>
 
       <section className="container home__gallery" aria-labelledby="kept-title">

@@ -4,6 +4,8 @@ import type {
   BlockedSender,
   CreatedToken,
   ForwardingConfirmation,
+  GatherSource,
+  ImportResult,
   InboundAddress,
   Item,
   ItemPage,
@@ -11,12 +13,14 @@ import type {
   ItemQuery,
   Me,
   MePatch,
+  NewImport,
   NewItem,
   NewToken,
   PublicConfig,
   Rhythm,
   RhythmSettings,
   SendNowResult,
+  SocialConnection,
   Status,
   TokenSummary,
 } from './types';
@@ -123,6 +127,8 @@ export function createClient(fetcher: Fetcher = (input, init) => fetch(input, in
         `/api/v1/items${queryString({ status: query.status, cursor: query.cursor, limit: query.limit, q: query.q })}`,
       ),
     addItem: (item: NewItem) => request<Item>('POST', '/api/v1/items', item),
+    /** Keeps one thing from a chat or transcript the person looked through here. */
+    bringIn: (thing: NewImport) => request<ImportResult>('POST', '/api/v1/capture', thing),
     updateItem: (id: string, patch: ItemPatch) =>
       request<Item>('PATCH', `/api/v1/items/${encodeURIComponent(id)}`, patch),
     deleteItem: (id: string) => request<unknown>('DELETE', `/api/v1/items/${encodeURIComponent(id)}`),
@@ -146,6 +152,16 @@ export function createClient(fetcher: Fetcher = (input, init) => fetch(input, in
     tokens: async () => (await request<{ tokens: TokenSummary[] }>('GET', '/api/v1/tokens')).tokens,
     createToken: (input: NewToken) => request<CreatedToken>('POST', '/api/v1/tokens', input),
     revokeToken: (id: string) => request<unknown>('DELETE', `/api/v1/tokens/${encodeURIComponent(id)}`),
+
+    /** The whole list each time: a source left out is off. */
+    setGather: (id: string, gather: GatherSource[]) => request<TokenSummary>('PATCH', `/api/v1/tokens/${encodeURIComponent(id)}`, { gather }),
+
+    // Social Fanout
+    social: async () => (await request<{ connection: SocialConnection | null }>('GET', '/api/v1/social')).connection,
+    /** The key is used once, to set this up, and never stored. */
+    connectSocial: async (input: { apiKey: string; lookBack: boolean }) =>
+      (await request<{ connection: SocialConnection }>('POST', '/api/v1/social', input)).connection,
+    disconnectSocial: () => request<unknown>('DELETE', '/api/v1/social'),
 
     // Inbound email
     addresses: async () =>

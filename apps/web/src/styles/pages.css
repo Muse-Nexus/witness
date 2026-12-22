@@ -617,7 +617,7 @@
   gap: 0.9rem;
   min-height: 48px;
   margin-left: -1px;
-  padding-left: 1.25rem;
+  padding: 0.4rem 0 0.4rem 1.25rem;
   border-left: 2px solid transparent;
   color: var(--fg-muted);
   font-size: 0.9375rem;
@@ -1181,4 +1181,98 @@
 .crisis-box p {
   margin: 0;
   color: var(--fg);
+}
+
+/* Bring in a chat or a transcript ---------------------------------------- */
+
+.home__bring {
+  margin-top: 0.85rem;
+}
+
+.bring-page {
+  padding-top: clamp(2rem, 5vw, 4.5rem);
+}
+
+.bring-page .lede {
+  max-width: 44rem;
+}
+
+.bring {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 44rem;
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.bring.is-dragging {
+  border-style: dashed;
+  border-color: var(--coral-ink);
+}
+
+.bring textarea {
+  max-height: 40vh;
+}
+
+.bring__how {
+  max-width: 44rem;
+  margin-top: 2.5rem;
+}
+
+.bring__how .source-card__title {
+  margin-bottom: 0.75rem;
+}
+
+.bring__how .fine-print {
+  margin-top: 1rem;
+}
+
+.bring__about {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 44rem;
+  margin-top: 2rem;
+}
+
+.bring__title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.bring__title:focus {
+  outline: none;
+}
+
+.bring__people {
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.bring__details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+
+/* Always in reach: a long chat is a long page. */
+.bring__keep {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--rule);
+  background: var(--bg);
+}
+
+.quote-card.is-chosen {
+  outline: 2px solid var(--sea-ink);
+  outline-offset: -2px;
+}
+
+.quote-card__tick {
+  margin-top: 1rem;
 }
