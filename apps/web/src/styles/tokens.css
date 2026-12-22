@@ -75,7 +75,17 @@
   --note-seafoam: #cfecdb;
   --note-plain: #ffffff;
   --note-muted: #2b5055;
+  --note-coral-ink: #8f2f21;
+  --note-sea-ink: #14585a;
   --note-rule: color-mix(in srgb, #123b40 20%, transparent);
+
+  /* Blocks: the top of each signed-in page, and the page behind each setup step (data-top, data-paint). */
+  --block-coral: #ff8379;
+  --block-aqua: #85ced1;
+  --block-orange: #ff9a3c;
+  --block-yellow: #f5df4d;
+  --block-seafoam: #a8ddbd;
+  --block-muted: #143d42;
 }
 
 /* Dark theme. Declared twice because CSS cannot OR a media query with a selector. */
@@ -107,8 +117,8 @@
     --band-muted: #b9cac8;
     --band-rule: color-mix(in srgb, #eaf6f2 18%, transparent);
     --footer-bg: #143940;
-  --photo-filter: brightness(0.72);
-  --hero-shade: linear-gradient(90deg, #123b40 18%, rgb(18 59 64 / 0) 78%), linear-gradient(#123b40e6, rgb(18 59 64 / 0) 26%);
+    --photo-filter: brightness(0.72);
+    --hero-shade: linear-gradient(90deg, #123b40 18%, rgb(18 59 64 / 0) 78%), linear-gradient(#123b40e6, rgb(18 59 64 / 0) 26%);
 
     --note-coral: #74453f;
     --note-aqua: #2b565b;
@@ -116,8 +126,17 @@
     --note-yellow: #5e5a2a;
     --note-seafoam: #345a55;
     --note-plain: #183e44;
-    --note-muted: #d3e2df;
+    --note-muted: #d8e6e3;
+    --note-coral-ink: #ffdad3;
+    --note-sea-ink: #b5ebe5;
     --note-rule: color-mix(in srgb, #eaf6f2 22%, transparent);
+
+    --block-coral: #84463d;
+    --block-aqua: #1f6067;
+    --block-orange: #83541d;
+    --block-yellow: #67611f;
+    --block-seafoam: #2f6854;
+    --block-muted: #deece8;
   }
 }
 
@@ -157,6 +176,15 @@
   --note-yellow: #5e5a2a;
   --note-seafoam: #345a55;
   --note-plain: #183e44;
-  --note-muted: #d3e2df;
+  --note-muted: #d8e6e3;
+  --note-coral-ink: #ffdad3;
+  --note-sea-ink: #b5ebe5;
   --note-rule: color-mix(in srgb, #eaf6f2 22%, transparent);
+
+  --block-coral: #84463d;
+  --block-aqua: #1f6067;
+  --block-orange: #83541d;
+  --block-yellow: #67611f;
+  --block-seafoam: #2f6854;
+  --block-muted: #deece8;
 }

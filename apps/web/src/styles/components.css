@@ -554,7 +554,11 @@
 }
 
 .quote-card {
+  /* Deeper than on the page, so every word and button reads on every paper (contrast.test.ts). */
   --fg-muted: var(--note-muted);
+  --fg-faint: var(--note-muted);
+  --coral-ink: var(--note-coral-ink);
+  --sea-ink: var(--note-sea-ink);
   --rule: var(--note-rule);
   position: relative;
   padding: 1.25rem 1.5rem 1.25rem;
