@@ -13,6 +13,7 @@ describe('Privacy page', () => {
     renderApp('/privacy', { signedIn: false });
     expect(await screen.findByText(/On this Witness, the AI check is off\./)).toBeInTheDocument();
     expect(screen.getByText(/It never sees images, or the words your iPhone reads in a screenshot you share\./)).toBeInTheDocument();
+    expect(screen.getByText(/It never sees transcripts or chats you bring in either\./)).toBeInTheDocument();
   });
 
   it('says so when the AI check is on', async () => {

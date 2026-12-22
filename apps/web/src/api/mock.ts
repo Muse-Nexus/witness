@@ -1,6 +1,7 @@
 // In-memory stand-in for the core REST API (SPEC §8), enabled with VITE_MOCK_API=1.
 // It speaks HTTP-shaped requests and responses so the real typed client is exercised end to end,
 // including the CSRF header check. SYNTHETIC data only.
+import { detect } from '@witness/detector/rules';
 import { buildAgentConfigs } from '../lib/agentConfigs';
 import { CSRF_HEADER, type Fetcher } from './client';
 import { sampleItems } from './mockData';
@@ -8,15 +9,18 @@ import type {
   BlockedSender,
   CreatedToken,
   ForwardingConfirmation,
+  GatherSource,
   InboundAddress,
   Item,
   ItemPatch,
   Me,
+  NewImport,
   NewItem,
   NewToken,
   PublicConfig,
   Rhythm,
   RhythmSettings,
+  SocialConnection,
   Status,
   TokenSummary,
   Weekday,
@@ -42,6 +46,7 @@ export interface MockState {
   tokens: TokenSummary[];
   addresses: InboundAddress[];
   blocked: BlockedSender[];
+  social: SocialConnection | null;
   confirmation: ForwardingConfirmation | null;
   confirmationPolls: number;
   /** Things that arrived and were not kept (like a newsletter). Like core, they count for a source, not as kept. */
@@ -146,6 +151,7 @@ function initialState(options: Required<Pick<MockOptions, 'seed' | 'signedIn' | 
       ...(seed ? [{ address: 'you@work.example.com', verifiedAt: now - 30 * DAY, isAccountEmail: false }] : []),
     ],
     blocked: seed ? [{ senderKey: 'snd_3f9a', createdAt: now - 12 * DAY, label: 'Tom R.' }] : [],
+    social: null,
     confirmation: null,
     confirmationPolls: 0,
     arrivals: [],
@@ -358,10 +364,54 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       }
     }
     const tokenMatch = /^\/api\/v1\/tokens\/([^/]+)$/.exec(path);
+    if (tokenMatch && method === 'PATCH') {
+      const token = state.tokens.find((t) => t.id === decodeURIComponent(tokenMatch[1] as string) && t.kind === 'agent');
+      if (!token) return errorResponse(404, 'not_found', 'That assistant key does not exist.');
+      const { gather } = body as { gather: GatherSource[] };
+      token.scopes = [...token.scopes.filter((s) => !s.startsWith('gather:')), ...gather.map((g) => `gather:${g}`)];
+      return json(200, { ...token });
+    }
     if (tokenMatch && method === 'DELETE') {
       const id = decodeURIComponent(tokenMatch[1] as string);
       state.tokens = state.tokens.map((t) => (t.id === id ? { ...t, revokedAt: clock } : t));
       return json(200, { ok: true });
+    }
+
+    if (path === '/api/v1/social') {
+      if (method === 'POST') {
+        // Like core: the key is used and forgotten.
+        if (!(body as { apiKey?: string }).apiKey?.startsWith('sf_')) {
+          return errorResponse(400, 'social_fanout_key', 'Social Fanout did not accept that key. Copy it again from your Social Fanout dashboard.');
+        }
+        state.social = { connectedAt: clock, lastEventAt: null };
+      }
+      if (method === 'DELETE') state.social = null;
+      return json(method === 'POST' ? 201 : 200, { connection: state.social });
+    }
+
+    if (path === '/api/v1/capture' && method === 'POST') {
+      const thing = body as NewImport;
+      const verdict = detect({ text: thing.text, channel: 'text', threadKind: thing.threadKind, ...(thing.fromName ? { from: { name: thing.fromName } } : {}) });
+      if (verdict.decision === 'exclude') return json(200, { status: 'excluded' });
+      const id = `itm_${thing.sourceRef.slice(-12)}`;
+      if (state.items.some((i) => i.id === id)) return json(200, { status: 'duplicate' });
+      state.items.push({
+        id,
+        status: 'saved',
+        kind: 'text',
+        quote: verdict.quote,
+        context: null,
+        fromName: thing.fromName ?? null,
+        occurredAt: thing.occurredAt ?? null,
+        sourceType: 'import',
+        sourceLabel: thing.transcribed ? `${thing.sourceLabel} · Written down from speech` : thing.sourceLabel,
+        category: verdict.category,
+        edited: false,
+        mediaType: null,
+        createdAt: clock,
+        updatedAt: clock,
+      });
+      return json(201, { status: 'saved', id });
     }
 
     if (path === '/api/v1/addresses') {

@@ -24,7 +24,7 @@ import {
   type RhythmRow,
 } from './store/rhythm.js';
 import { getUserById, type UserRow } from './store/users.js';
-import { attribution, formatLongDate, formatWeekday } from './templates/brand.js';
+import { attribution, formatLongDate, formatWeekday, noteColor } from './templates/brand.js';
 import { renderDeliveryEmail } from './templates/email.js';
 
 export interface DeliveryDeps {
@@ -160,6 +160,7 @@ async function sendClaimed(deps: DeliveryDeps, user: UserRow, rhythm: RhythmRow,
   const email = renderDeliveryEmail({
     weekday: formatWeekday(now, timeZone),
     quote: quote ?? '',
+    note: noteColor(fromName),
     attribution: attribution({ fromName, occurredAt: item.occurred_at, sourceLabel: item.source_label, timeZone }),
     imageUrl,
     photoInWitness: item.media_key !== null && item.media_type === 'image/heic',

@@ -1,21 +1,21 @@
 import SwiftUI
 
-/// Muse Nexus colours for the menu-bar app (SPEC §4): ink, cream and coral, dark by default.
+/// Muse Nexus colours for the menu-bar app (SPEC §4): the dark theme, deep lagoon with soft coral.
 enum Theme {
-    /// `--ink` oklch(0% 0 0).
-    static let ink = Color(red: 0, green: 0, blue: 0)
-    /// A step up from ink, for fields and cards.
-    static let inkRaised = Color(red: 0.075, green: 0.072, blue: 0.068)
-    /// `--cream` oklch(96.5% .016 90), about #F7F2E8.
-    static let cream = Color(red: 247 / 255, green: 242 / 255, blue: 232 / 255)
-    /// Dark-mode `--coral` oklch(71% .17 25).
-    static let coral = Color(red: 250 / 255, green: 112 / 255, blue: 106 / 255)
-    /// `--coral-foreground` for dark mode, oklch(8% 0 0).
-    static let coralForeground = Color(red: 0.035, green: 0.035, blue: 0.035)
-    /// Moss, lifted for contrast on ink: the check mark when something is allowed.
-    static let granted = Color(red: 0.56, green: 0.78, blue: 0.58)
-    static let dim = cream.opacity(0.64)
-    static let faint = cream.opacity(0.42)
+    /// Dark-mode `--bg` #0F2F34: deep lagoon, never black.
+    static let ink = Color(red: 15 / 255, green: 47 / 255, blue: 52 / 255)
+    /// Dark-mode `--surface` #183E44, for fields and cards.
+    static let inkRaised = Color(red: 24 / 255, green: 62 / 255, blue: 68 / 255)
+    /// Dark-mode `--fg` #EAF6F2.
+    static let cream = Color(red: 234 / 255, green: 246 / 255, blue: 242 / 255)
+    /// `--coral` #FF8379.
+    static let coral = Color(red: 255 / 255, green: 131 / 255, blue: 121 / 255)
+    /// `--coral-foreground`, lagoon #123B40.
+    static let coralForeground = Color(red: 18 / 255, green: 59 / 255, blue: 64 / 255)
+    /// `--seafoam` #A8DDBD: the check mark when something is allowed.
+    static let granted = Color(red: 168 / 255, green: 221 / 255, blue: 189 / 255)
+    static let dim = cream.opacity(0.74)
+    static let faint = cream.opacity(0.6)
     /// Hairlines: cream at 14%.
     static let hairline = cream.opacity(0.14)
 

@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { Suspense, lazy, type ReactNode } from 'react';
 import type { ApiClient } from '../api/client';
 import { ApiProvider } from '../api/context';
 import { Home } from '../pages/Home';
@@ -12,10 +12,10 @@ import { CheckEmail, SignIn } from '../pages/SignIn';
 import { Routes, type Route } from './router';
 import { RequireSession } from './session';
 
-// Both pages use the detector's word list, which is large, so only the
-// people who open them download it.
+// These bring the detector's rules with them, so they load only when someone opens them.
 const Try = lazy(() => import('../pages/Try').then((m) => ({ default: m.Try })));
 const Setup = lazy(() => import('../pages/setup/Setup').then((m) => ({ default: m.Setup })));
+const BringIn = lazy(() => import('../pages/BringIn').then((m) => ({ default: m.BringIn })));
 
 const signedIn = (page: ReactNode) => () => <RequireSession>{page}</RequireSession>;
 
@@ -28,17 +28,25 @@ export const ROUTES: Route[] = [
   {
     path: '/try',
     render: () => (
-      <Suspense fallback={null}>
+      <Suspense fallback={<p className="loading">Loading…</p>}>
         <Try />
       </Suspense>
     ),
   },
   { path: '/app', render: signedIn(<Home />) },
+  {
+    path: '/app/bring-in',
+    render: signedIn(
+      <Suspense fallback={<p className="loading">Loading…</p>}>
+        <BringIn />
+      </Suspense>,
+    ),
+  },
   { path: '/app/maybe', render: signedIn(<Maybe />) },
   {
     path: '/app/setup',
     render: signedIn(
-      <Suspense fallback={null}>
+      <Suspense fallback={<p className="loading">Loading…</p>}>
         <Setup />
       </Suspense>,
     ),
