@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Suspense, lazy, type ReactNode } from 'react';
 import type { ApiClient } from '../api/client';
 import { ApiProvider } from '../api/context';
 import { Home } from '../pages/Home';
@@ -13,6 +13,9 @@ import { Setup } from '../pages/setup/Setup';
 import { Routes, type Route } from './router';
 import { RequireSession } from './session';
 
+// It brings the detector's rules with it, so it loads only when someone opens it.
+const BringIn = lazy(() => import('../pages/BringIn').then((m) => ({ default: m.BringIn })));
+
 const signedIn = (page: ReactNode) => () => <RequireSession>{page}</RequireSession>;
 
 export const ROUTES: Route[] = [
@@ -22,6 +25,14 @@ export const ROUTES: Route[] = [
   { path: '/privacy', render: () => <Privacy /> },
   { path: '/safety', render: () => <Safety /> },
   { path: '/app', render: signedIn(<Home />) },
+  {
+    path: '/app/bring-in',
+    render: signedIn(
+      <Suspense fallback={<p className="loading">Loading…</p>}>
+        <BringIn />
+      </Suspense>,
+    ),
+  },
   { path: '/app/maybe', render: signedIn(<Maybe />) },
   { path: '/app/setup', render: signedIn(<Setup />) },
   { path: '/app/settings', render: signedIn(<Settings />) },

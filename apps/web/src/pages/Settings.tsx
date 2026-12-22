@@ -7,9 +7,12 @@ import { useSession } from '../app/session';
 import { AssistantKey } from '../components/AssistantKey';
 import { Eyebrow } from '../components/Brand';
 import { CopyField } from '../components/Copy';
+import { GatherSwitches } from '../components/GatherSwitches';
 import { AppPage, PublicPage } from '../components/Layout';
 import { RhythmForm, describeRhythm } from '../components/RhythmForm';
+import { SocialFanout } from '../components/SocialFanout';
 import { formatDate, formatWeekdayDate, relativeAgo } from '../lib/format';
+import { gatherFrom } from '../lib/gather';
 import { useResource } from '../lib/useResource';
 import { useTitle } from '../lib/useTitle';
 
@@ -243,7 +246,15 @@ function Addresses() {
   );
 }
 
-function TokenRow({ token, onRevoked }: { token: TokenSummary; onRevoked: (id: string) => void }) {
+function TokenRow({
+  token,
+  onRevoked,
+  onChanged,
+}: {
+  token: TokenSummary;
+  onRevoked: (id: string) => void;
+  onChanged: (token: TokenSummary) => void;
+}) {
   const api = useApi();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -290,6 +301,14 @@ function TokenRow({ token, onRevoked }: { token: TokenSummary; onRevoked: (id: s
           {error}
         </p>
       )}
+      {token.kind === 'agent' && (
+        <details className="disclosure row__more">
+          <summary>
+            {gatherFrom(token.scopes).length > 0 ? 'Looks for kind things on its own' : 'Let it look for kind things on its own'}
+          </summary>
+          <GatherSwitches token={token} onChange={onChanged} />
+        </details>
+      )}
     </li>
   );
 }
@@ -305,7 +324,12 @@ function Tokens() {
       {active.length > 0 ? (
         <ul className="rows">
           {active.map((token) => (
-            <TokenRow key={token.id} token={token} onRevoked={(id) => list.set((current) => (current ?? []).filter((t) => t.id !== id))} />
+            <TokenRow
+              key={token.id}
+              token={token}
+              onRevoked={(id) => list.set((current) => (current ?? []).filter((t) => t.id !== id))}
+              onChanged={(next) => list.set((current) => (current ?? []).map((t) => (t.id === next.id ? next : t)))}
+            />
           ))}
         </ul>
       ) : (
@@ -548,6 +572,14 @@ export function Settings() {
         intro="Each AI assistant or device has its own key. Disconnect one and it stops working right away."
       >
         <Tokens />
+      </Section>
+
+      <Section
+        id="social"
+        title="Social media"
+        intro="Comments and messages that Social Fanout gathers from your Facebook Page, Instagram and TikTok. The kind ones wait in Maybe."
+      >
+        <SocialFanout />
       </Section>
 
       <Section

@@ -19,7 +19,7 @@ export function RhythmStep() {
           Nothing in Maybe is ever emailed. You can pause or stop it any time.
         </p>
       }
-      next={{ label: 'Next: your AI assistant', to: stepHref('assistant') }}
+      next={{ label: 'Next: chats, meetings & social', to: stepHref('places') }}
       secondary={{ label: 'Finish', to: '/app' }}
       quietNext
     >

@@ -3,6 +3,7 @@ import { AppPage } from '../../components/Layout';
 import { useTitle } from '../../lib/useTitle';
 import { AssistantStep } from './AssistantStep';
 import { EmailStep } from './EmailStep';
+import { PlacesStep } from './PlacesStep';
 import { RhythmStep } from './RhythmStep';
 import { STEPS, isStep, stepHref, type StepId } from './StepFrame';
 import { TextsStep } from './TextsStep';
@@ -48,6 +49,7 @@ export function Setup() {
           {current === 'email' && <EmailStep />}
           {current === 'texts' && <TextsStep />}
           {current === 'rhythm' && <RhythmStep />}
+          {current === 'places' && <PlacesStep />}
           {current === 'assistant' && <AssistantStep />}
         </div>
       </div>

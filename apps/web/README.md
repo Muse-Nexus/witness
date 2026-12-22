@@ -39,6 +39,7 @@ missing crisis line.
 | `src/app/` | Router, routes, session gate |
 | `src/components/` | Wordmark, cards, menus, copy fields, tabs, rhythm form, assistant keys |
 | `src/pages/` | Landing, sign-in, home, maybe, setup (one file per step), settings, privacy, safety |
+| `src/lib/bringIn/` | Reads chat exports and transcripts, works out which person is you, and runs the rules, all in the browser |
 | `src/lib/` | Formatting, assistant configs, links (the repo URL lives in `links.ts`). The Gmail filter comes from `@witness/detector/gmail` (the cue terms in `packages/detector/lexicon.json`) |
 | `src/styles/tokens.css` | Muse Nexus brand tokens; light default, dark via `prefers-color-scheme` |
 | `public/_headers` | Strict CSP and security headers for Workers static assets |
