@@ -180,13 +180,6 @@ main:focus {
   margin-top: 0.875rem;
 }
 
-.display em,
-.display-md em,
-.display-sm em {
-  font-style: italic;
-  color: var(--coral);
-}
-
 .lede {
   margin-top: 1.25rem;
   max-width: 36rem;
@@ -210,18 +203,16 @@ main:focus {
   color: var(--fg-muted);
 }
 
-/* The eyebrow: tracked caps with the coral block cursor (▍). */
+/* The eyebrow: a small label after the coral block cursor (▍). */
 .eyebrow {
   display: flex;
   align-items: center;
-  gap: 0.85em;
+  gap: 0.6em;
   margin: 0;
   font-family: var(--font-ui);
-  font-size: 0.75rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.2;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
   color: var(--fg-muted);
 }
 
@@ -235,7 +226,7 @@ main:focus {
 }
 
 .eyebrow--seafoam {
-  color: var(--seafoam);
+  color: var(--sea-ink);
 }
 
 .loading {
@@ -259,4 +250,10 @@ main:focus {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* A lone button in a stack keeps its own width. */
+.stack-sm > .btn {
+  justify-self: start;
+  align-self: flex-start;
 }

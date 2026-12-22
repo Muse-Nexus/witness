@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { Suspense, lazy, type ReactNode } from 'react';
 import type { ApiClient } from '../api/client';
 import { ApiProvider } from '../api/context';
 import { Home } from '../pages/Home';
@@ -16,6 +16,8 @@ import { RequireSession } from './session';
 // people who open them download it.
 const Try = lazy(() => import('../pages/Try').then((m) => ({ default: m.Try })));
 const Setup = lazy(() => import('../pages/setup/Setup').then((m) => ({ default: m.Setup })));
+// It brings the detector's rules with it, so it loads only when someone opens it.
+const BringIn = lazy(() => import('../pages/BringIn').then((m) => ({ default: m.BringIn })));
 
 const signedIn = (page: ReactNode) => () => <RequireSession>{page}</RequireSession>;
 
@@ -34,6 +36,14 @@ export const ROUTES: Route[] = [
     ),
   },
   { path: '/app', render: signedIn(<Home />) },
+  {
+    path: '/app/bring-in',
+    render: signedIn(
+      <Suspense fallback={<p className="loading">Loading…</p>}>
+        <BringIn />
+      </Suspense>,
+    ),
+  },
   { path: '/app/maybe', render: signedIn(<Maybe />) },
   {
     path: '/app/setup',

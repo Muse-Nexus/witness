@@ -11,15 +11,40 @@ export const FONTS_HREF =
 export const CRISIS_LINE = 'If you are in crisis, call or text 988 (US) or visit findahelpline.com.';
 export const STUDIO_FOOTER = 'Made by Muse Nexus in Hawaiʻi · Open source (MIT)';
 
-/** Hex approximations of the §4 palette for email. */
+/** The §4 light palette for email: words are lagoon, colour is paper. */
 export const EMAIL_COLORS = {
-  ink: '#000000',
-  cream: '#F7F2E8',
-  coral: '#F9706A', // oklch(71% .17 25)
-  muted: '#A6A29A', // cream at ~68% on ink
-  faint: '#8A867F', // cream at ~55% on ink
-  hairline: '#232220', // cream at 14% on ink
+  page: '#F6FBF9',
+  ink: '#123B40',
+  coral: '#FF8379',
+  muted: '#406165',
+  onNote: '#2B5055', // attribution on a note
+  hairline: '#D4DFDF',
 } as const;
+
+/** The paper a quote sits on (the web app's --note-* in light). */
+export const NOTE_PAPERS = {
+  coral: '#FFBFB5',
+  aqua: '#BCE4E6',
+  orange: '#FFD5AD',
+  yellow: '#FAED9D',
+  seafoam: '#CFECDB',
+  plain: '#FFFFFF',
+} as const;
+export type NoteColor = keyof typeof NOTE_PAPERS;
+
+const NOTE_COLORS = ['coral', 'aqua', 'orange', 'yellow', 'seafoam'] as const;
+
+/**
+ * The note's colour comes from who said it and nothing else, so one person's words always
+ * arrive on the same paper. The same rule as apps/web/src/lib/noteColor.ts.
+ */
+export function noteColor(fromName: string | null | undefined): NoteColor {
+  const name = fromName?.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!name) return 'plain';
+  let hash = 0x811c9dc5;
+  for (const ch of name) hash = Math.imul(hash ^ ch.codePointAt(0)!, 0x01000193) >>> 0;
+  return NOTE_COLORS[hash % NOTE_COLORS.length]!;
+}
 
 export const SERIF = "Fraunces, Georgia, 'Times New Roman', serif";
 export const SANS = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";

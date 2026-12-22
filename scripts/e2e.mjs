@@ -14,11 +14,12 @@
 // (WITNESS_E2E_KEEP=1 keeps it for debugging).
 import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { createConnection } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { TIME_ZONE, openBrowser } from './e2e/browser.mjs';
 import { ACCOUNT, KIND, NOT_EVIDENCE, chatRows, forwardedKindEmail, gmailConfirmation, gradientPng, newsletter } from './e2e/fixtures.mjs';
 import { EXTRACTED_TEXT, KEY_VARIABLE, NOTICES, SHORTCUTS, describeRequest, imageShortcut, textShortcut } from './shortcuts/workflow.mjs';
@@ -205,6 +206,36 @@ function r2Exists(key) {
 }
 
 // ---------------------------------------------------------------------------
+// A stand-in Social Fanout: its inbox and webhook endpoints, with synthetic messages
+// ---------------------------------------------------------------------------
+
+const fanout = {
+  port: 0,
+  hook: null,
+  secret: `whsec_${randomUUID()}`,
+  past: 'Thank you for everything you did for me this year. You changed how I see myself.',
+};
+const fanoutServer = createServer((req, res) => {
+  const answer = (status, body) => res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
+  if (req.headers.authorization !== 'Bearer sf_synthetic_e2e_key') return answer(401, { ok: false });
+  if (req.method === 'GET' && req.url.startsWith('/v1/inbox')) {
+    return answer(200, { ok: true, events: [{ platform: 'facebook', eventType: 'message', externalId: 'fb-1', authorName: 'Sam Example', text: fanout.past, receivedAt: '2026-10-01T10:00:00.000Z' }] });
+  }
+  if (req.method === 'POST' && req.url === '/v1/webhooks') {
+    let body = '';
+    req.on('data', (d) => (body += d));
+    req.on('end', () => {
+      fanout.hook = JSON.parse(body).url;
+      answer(201, { ok: true, webhook: { id: 'wh_e2e' }, secret: fanout.secret });
+    });
+    return undefined;
+  }
+  return answer(404, { ok: false });
+});
+await new Promise((resolve) => fanoutServer.listen(0, 'localhost', resolve));
+fanout.port = fanoutServer.address().port;
+
+// ---------------------------------------------------------------------------
 // The run
 // ---------------------------------------------------------------------------
 
@@ -219,14 +250,13 @@ try {
     const assets = join(ROOT, 'apps/web/dist/assets');
     const js = readdirSync(assets).filter((f) => f.endsWith('.js'));
     const bundle = js.map((f) => readFileSync(join(assets, f), 'utf8')).join('\n');
-    const kbOf = (f) => statSync(join(assets, f)).size / 1024;
-    const entry = js.filter((f) => f.startsWith('index-'));
-    const entryKb = Math.round(entry.reduce((sum, f) => sum + kbOf(f), 0));
-    const laterKb = Math.round(js.filter((f) => !entry.includes(f)).reduce((sum, f) => sum + kbOf(f), 0));
-    log(`  web bundle ${entryKb} kB to open the app, ${laterKb} kB more for pages loaded when opened (${js.length} files)`);
-    assert(entry.length === 1, 'the web build has one entry bundle');
-    assert(entryKb < 400, 'the bundle every visitor downloads stays under 400 kB');
-    assert(laterKb < 150, 'pages loaded when opened (Setup, Try it, the word list) add under 150 kB');
+    // What every visit loads. A page with its own file (Bring in, which carries the rules) loads it when opened.
+    const entry = /<script type="module"[^>]*src="\/assets\/([^"]+)"/.exec(readFileSync(join(ROOT, 'apps/web/dist/index.html'), 'utf8'))?.[1];
+    assert(entry && js.includes(entry), 'the page names its script');
+    const size = (names) => Math.round(names.reduce((n, f) => n + statSync(join(assets, f)).size, 0) / 1024);
+    log(`  web bundle ${size([entry])} kB first, ${size(js)} kB in ${js.length} file(s)`);
+    assert(size([entry]) < 400, 'what every visit loads stays under 400 kB');
+    assert(size(js) < 500, 'and everything together under 500 kB');
     // (The privacy page names Anthropic in prose; the SDK would bring its API host and headers.)
     assert(!/api\.anthropic\.com|anthropic-version|@anthropic-ai/.test(bundle), 'the web bundle carries no model SDK');
     assert(bundle.includes('proud of you') && bundle.includes('-from:me'), 'the web bundle has the Gmail filter terms from lexicon.json');
@@ -247,6 +277,7 @@ try {
         'MAILER=log',
         `APP_URL=${ORIGIN}`,
         'SIGNUPS=open',
+        `SOCIAL_FANOUT_URL=http://localhost:${fanout.port}`,
         `WITNESS_MASTER_KEY=${randomBytes(32).toString('base64')}`,
         '',
       ].join('\n'),
@@ -621,6 +652,75 @@ try {
     assert(NOTICES.failed.startsWith('Witness did not keep this.') && !/did not reach/.test(NOTICES.failed), `the phone says it was not kept, not that it failed (${NOTICES.failed})`);
   });
 
+  await step('i2. chats, transcripts, an assistant looking on its own, and Social Fanout', async () => {
+    const before = new Set((await api('GET', '/api/v1/items?status=saved&limit=100')).body.items.map((i) => i.id));
+
+    log('  a WhatsApp export, read in the browser');
+    const proud = 'I am so proud of you for finishing that course. You worked so hard for it.';
+    const mine = 'Thank you for always being there for me. You are the best friend I have.';
+    const dull = 'The plumber is coming at four';
+    const file = join(work, 'WhatsApp Chat with Robin Example.txt');
+    writeFileSync(file, [`13/03/2026, 10:00 - Robin Example: ${proud}`, `13/03/2026, 10:01 - Alex: ${mine}`, `14/03/2026, 10:02 - Robin Example: ${dull}`].join('\n'));
+    await page.goto(`${ORIGIN}/app/bring-in`);
+    await page.waitForText('Bring in a chat or a transcript.');
+    await page.setFile('input[type=file]', file);
+    // The file is named after the other person, so nobody is asked.
+    await page.waitForText('You are Alex here');
+    await page.waitForText(proud);
+    assert(!(await page.text()).includes(mine), 'their own words are never shown as kind words to them');
+    await page.shot('bring-in');
+    await page.click('Keep what is ticked');
+    await page.waitForText('See them on Home');
+    page.assertClean('bring in');
+    const added = (await api('GET', '/api/v1/items?status=saved&limit=100')).body.items.filter((i) => !before.has(i.id));
+    assert(added.length === 1 && added[0].quote === proud && added[0].fromName === 'Robin Example' && added[0].sourceLabel === 'WhatsApp', `one thing kept, word for word (${JSON.stringify(added)})`);
+
+    log('  an assistant key, with one place turned on in Settings');
+    const key = await api('POST', '/api/v1/tokens', { kind: 'agent', label: 'Weekly look' });
+    const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
+    const { StreamableHTTPClientTransport } = await import('@modelcontextprotocol/sdk/client/streamableHttp.js');
+    const connect = async () => {
+      const client = new Client({ name: 'witness-e2e', version: '1.0.0' });
+      await client.connect(new StreamableHTTPClientTransport(new URL(`${ORIGIN}/mcp`), { requestInit: { headers: { Authorization: `Bearer ${key.body.token}` } } }));
+      return client;
+    };
+    let client = await connect();
+    assert(!(await client.listTools()).tools.some((t) => t.name === 'witness_gather'), 'a new key cannot look on its own');
+    await client.close();
+    assert((await api('PATCH', `/api/v1/tokens/${key.body.id}`, { gather: ['meetings'] })).status === 200, 'meetings turned on');
+    client = await connect();
+    const said = 'Thank you for staying late to help me. I could not have done it without you.';
+    const things = [{ quote: said, fromName: 'Sam Example', sourceLabel: 'Zoom', sourceRef: 'zoom-1' }, { quote: dull, sourceLabel: 'Zoom', sourceRef: 'zoom-2' }];
+    const sent = await client.callTool({ name: 'witness_gather', arguments: { source: 'meetings', things } });
+    assert(!sent.isError && sent.structuredContent.status === 'accepted' && !JSON.stringify(sent).includes('Sam'), `gathered (${JSON.stringify(sent)})`);
+    await client.close();
+
+    log('  Social Fanout connected in Settings, then one signed comment');
+    await page.goto(`${ORIGIN}/app/settings`);
+    await page.waitForText('Social Fanout key');
+    await page.type('Social Fanout key', 'sf_synthetic_e2e_key');
+    await page.click('Connect', { selector: '#social button' });
+    await page.waitForText('will wait in Maybe');
+    await page.shot('social-connected');
+    page.assertClean('social');
+    assert(fanout.hook?.startsWith(`${ORIGIN}/api/v1/hooks/social-fanout/`), `Social Fanout was asked to send here (${fanout.hook})`);
+    const comment = 'You are so talented. Your work got me through a hard year. Thank you.';
+    const event = JSON.stringify({ id: 'evt_1', type: 'comment.received', data: { platform: 'instagram', eventType: 'comment', externalId: 'ig-1', authorName: 'leilani_example', text: comment, receivedAt: new Date().toISOString() } });
+    const post = (signature) => fetch(fanout.hook, { method: 'POST', headers: { 'Content-Type': 'application/json', 'socialfanout-signature': signature }, body: event });
+    const t = Math.floor(Date.now() / 1000);
+    const sign = (secret) => `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${event}`).digest('hex')}`;
+    assert((await post(sign('whsec_wrong'))).status === 401, 'a wrong signature is turned away');
+    assert((await post(sign(fanout.secret))).status === 200, 'a signed comment is taken in');
+
+    const maybe = (await api('GET', '/api/v1/items?status=maybe&limit=100')).body.items;
+    const label = (quote) => maybe.find((i) => quote.includes(i.quote) && i.quote)?.sourceLabel;
+    assert(label(said) === 'Zoom · Found by Weekly look · Written down from speech', `the assistant's find waits in Maybe (${label(said)})`);
+    assert(label(comment) === 'Instagram comment' && label(fanout.past) === 'Facebook message', `social finds wait in Maybe (${label(comment)}, ${label(fanout.past)})`);
+    assert(!maybe.some((i) => dull.includes(i.quote) && i.quote), 'what is not kind is not there');
+    const link = d1(`SELECT secret_ct FROM social_links WHERE user_id = '${userId}'`)[0];
+    assert(link.secret_ct.startsWith('v1.') && !JSON.stringify(link).includes(fanout.secret), 'the signing secret is encrypted');
+  });
+
   await step('j. export everything, then delete everything (D1 rows and R2 objects)', async () => {
     await page.goto(`${ORIGIN}/app/settings`);
     await page.waitForText('Download everything');
@@ -639,7 +739,7 @@ try {
     await page.click('Delete everything');
     await page.waitForText('Everything is deleted.');
     await page.shot('deleted');
-    const tables = ['items', 'blocked_senders', 'rhythms', 'deliveries', 'offers', 'inbound_events', 'pending_confirmations', 'tokens', 'sessions', 'user_addresses'];
+    const tables = ['items', 'blocked_senders', 'rhythms', 'deliveries', 'offers', 'inbound_events', 'pending_confirmations', 'tokens', 'social_links', 'sessions', 'user_addresses'];
     for (const table of tables) {
       const n = d1(`SELECT COUNT(*) AS n FROM ${table} WHERE user_id = '${userId}'`)[0].n;
       assert(n === 0, `${table} has no rows for the user (${n})`);

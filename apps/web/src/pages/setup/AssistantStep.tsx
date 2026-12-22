@@ -31,7 +31,8 @@ export function AssistantStep() {
         <p>
           This works today with AI tools that can connect to other apps, such as Claude Code and Codex. The Claude app
           and claude.ai cannot connect yet. Your assistant can ask whether you would like to see something you kept,
-          and can keep kind messages you share with it.
+          and can keep kind messages you share with it. If you like, it can also look for them on its own, in places you
+          choose.
         </p>
       }
       next={{ label: 'Done', to: '/app' }}

@@ -32,16 +32,23 @@ export function Maybe() {
   }
 
   return (
-    <AppPage className="container maybe">
-      <Link to="/app" className="back-link">
-        <span aria-hidden="true">←</span> Home
-      </Link>
-      <Eyebrow>Maybe</Eyebrow>
-      <h1 className="display-sm">Things Witness was not sure about.</h1>
-      <p className="lede">
-        You never need to look here, and nothing here is emailed to you. If you want something in your Witness emails,
-        keep it. If not, remove it, or leave it be.
-      </p>
+    <AppPage
+      className="container maybe"
+      block="aqua"
+      top={
+        <>
+          <Link to="/app" className="back-link">
+            <span aria-hidden="true">←</span> Home
+          </Link>
+          <Eyebrow>Maybe</Eyebrow>
+          <h1 className="display-sm">Things Witness was not sure about.</h1>
+          <p className="lede">
+            You never need to look here, and nothing here is emailed to you. If you want something in your Witness emails,
+            keep it. If not, remove it, or leave it be.
+          </p>
+        </>
+      }
+    >
       <p className="form-status" role="status">
         {announcement}
       </p>

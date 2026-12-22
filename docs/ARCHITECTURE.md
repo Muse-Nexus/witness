@@ -115,7 +115,13 @@ key.
    add it makes is answered `202 {"status": "accepted"}`: new, a repeat, from a
    blocked sender or not kept, it cannot tell, and so cannot test what is kept
    or whom the person blocked. Residual: the answer is not padded in time, and a
-   key that can also read status sees the counts change.
+   key that can also read status sees the counts change. An assistant that looks
+   for things on its own is trusted less than one passing on what the person
+   handed it: it needs a scope per place, and everything waits in Maybe.
+   **Social Fanout to core.** Deliveries carry no token, only an HMAC over the time
+   and body, checked against a secret kept encrypted per person. A valid one can
+   add to that person's Maybe and nothing else. The id in the address is random, but
+   it is not the secret.
 3. **Mail providers to core.** Email Routing hands mail to the Worker. Mail is
    accepted only when the SMTP envelope sender is one of the person's allowed
    addresses. Known forwarding-confirmation senders are the one exception, and
@@ -217,7 +223,8 @@ Errors use `{ "error": { "code", "message" } }`.
   never go in the repository.
 - Add a guide under `docs/guides/` in the same plain, second-person voice.
 
-Importers for one-off exports (for example a chat export file) can be small
-scripts that read the export locally and call the same endpoint with
-`sourceType: "import"`. See the [good first issues](dev/good-first-issues.md)
+Importers for one-off exports belong in the web app's **Bring in** page
+(`apps/web/src/lib/bringIn`): add a reader that turns the file into who said what,
+and when. The page runs the rules in the browser and sends only what the person
+ticks. See the [good first issues](dev/good-first-issues.md)
 for ones people have asked for.
