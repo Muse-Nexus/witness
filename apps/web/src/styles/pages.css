@@ -200,6 +200,53 @@
   color: var(--fg-muted);
 }
 
+/* Questions, each on its own paper. */
+.questions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+}
+
+.questions__item {
+  --fg-muted: var(--note-muted);
+  padding: 1.75rem;
+  border-radius: var(--radius-lg);
+  background: var(--note-seafoam);
+}
+
+.questions__item:nth-child(5n + 2) {
+  background: var(--note-yellow);
+}
+
+.questions__item:nth-child(5n + 3) {
+  background: var(--note-coral);
+}
+
+.questions__item:nth-child(5n + 4) {
+  background: var(--note-aqua);
+}
+
+.questions__item:nth-child(5n + 5) {
+  background: var(--note-orange);
+}
+
+.questions dt {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.questions dd {
+  margin: 0.75rem 0 0;
+  color: var(--fg-muted);
+}
+
+.questions dd a {
+  color: var(--fg);
+}
+
 .honest {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
@@ -289,13 +336,17 @@
   .beats {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .questions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 560px) {
-  .sources {
+  .sources,
+  .questions {
     grid-template-columns: minmax(0, 1fr);
   }
-
 }
 
 /* ---------- Sign in ---------- */

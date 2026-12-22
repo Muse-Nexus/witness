@@ -504,7 +504,7 @@ not work". Signed media URLs reuse the link key:
 ## 8. Core API (`apps/core`)
 
 Hono on Workers. Bindings (`wrangler.jsonc`): `DB` (D1 `witness`), `MEDIA` (R2
-`witness-media`), `ASSETS` (apps/web/dist, SPA fallback), `EMAIL` (send_email
+`witness-media`), `ASSETS` (apps/web/dist: one file per page, real 404s; §10), `EMAIL` (send_email
 binding, optional). Vars: `APP_URL`, `INBOUND_DOMAIN`, `INBOUND_ADDRESS_STYLE`,
 `INBOUND_PLUS_USER`, `MAIL_FROM`,
 `MAILER` (`cloudflare`|`resend`|`log`), `SIGNUPS` (`open`|`invite`),
@@ -990,12 +990,19 @@ counts describe setup, never the person.
 ## 10. Web app (`apps/web`)
 
 React 19 + Vite, plain CSS with the §4 tokens (no CSS framework), tiny client
-router (History API). Talks only to the same-origin core API. Routes:
+router (History API). Talks only to the same-origin core API. The build writes every
+route to its own HTML file (`scripts/prerender.mjs`): the public pages (`/`, `/try`,
+`/safety`, `/privacy`) with their words, title, description and link preview in the
+HTML and in `sitemap.xml`; every other route marked `noindex`. An address with no
+route is a 404. Routes:
 
 - `/` public landing: wordmark, tagline, 3 short beats (It keeps the real things ·
   It comes to you · It's yours: private, open source, self-hostable), a sample
   evidence card clearly labeled "Example", CTA "Start", links to GitHub, Safety,
   Privacy, Self-host. Crisis line in footer.
+  Then six plain questions ("Is it like a smile file or a compliment jar?").
+- `/try` no account: paste a message or pick a sample, and the rules-only detector, in
+  the browser, shows what Witness would keep. Nothing is sent or saved.
 - `/signin` email → "Check your email". A signed-out visit to `/app/maybe`,
   `/app/setup` or `/app/settings` keeps that page (and its `step`, nothing else) in
   this browser's `localStorage` for 15 minutes, the life of a sign-in link; the first

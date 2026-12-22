@@ -17,7 +17,7 @@ function CrisisBox() {
 }
 
 export function Safety() {
-  useTitle('Safety');
+  useTitle('/safety');
   return (
     <Article eyebrow="Safety" title="Safety." lede="Witness is built for people on hard days. These are the rules it keeps.">
       <CrisisBox />

@@ -5,7 +5,7 @@ import { useTitle } from '../lib/useTitle';
 import { Article } from './Article';
 
 export function Privacy() {
-  useTitle('Privacy');
+  useTitle('/privacy');
   const api = useApi();
   const config = useResource(() => api.config());
   const aiCheck = config.data?.aiCheck;

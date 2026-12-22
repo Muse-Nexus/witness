@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { createClient, type ApiClient } from './api/client';
 import { App } from './app/App';
 import { applyThemeOverride } from './lib/theme';
@@ -22,11 +22,16 @@ async function start() {
   const root = document.getElementById('root');
   if (!root) throw new Error('Missing #root');
   const client = await clientForEnvironment();
-  createRoot(root).render(
+  const app = (
     <StrictMode>
       <App client={client} />
-    </StrictMode>,
+    </StrictMode>
   );
+  // A public page arrives with its words already in it (scripts/prerender.mjs), so React takes it
+  // over in place. Anything else, or a page served for a different address, starts fresh.
+  const here = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (root.dataset.page === here) hydrateRoot(root, app);
+  else createRoot(root).render(app);
 }
 
 void start();

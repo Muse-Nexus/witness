@@ -102,6 +102,7 @@ export function renderPage(input: PageInput): string {
 <meta name="robots" content="noindex">
 <meta name="referrer" content="${PAGE_REFERRER_POLICY}">
 <title>${escapeHtml(input.title)} · Muse Nexus Witness</title>
+<link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
 <link rel="stylesheet" href="${FONTS_HREF}">
 <style nonce="${input.nonce}">${STYLES}</style>
 </head>

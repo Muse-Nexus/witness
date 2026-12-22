@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
+import { PAGE_META, titleFor, type PublicPath } from './pageMeta';
 
-const BRAND = 'Muse Nexus Witness';
+const isPublic = (value: string): value is PublicPath => value in PAGE_META;
 
-export function useTitle(title?: string): void {
+/** A public page's path gives the title search engines see. Any other page gives its own name. */
+export function useTitle(pathOrName: PublicPath | (string & {})): void {
   useEffect(() => {
-    document.title = title ? `${title} · ${BRAND}` : `${BRAND} · A witness to your life.`;
-  }, [title]);
+    document.title = isPublic(pathOrName) ? PAGE_META[pathOrName].title : titleFor(pathOrName);
+  }, [pathOrName]);
 }

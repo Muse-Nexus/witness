@@ -4,7 +4,7 @@ import { renderApp } from './test/render';
 
 // Product voice (SPEC §4): calm and plain. No exclamation marks, no cheerleading, and the
 // crisis line on every screen. This renders each page with synthetic data and reads it.
-const PAGES = ['/', '/signin', '/privacy', '/safety', '/app', '/app/maybe', '/app/setup', '/app/setup?step=texts', '/app/setup?step=rhythm', '/app/setup?step=places', '/app/setup?step=assistant', '/app/bring-in', '/app/settings', '/nowhere'];
+const PAGES = ['/', '/try', '/signin', '/privacy', '/safety', '/app', '/app/maybe', '/app/setup', '/app/setup?step=texts', '/app/setup?step=rhythm', '/app/setup?step=places', '/app/setup?step=assistant', '/app/bring-in', '/app/settings', '/nowhere'];
 const CHEERLEADING = [/you've got this/i, /you got this/i, /amazing/i, /awesome/i, /stay positive/i, /cheer up/i, /you should feel/i];
 
 describe('voice', () => {

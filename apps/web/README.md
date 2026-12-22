@@ -45,6 +45,19 @@ missing crisis line.
 | `public/_headers` | Strict CSP and security headers for Workers static assets |
 | `brand/` | Sources for `og.png` and the icons |
 
+## Search engines
+
+`bun run build` ends with `scripts/prerender.mjs`, which writes each public page out as real
+HTML, so its words, title, description and link preview are there without JavaScript. The
+browser build then takes the page over in place (`src/main.tsx`).
+
+- **Add a public page:** give it a title and description in `src/lib/pageMeta.ts` and a route in
+  `src/app/App.tsx`. It joins the sitemap by itself.
+- **Any other route** gets an empty page marked `noindex`. An address with no route is a real 404.
+- The first draw must be the same in Node and in the browser: nothing from `window`, the clock or
+  the time zone while rendering. `bun run e2e` fails if a page differs.
+- Hosting a public copy of your own: set `WITNESS_SITE_URL` when you build, for the canonical links.
+
 ## Brand and voice
 
 Muse Nexus: lagoon ink on coral, aqua, orange pop, illuminating yellow and seafoam paper,

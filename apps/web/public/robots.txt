@@ -1,8 +1,8 @@
-# The public pages may be indexed. Personal pages, links and APIs may not.
+# The public pages may be indexed. Personal pages say noindex themselves; links and APIs are not for crawling.
 User-agent: *
-Disallow: /app
 Disallow: /api/
 Disallow: /auth/
+Disallow: /oauth/
 Disallow: /d/
+Disallow: /d?
 Disallow: /mcp
-Disallow: /check-email
