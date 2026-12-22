@@ -112,6 +112,7 @@ Set these `vars` in `apps/core/wrangler.jsonc`:
 | `ALLOWED_EMAILS` | `you@example.com,friend@example.com` | Used when `SIGNUPS` is `invite` |
 | `WITNESS_JUDGE` | `none` or `anthropic` | Optional model judge; defaults to `none` |
 | `WITNESS_MODEL` | `claude-haiku-4-5` | Model for the judge |
+| `SOCIAL_FANOUT_URL` | `https://socialfanout.com` | Where Social Fanout runs. A person's Social Fanout key is sent here once, so change it only if you host your own |
 
 For a personal instance, use `SIGNUPS=invite`.
 

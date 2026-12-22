@@ -3,6 +3,7 @@ import { mediaUrlFor } from '../api/client';
 import type { Category, Item, ItemPatch } from '../api/types';
 import { CATEGORIES, CATEGORY_LABELS, canBlockSender } from '../lib/categories';
 import { formatDate, fromDateInputValue, toDateInputValue } from '../lib/format';
+import { noteColor } from '../lib/noteColor';
 import { QuoteMark } from './Brand';
 import { Menu, type MenuAction } from './Menu';
 
@@ -271,7 +272,7 @@ export function QuoteCard({ item, handlers, mode = 'saved' }: { item: QuoteCardI
   const className = ['quote-card', menuOpen && 'is-raised', busy && 'is-busy'].filter(Boolean).join(' ');
 
   return (
-    <article className={className} aria-busy={busy || undefined}>
+    <article className={className} data-note={noteColor(item.fromName)} aria-busy={busy || undefined}>
       <div className="quote-card__menu">
         <Menu label={`Options for ${about(item)} from ${who(item)}`} actions={actions} onOpenChange={setMenuOpen} />
       </div>
@@ -326,7 +327,7 @@ export function QuoteCard({ item, handlers, mode = 'saved' }: { item: QuoteCardI
 /** The landing page sample. Clearly labelled so nobody mistakes it for real evidence. */
 export function ExampleCard({ item }: { item: QuoteCardItem }) {
   return (
-    <article className="quote-card quote-card--example" aria-label="Example of a saved message">
+    <article className="quote-card quote-card--example" data-note={noteColor(item.fromName)} aria-label="Example of a saved message">
       <QuoteBody
         item={item}
         label={

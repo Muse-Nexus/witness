@@ -28,21 +28,23 @@ chose while you were doing well.
    [Privacy](docs/PRIVACY.md)), open source, self-hostable. Download or delete
    everything at any time.
 
-![Witness home screen in dark mode, showing synthetic example evidence](docs/assets/screens/home-desktop-dark.png)
+![Witness home screen, showing synthetic example evidence as coloured paper notes](docs/assets/screens/home-desktop-light.png)
 
 ## Status
 
-v1 is new. An invite-only preview runs at
-[witness.musenexus.studio](https://witness.musenexus.studio); open sign-ups come
-later. Everything below runs end to end in the repository's automated test.
+v1 is new. A public preview runs at
+[witness.musenexus.studio](https://witness.musenexus.studio). You can
+[sign up by email](https://witness.musenexus.studio/signin) without an invite.
 
 | Part | Status |
 |---|---|
-| Hosted core (Cloudflare Worker, D1, R2) | preview, invite-only |
-| Web app | preview, invite-only |
+| Hosted core (Cloudflare Worker, D1, R2) | public preview |
+| Web app | public preview |
 | Email capture (Gmail, Outlook, iCloud forwarding) | preview; Gmail steps checked, Outlook and iCloud untested on real accounts |
 | iPhone Shortcuts | signed, added in one tap from Setup; not yet tried on a device |
 | Witness for Mac (texts) | M2: menu-bar app with guided setup, optional names and a choice of how far back to look. [Download 0.2.2](https://github.com/Muse-Nexus/witness/releases/tag/mac-v0.2.2) (signed and notarized), or build it yourself |
+| Chats and transcripts (WhatsApp, Instagram, Messenger, LinkedIn, meetings, voice memos) | new: [bring one in](docs/guides/chats-meetings-social.md), read in your browser |
+| Social comments and messages | new: through [Social Fanout](docs/guides/chats-meetings-social.md#social-media-through-social-fanout) |
 | AI assistants via MCP | preview (Claude Code, Codex, any MCP client) |
 | Text-message delivery, claude.ai connectors | planned |
 

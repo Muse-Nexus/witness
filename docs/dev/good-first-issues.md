@@ -19,31 +19,22 @@ exist yet when you start, ask in the issue.
 
 ---
 
-## 1. WhatsApp chat export importer
+## 1. WhatsApp exports in more languages
 
 **Labels:** `good first issue`, `help wanted`, `source`, `importer`
 
-**Context.** WhatsApp can export a chat as a `.txt` file. Many kind messages
-live there. An importer that reads the export locally and sends individual
-messages to the capture API would let people bring them into Witness once.
+**Context.** **Bring in** reads WhatsApp exports in the browser. The dates are
+read in any common order, but the notes WhatsApp adds itself ("image omitted",
+"This message was deleted") are only known in English, so in other languages they
+look like messages. They are not kept, but they should be skipped.
 
 **Acceptance criteria**
 
-- A small command-line script that reads a WhatsApp `.txt` export (iOS and
-  Android formats, which differ in date layout).
-- Asks for the person's own display name and skips their messages.
-- Sends one message per request to `POST /api/v1/capture` with
-  `sourceType: "import"`, `sourceLabel: "WhatsApp"`, `occurredAt` when the date
-  parses, and a stable `sourceRef` (a hash of date, sender and text).
-- A `--dry-run` flag that prints counts only, never message text.
-- Media placeholder lines such as "image omitted" are skipped.
-- Tests with synthetic exports in both formats.
+- `NOT_WORDS` in `apps/web/src/lib/bringIn/read.ts` covers one more language, for
+  both the iPhone and Android wording.
+- Tests with a synthetic export in that language, in both formats.
 
-**Files.** A new workspace one level under `packages/`, for example
-`packages/importer-whatsapp/` (the root `workspaces` list is `packages/*`, so a
-deeper folder would not be built or tested by `bun run check`), and a
-guide in `docs/guides/`. See
-[adding a source](../ARCHITECTURE.md#adding-a-source).
+**Files.** `apps/web/src/lib/bringIn/read.ts` and `bringIn.test.ts`.
 
 ---
 
@@ -259,20 +250,20 @@ be small and still useful.
 
 ---
 
-## 11. A light social preview image
+## 11. A dark social preview image
 
 **Labels:** `good first issue`, `design`, `brand`
 
 **Context.** Links to Witness unfurl with `apps/web/public/og.png` (1200 × 630,
-dark), rendered from `apps/web/brand/og.html` by `apps/web/scripts/brand.mjs`
-(`bun run brand` in `apps/web`). There is no light variant yet.
+light), rendered from `apps/web/brand/og.html` by `apps/web/scripts/brand.mjs`
+(`bun run brand` in `apps/web`). There is no dark variant yet.
 
 **Acceptance criteria**
 
-- A light variant in `apps/web/brand/` (cream background, black text, the
-  `MUSE NEXUS` eyebrow over `Witness.` in Fraunces with the light-mode coral
-  period, and the tagline "A witness to your life."), rendered by the same
-  script to a second file.
+- A dark variant in `apps/web/brand/` (deep lagoon background, never black, the
+  `MUSE NEXUS` eyebrow over `Witness.` in Fraunces with the coral period, and
+  the tagline "A witness to your life."), rendered by the same script to a
+  second file.
 - Any sample quote is clearly labeled "Example" and is obviously fictional.
 - Text is legible at small sizes. Files are optimized.
 - Fonts used under their licenses (Fraunces and Inter are under the SIL Open

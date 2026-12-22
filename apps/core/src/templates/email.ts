@@ -8,7 +8,7 @@
  * Subjects and preheaders never contain evidence: an inbox list or a lock
  * screen shows only neutral words.
  */
-import { CRISIS_LINE, EMAIL_COLORS as C, SANS, SERIF, escapeHtml, escapeMultiline } from './brand.js';
+import { CRISIS_LINE, EMAIL_COLORS as C, NOTE_PAPERS, SANS, SERIF, escapeHtml, escapeMultiline, type NoteColor } from './brand.js';
 
 export interface RenderedEmail {
   subject: string;
@@ -25,7 +25,7 @@ function preheader(text: string): string {
 function wordmark(): string {
   return `<tr><td class="pad" style="padding:8px 32px 24px 32px;">
   <div style="font-family:${SANS};font-size:11px;line-height:16px;letter-spacing:0.22em;text-transform:uppercase;color:${C.muted};"><span style="color:${C.coral};">&#9613;</span>&nbsp;Muse Nexus</div>
-  <div style="font-family:${SERIF};font-size:30px;line-height:36px;color:${C.cream};">Witness<span style="color:${C.coral};">.</span></div>
+  <div style="font-family:${SERIF};font-size:30px;line-height:36px;color:${C.ink};">Witness<span style="color:${C.coral};">.</span></div>
 </td></tr>`;
 }
 
@@ -35,22 +35,24 @@ function shell(input: { title: string; preheader: string; rows: string }): strin
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
-<meta name="supported-color-schemes" content="dark light">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
 <meta name="x-apple-disable-message-reformatting">
 <title>${escapeHtml(input.title)}</title>
 <style>
-  body { margin: 0; padding: 0; background: ${C.ink}; }
-  a { color: ${C.cream}; }
+  body { margin: 0; padding: 0; background: ${C.page}; }
+  a { color: ${C.ink}; }
   @media (max-width: 520px) {
     .pad { padding-left: 20px !important; padding-right: 20px !important; }
+    .outer { padding-left: 8px !important; padding-right: 8px !important; }
+    .note { padding: 26px 20px 24px 20px !important; }
     .quote { font-size: 25px !important; line-height: 34px !important; }
   }
 </style>
 </head>
-<body style="margin:0;padding:0;background:${C.ink};">
+<body style="margin:0;padding:0;background:${C.page};">
 ${preheader(input.preheader)}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.ink}" style="background:${C.ink};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.page}" style="background:${C.page};">
 <tr><td align="center" style="padding:32px 8px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:580px;">
 ${wordmark()}
@@ -67,7 +69,7 @@ function hairline(): string {
 }
 
 function footerRow(lines: string[]): string {
-  return `<tr><td class="pad" style="padding:24px 32px 8px 32px;font-family:${SANS};font-size:12px;line-height:19px;color:${C.faint};">${lines
+  return `<tr><td class="pad" style="padding:24px 32px 8px 32px;font-family:${SANS};font-size:12px;line-height:19px;color:${C.muted};">${lines
     .map((l) => `<p style="margin:0 0 10px 0;">${l}</p>`)
     .join('')}</td></tr>`;
 }
@@ -87,14 +89,14 @@ export function renderMagicLinkEmail(input: { link: string; minutes: number }): 
   const intro = `Here is your link to sign in to Witness. It works once, for the next ${input.minutes} minutes.`;
   const ignore = 'If you did not ask for this, you can ignore this email. Nothing changes.';
   const rows = `${hairline()}
-<tr><td class="pad" style="padding:32px 32px 8px 32px;font-family:${SANS};font-size:16px;line-height:25px;color:${C.cream};">
+<tr><td class="pad" style="padding:32px 32px 8px 32px;font-family:${SANS};font-size:16px;line-height:25px;color:${C.ink};">
   <p style="margin:0 0 24px 0;">${escapeHtml(intro)}</p>
   <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
     <td bgcolor="${C.coral}" style="border-radius:999px;background:${C.coral};">
       <a href="${escapeHtml(input.link)}" style="display:inline-block;padding:13px 28px;font-family:${SANS};font-size:16px;font-weight:600;line-height:20px;color:${C.ink};text-decoration:none;border-radius:999px;">Sign in to Witness</a>
     </td>
   </tr></table>
-  <p style="margin:24px 0 0 0;font-size:13px;line-height:20px;color:${C.muted};">Or paste this link into your browser:<br><span style="word-break:break-all;color:${C.cream};">${escapeHtml(input.link)}</span></p>
+  <p style="margin:24px 0 0 0;font-size:13px;line-height:20px;color:${C.muted};">Or paste this link into your browser:<br><span style="word-break:break-all;color:${C.ink};">${escapeHtml(input.link)}</span></p>
   <p style="margin:24px 0 0 0;font-size:14px;line-height:22px;color:${C.muted};">${escapeHtml(ignore)}</p>
 </td></tr>
 ${footerRow([crisisHtml()])}`;
@@ -122,6 +124,8 @@ export interface DeliveryEmailInput {
   quote: string;
   attribution: string; // "— Dana · March 3, 2026 · Text message"
   imageUrl: string | null;
+  /** Which paper the quote sits on: noteColor(fromName). Plain when nobody knows who said it. */
+  note?: NoteColor;
   /** The item has a photo mail apps cannot show (HEIC): link to it in Witness instead. */
   photoInWitness?: boolean;
   /**
@@ -158,8 +162,8 @@ function deliveryTextOpening(opening: string): string[] {
 export function renderDeliveryEmail(input: DeliveryEmailInput): RenderedEmail {
   const subject = `Something you kept, for ${input.weekday}`;
   const link = (href: string, label: string) =>
-    `<a href="${escapeHtml(href)}" style="color:${C.cream};text-decoration:underline;text-underline-offset:3px;">${label}</a>`;
-  const dot = `<span style="color:${C.faint};">&nbsp;&middot;&nbsp;</span>`;
+    `<a href="${escapeHtml(href)}" style="color:${C.ink};text-decoration:underline;text-underline-offset:3px;">${label}</a>`;
+  const dot = `<span style="color:${C.muted};">&nbsp;&middot;&nbsp;</span>`;
 
   // An image-only delivery gets a way to see it if the mail client cannot show the picture
   // (image links last seven days, and some clients block images). A photo most mail apps
@@ -173,18 +177,22 @@ export function renderDeliveryEmail(input: DeliveryEmailInput): RenderedEmail {
       : '';
 
   const quoteBlock = input.quote
-    ? `<div style="font-family:${SERIF};font-size:60px;line-height:44px;height:44px;color:${C.coral};">&ldquo;</div>
-  <div class="quote" style="font-family:${SERIF};font-style:italic;font-weight:400;font-size:30px;line-height:40px;color:${C.cream};">${escapeMultiline(input.quote)}</div>`
+    ? `<div style="font-family:${SERIF};font-size:60px;line-height:44px;height:44px;color:${C.ink};">&ldquo;</div>
+  <div class="quote" style="font-family:${SERIF};font-style:italic;font-weight:400;font-size:30px;line-height:40px;color:${C.ink};">${escapeMultiline(input.quote)}</div>`
     : '';
 
   const chosen = input.chosenOn
     ? `You chose this schedule on ${escapeHtml(input.chosenOn)}. ${link(input.links.settings, 'Change it any time')}, or ${link(input.links.stop, 'stop these emails')}.`
     : `You asked Witness to send this one. ${link(input.links.settings, 'Change your schedule any time')}, or ${link(input.links.stop, 'stop these emails')}.`;
 
-  const rows = `${hairline()}
-<tr><td class="pad" style="padding:40px 32px 28px 32px;">
+  const paper = NOTE_PAPERS[input.note ?? 'plain'];
+  const rows = `<tr><td class="outer" style="padding:0 16px 28px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${paper}" style="background:${paper};border-radius:20px;">
+<tr><td class="note" style="padding:32px 28px 28px 28px;">
   ${quoteBlock}
-  <div style="margin-top:24px;font-family:${SANS};font-size:14px;line-height:22px;color:${C.muted};">${escapeHtml(input.attribution)}</div>
+  <div style="margin-top:${input.quote ? 24 : 0}px;font-family:${SANS};font-size:14px;line-height:22px;color:${C.onNote};">${escapeHtml(input.attribution)}</div>
+</td></tr>
+</table>
 </td></tr>
 ${image}
 ${hairline()}

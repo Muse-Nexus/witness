@@ -22,6 +22,7 @@ import { itemsApi } from './routes/items.js';
 import { meApi } from './routes/me.js';
 import { rhythmApi } from './routes/rhythm.js';
 import { sendersApi } from './routes/senders.js';
+import { hooksApi, socialApi } from './routes/social.js';
 import { tokensApi } from './routes/tokens.js';
 
 const JSON_BODY_LIMIT = 64 * 1024;
@@ -50,6 +51,8 @@ export function createApp(): Hono<HonoEnv> {
 
   // Public and the same for everyone: ahead of `authenticate`, so no session or token is looked up.
   app.route('/api/v1/config', configApi);
+  // Signed deliveries from Social Fanout: no session or token either.
+  app.route('/api/v1/hooks', hooksApi);
   app.use('/api/v1/*', authenticate);
   app.route('/api/v1/auth', authApi);
   app.route('/api/v1', meApi);
@@ -57,6 +60,7 @@ export function createApp(): Hono<HonoEnv> {
   app.route('/api/v1/capture', captureApi);
   app.route('/api/v1/rhythm', rhythmApi);
   app.route('/api/v1/tokens', tokensApi);
+  app.route('/api/v1/social', socialApi);
   app.route('/api/v1/addresses', addressesApi);
   app.route('/api/v1/inbound', inboundApi);
   app.route('/api/v1/blocked-senders', sendersApi);

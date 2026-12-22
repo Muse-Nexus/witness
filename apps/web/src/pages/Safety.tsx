@@ -34,7 +34,8 @@ export function Safety() {
       <h2>Exact words only</h2>
       <p>
         What you see is what the other person said, word for word. Witness never paraphrases, summarizes, or writes
-        anything new. When it does not know who or when, it says so.
+        anything new. When it does not know who or when, it says so. Words that software wrote down from speech say that
+        too.
       </p>
       <h2>It never argues with pain</h2>
       <p>No scores, streaks, guilt, or cheering on. Nothing that tells you how to feel.</p>
@@ -45,6 +46,10 @@ export function Safety() {
         A connected AI assistant sees nothing you kept until it asks and you say yes, or you ask it to search, if you
         turned search on for it. If you say no, it lets it go. It asks at most once a day, never while Witness is
         paused, and it is told to put crisis resources first.
+      </p>
+      <p>
+        You can also let one look for kind things on its own, in places you turn on. What it finds waits in Maybe, because
+        Witness cannot check its words against the original. Only you can keep it.
       </p>
       <p className="prose__more">
         <a className="link-arrow" href={LINKS.safetyDoc} rel="noopener noreferrer">

@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./gmail": "./src/gmail.ts",
+    "./rules": "./src/rules.ts",
     "./lexicon.json": "./lexicon.json"
   },
   "scripts": {
@@ -18,10 +19,10 @@
     "judge-eval": "bun scripts/judge-eval.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "0.128.0"
+    "@anthropic-ai/sdk": "0.129.0"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
-    "vitest": "4.1.11"
+    "vitest": "4.1.12"
   }
 }

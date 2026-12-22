@@ -83,6 +83,20 @@ export interface CaptureInput {
    * the whole read-out text).
    */
   textFromImage?: boolean;
+  /**
+   * The words were written down from speech by software (a meeting transcript, a voice memo).
+   * It can mishear, so the item says so (TRANSCRIBED_LABEL); it is scored by the rules alone
+   * (like text read from an image, it is everything that was said, by everyone there), and it
+   * waits in maybe unless the person just looked at it themself (`reviewed`).
+   */
+  transcribed?: boolean;
+  /**
+   * The session owner was shown these words and chose to keep them (the web app's import page,
+   * which runs the same rules in the browser). Saved when the rules find evidence at all, sure
+   * or not; what the rules exclude is still not kept. Rules only, so the quote kept is the one
+   * they were shown.
+   */
+  reviewed?: boolean;
   /** Never saved without review: a verdict that would save lands in maybe instead. */
   reviewOnly?: boolean;
   /** Internal inbound-email flag: verified forwarding plus explicit retention opt-in. */
@@ -147,6 +161,8 @@ export const MAX_SUBJECT_CHARS = 500;
 const MAX_LABEL_CHARS = 80;
 /** Added to the source label of a quote read out of an image, so it never passes for typed words. */
 export const TEXT_FROM_IMAGE_LABEL = 'Text read from the image';
+/** Added to the source label of words a machine wrote down from speech. */
+export const TRANSCRIBED_LABEL = 'Written down from speech';
 /**
  * The stored category of an item nothing sorted: the detector did not keep its words (or it
  * has none) and the person chose no kind. Shown as no kind at all, never as "Other".
@@ -208,7 +224,8 @@ function sorted(category: string): { category?: Category } {
 
 function sourceLabelFor(input: CaptureInput, quote: string): string {
   const label = clean(input.sourceLabel, MAX_LABEL_CHARS) ?? DEFAULT_SOURCE_LABELS[input.sourceType];
-  return input.textFromImage && quote ? `${label} · ${TEXT_FROM_IMAGE_LABEL}` : label;
+  if (input.textFromImage && quote) return `${label} · ${TEXT_FROM_IMAGE_LABEL}`;
+  return input.transcribed && quote ? `${label} · ${TRANSCRIBED_LABEL}` : label;
 }
 
 /**
@@ -394,7 +411,8 @@ export async function capture(deps: CaptureDeps, userId: string, input: CaptureI
     const listReview = input.personalListReview && !input.manual && !input.textFromImage
       ? personalListReplyForReview(candidate) : null;
     // Newly retained list candidates stay rules-only, regardless of an operator's AI key.
-    verdict = listReview ?? (deps.judge && !input.manual && !input.textFromImage ? await detectWithModel(candidate, deps.judge) : detect(candidate));
+    const rulesOnly = input.manual || input.textFromImage || input.transcribed || input.reviewed;
+    verdict = listReview ?? (deps.judge && !rulesOnly ? await detectWithModel(candidate, deps.judge) : detect(candidate));
     // The detector's kind only when it kept the words: "Other" would be a guess.
     if (!input.category && verdict.decision !== 'exclude') category = verdict.category;
   }
@@ -405,7 +423,9 @@ export async function capture(deps: CaptureDeps, userId: string, input: CaptureI
   } else if (verdict && verdict.decision !== 'exclude') {
     // Words read out of a screenshot always wait for the person: the phone reads every bubble
     // as one text, so the quote may be the person's own reply rather than the other person's.
-    status = verdict.decision === 'save' && !input.reviewOnly && !input.textFromImage ? 'saved' : 'maybe';
+    // Likewise words written down from speech, unless they have just read them.
+    const sure = verdict.decision === 'save' && !input.reviewOnly && !input.textFromImage && !input.transcribed;
+    status = sure || input.reviewed ? 'saved' : 'maybe';
     quote = verdict.quote;
   } else if (image && (!verdict || input.sourceType === 'photo' || (input.textFromImage && !verdict.excludedBy?.startsWith('harm:')))) {
     // A photo is worth keeping even when its text (a sign, a menu) is not evidence, and a
