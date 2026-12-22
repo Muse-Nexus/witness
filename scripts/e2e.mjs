@@ -310,6 +310,52 @@ try {
   // Signed out, the app asks who you are and gets a 401; that is not a failure.
   page.allowedFailures = [/GET http:\/\/localhost:8787\/api\/v1\/me 401/];
 
+  await step('a0. what a search engine gets: real pages, real 404s, private pages kept out', async () => {
+    const get = async (path) => {
+      const res = await fetch(`${ORIGIN}${path}`, { redirect: 'manual' });
+      const html = await res.text();
+      return { status: res.status, html, title: /<title>(.*?)<\/title>/.exec(html)?.[1] ?? '' };
+    };
+    const titles = new Set();
+    for (const [path, words] of [
+      ['/', 'emails you one on the days you'],
+      ['/try', 'See what Witness would keep.'],
+      ['/safety', 'It never argues with pain'],
+      ['/privacy', 'What it never does'],
+    ]) {
+      const { status, html, title } = await get(path);
+      assert(status === 200 && html.includes(words), `${path} has its words in the HTML`);
+      assert(html.includes(`rel="canonical" href="https://witness.musenexus.studio${path}" />`), `${path} names its own address`);
+      assert(/<meta data-head="[^"]+" name="description" content="[^"]{70,170}"/.test(html) && !html.includes('noindex'), `${path} has a description and may be indexed`);
+      assert(/call or text (<!-- -->)?<a href="tel:988">988/.test(html), `${path} has the crisis line without JavaScript`);
+      titles.add(title);
+    }
+    assert(titles.size === 4, 'each public page has its own title');
+    for (const path of ['/signin', '/check-email', '/app', '/app/setup', '/app/settings', '/app/maybe', '/app/bring-in']) {
+      const { status, html } = await get(path);
+      assert(status === 200 && html.includes('content="noindex"'), `${path} opens, and is kept out of search (${status})`);
+    }
+    const lost = await get('/nowhere');
+    assert(lost.status === 404 && lost.html.includes('This page is not here.'), `an unknown address is a 404 (${lost.status})`);
+    const sitemap = await (await fetch(`${ORIGIN}/sitemap.xml`)).text();
+    assert((sitemap.match(/<loc>/g) ?? []).length === 4, 'the sitemap lists the public pages');
+    assert((await (await fetch(`${ORIGIN}/robots.txt`)).text()).includes('Sitemap: https://witness.musenexus.studio/sitemap.xml'), 'robots.txt names the sitemap');
+    // React must take each page over as it is: a difference is an error in the console.
+    for (const path of ['/try', '/safety', '/privacy', '/signin']) {
+      await page.goto(`${ORIGIN}${path}`);
+      await page.waitForText('988');
+      page.assertClean(path);
+    }
+    // Moving on from a page leaves none of its address or description behind.
+    await page.goto(`${ORIGIN}/safety`);
+    await page.click('Sign in');
+    await page.waitForText('Sign in with your email.');
+    assert((await page.eval(`document.head.querySelectorAll('[data-head]').length + ':' + document.querySelector('meta[name=robots]')?.content`)) === '0:noindex', 'sign-in, reached by a link, is kept out of search');
+    await page.goto(`${ORIGIN}/try`);
+    await page.click('A thank-you text');
+    await page.waitForText('Witness would keep this.');
+  });
+
   await step('a. landing page: brand, crisis line, no console errors or CSP violations', async () => {
     await page.goto(`${ORIGIN}/`);
     await page.waitForText('988');

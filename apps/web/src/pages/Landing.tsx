@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from '../app/router';
 import { Eyebrow } from '../components/Brand';
 import { PublicPage } from '../components/Layout';
@@ -11,7 +12,7 @@ const EXAMPLE: QuoteCardItem = {
   quote:
     'I never said it properly, so here it is. Those Sunday calls last winter got me through. Thank you for checking on me, every single week.',
   fromName: 'Noa',
-  occurredAt: Date.UTC(2026, 0, 12, 20),
+  occurredAt: Date.UTC(2026, 0, 12),
   sourceLabel: 'iMessage',
   sourceType: 'text',
   category: 'gratitude',
@@ -39,7 +40,15 @@ const SOURCES = [
   { name: 'Email', body: 'Forward a kind email any time, or set up one filter once, on a computer, and let it run.' },
   {
     name: 'Texts and screenshots',
-    body: 'On iPhone, add the Witness shortcut once. Then share a text or a screenshot in two taps. On a Mac, Witness for Mac can pick up kind texts on its own. Not on Android yet.',
+    body: 'On iPhone, add the Witness shortcut once. Then share a text or a screenshot in two taps. On a Mac, Witness for Mac can pick up kind texts on its own. There is no Android app yet, but you can paste a message or bring in a chat.',
+  },
+  {
+    name: 'Chats, meetings and voice memos',
+    body: 'Bring in a WhatsApp, Instagram or Messenger chat, a meeting transcript, or a voice memo your phone wrote down. Your browser reads it, and only what you choose is kept.',
+  },
+  {
+    name: 'Social media',
+    body: 'Connect Social Fanout, and the kind comments and messages people leave on your accounts are kept too.',
   },
   { name: 'Photos', body: 'Keep the picture with the people who love you, as it is.' },
   {
@@ -48,8 +57,51 @@ const SOURCES = [
   },
 ];
 
+const QUESTIONS: { ask: string; answer: ReactNode }[] = [
+  {
+    ask: 'Is it like a smile file or a compliment jar?',
+    answer:
+      'Yes. A smile file, a praise folder, a jar of notes: somewhere to keep the kind things people have said. The difference is that Witness fills it from the messages you already get, and brings one back on the days you chose.',
+  },
+  {
+    ask: 'Does it write affirmations?',
+    answer:
+      'No. Witness never writes or rewords anything. Everything it shows you was said by a real person, in their exact words.',
+  },
+  {
+    ask: 'How do I save a text message?',
+    answer:
+      'On an iPhone, share the text or a screenshot to the Witness shortcut. On a Mac, Witness for Mac can find kind texts on its own. On any phone or computer, paste the words, or bring in an exported WhatsApp chat.',
+  },
+  {
+    ask: 'Who can read what I keep?',
+    answer: (
+      <>
+        In Witness, only you. It is encrypted when stored, though not end-to-end. The{' '}
+        <Link to="/privacy">privacy page</Link> says where it lives and when any of it leaves.
+      </>
+    ),
+  },
+  {
+    ask: 'What does it cost?',
+    answer: (
+      <>
+        Nothing. Witness is free and open source, and you can{' '}
+        <a href={LINKS.selfHost} rel="noopener noreferrer">
+          run your own
+        </a>
+        .
+      </>
+    ),
+  },
+  {
+    ask: 'What if I want to stop?',
+    answer: 'Pause the emails, download everything, or delete everything, from Settings at any time.',
+  },
+];
+
 export function Landing() {
-  useTitle();
+  useTitle('/');
   return (
     <PublicPage className="landing">
       <section className="hero" aria-labelledby="hero-title">
@@ -88,8 +140,8 @@ export function Landing() {
                 Set it up once, on a good day.
               </h2>
               <p className="section__intro">
-              On a hard day, opening an app can be too much. So you set Witness up once: connect your email and phone, and
-              choose when it emails you. After that, it asks for nothing.
+                On a hard day, opening an app can be too much. So you set Witness up once: connect your email and phone,
+                and choose when it emails you. After that, it asks for nothing.
               </p>
             </div>
             <div className="arrival">
@@ -127,6 +179,22 @@ export function Landing() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="questions-title">
+        <div className="container">
+          <h2 id="questions-title" className="display-md">
+            Questions people ask.
+          </h2>
+          <dl className="questions">
+            {QUESTIONS.map(({ ask, answer }) => (
+              <div key={ask} className="questions__item">
+                <dt>{ask}</dt>
+                <dd>{answer}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 

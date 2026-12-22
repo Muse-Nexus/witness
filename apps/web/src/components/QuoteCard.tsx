@@ -45,7 +45,7 @@ function imageAlt(item: QuoteCardItem): string {
 }
 
 /** The evidence itself: exact words (or the original image), who, when, where from. */
-export function QuoteBody({ item, label }: { item: QuoteCardItem; label?: ReactNode }) {
+export function QuoteBody({ item, label, timeZone }: { item: QuoteCardItem; label?: ReactNode; timeZone?: string }) {
   const media = mediaUrlFor(item);
   // Some photos (HEIC from an iPhone) cannot be drawn by every browser. Say so plainly,
   // with a way to open the original, rather than showing a broken image.
@@ -78,7 +78,7 @@ export function QuoteBody({ item, label }: { item: QuoteCardItem; label?: ReactN
       <p className="quote-card__meta">
         <span className="quote-card__who">— {who(item)}</span>
         <span aria-hidden="true"> · </span>
-        <span>{formatDate(item.occurredAt)}</span>
+        <span>{formatDate(item.occurredAt, timeZone)}</span>
         <span aria-hidden="true"> · </span>
         <span>{item.sourceLabel}</span>
         {item.edited && (
@@ -330,6 +330,8 @@ export function ExampleCard({ item, note }: { item: QuoteCardItem; note?: Return
     <article className="quote-card quote-card--example" data-note={note ?? noteColor(item.fromName)} aria-label="Example of a saved message">
       <QuoteBody
         item={item}
+        // The same day for every reader, and in the page written at build time.
+        timeZone="UTC"
         label={
           <p className="quote-card__example-label">
             <span className="tag">Example</span>

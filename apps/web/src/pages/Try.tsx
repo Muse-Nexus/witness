@@ -54,7 +54,7 @@ function cardFor(quote: string): QuoteCardItem {
 }
 
 export function Try() {
-  useTitle('Try it');
+  useTitle('/try');
   const id = useId();
   const [text, setText] = useState('');
   const [result, setResult] = useState<Result | null>(null);

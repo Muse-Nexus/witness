@@ -1,0 +1,27 @@
+# Muse Nexus Witness
+
+> Witness keeps the kind texts, emails, chats and photos people send someone, in the other person's exact words, and emails one back on the days they chose. Free, open source (MIT), made by Muse Nexus in Hawaiʻi.
+
+It is like a smile file or a praise folder that fills itself. It never writes, rewords or generates messages, so it is not an affirmation app. It is not therapy or crisis care: in a crisis, call or text 988 in the US, or find a line at https://findahelpline.com.
+
+What it takes in: forwarded email (Gmail, Outlook, iCloud), iPhone texts and screenshots through a Shortcut, Messages through Witness for Mac, WhatsApp, Instagram, Messenger and LinkedIn chats, meeting and voice memo transcripts, comments and messages through Social Fanout, photos, and anything an AI assistant is asked to keep.
+
+## Pages
+
+- [What Witness is](https://witness.musenexus.studio/): how it works, what it takes in, common questions
+- [Try it](https://witness.musenexus.studio/try): check a message in the browser, no account
+- [Safety](https://witness.musenexus.studio/safety): the rules it keeps
+- [Privacy](https://witness.musenexus.studio/privacy): what it keeps, how it is encrypted, where it lives
+
+## Guides
+
+- [Gmail](https://github.com/Muse-Nexus/witness/blob/main/docs/guides/email-gmail.md)
+- [iPhone](https://github.com/Muse-Nexus/witness/blob/main/docs/guides/iphone.md)
+- [Mac](https://github.com/Muse-Nexus/witness/blob/main/docs/guides/mac.md)
+- [Chats, meetings and social media](https://github.com/Muse-Nexus/witness/blob/main/docs/guides/chats-meetings-social.md)
+- [AI assistants (MCP)](https://github.com/Muse-Nexus/witness/blob/main/docs/guides/assistants.md): connect Claude, Claude Code, Codex and other MCP clients at https://witness.musenexus.studio/mcp
+- [Run your own](https://github.com/Muse-Nexus/witness/blob/main/docs/SELF_HOSTING.md)
+
+## Source
+
+- [github.com/Muse-Nexus/witness](https://github.com/Muse-Nexus/witness)

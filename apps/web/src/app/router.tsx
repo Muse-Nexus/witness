@@ -21,6 +21,13 @@ const NAVIGATE_EVENT = 'witness:navigate';
 
 let cached: Location | null = null;
 
+/** The page being written to a file by src/prerender.tsx, where there is no window. */
+let prerendering: Location | null = null;
+
+export function prerenderAt(pathname: string): void {
+  prerendering = { pathname, search: '', hash: '', state: null };
+}
+
 function readLocation(): Location {
   const { pathname, search, hash } = window.location;
   const state: unknown = window.history.state;
@@ -65,7 +72,7 @@ export function navigate(to: string, options: NavigateOptions = {}): void {
 }
 
 export function useLocation(): Location {
-  return useSyncExternalStore(subscribe, readLocation, readLocation);
+  return useSyncExternalStore(subscribe, readLocation, () => prerendering ?? readLocation());
 }
 
 export function useSearchParam(name: string): string | null {

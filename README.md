@@ -1,7 +1,24 @@
-<p align="center"><sub><b>▍MUSE NEXUS</b></sub></p>
-<h1 align="center">Witness.</h1>
+<p align="center">
+  <a href="https://witness.musenexus.studio"><img src="apps/web/public/og.png" width="820" alt="Muse Nexus Witness. A witness to your life. Coloured paper notes, one with an example of a kept message."></a>
+</p>
+
+<h1 align="center">Muse Nexus Witness</h1>
 <p align="center"><b>A witness to your life.</b></p>
-<p align="center"><i>Witness quietly keeps the real, kind things people say and do for you, and emails you one on the days you choose.</i></p>
+<p align="center">Witness quietly keeps the real, kind things people say and do for you,<br>and emails you one on the days you choose.</p>
+
+<p align="center">
+  <a href="https://witness.musenexus.studio"><b>Open Witness</b></a> ·
+  <a href="https://witness.musenexus.studio/try">Try it, no account</a> ·
+  <a href="docs/guides">Guides</a> ·
+  <a href="docs/SELF_HOSTING.md">Run your own</a> ·
+  <a href="docs/SAFETY.md">Safety</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Muse-Nexus/witness/actions/workflows/ci.yml"><img src="https://github.com/Muse-Nexus/witness/actions/workflows/ci.yml/badge.svg?branch=main" alt="Checks on main"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f6067" alt="MIT license"></a>
+  <a href="https://github.com/Muse-Nexus/witness/releases/tag/mac-v0.2.2"><img src="https://img.shields.io/badge/Witness%20for%20Mac-0.2.2-1f6067" alt="Witness for Mac 0.2.2"></a>
+</p>
 
 ---
 
@@ -18,7 +35,8 @@ chose while you were doing well.
 ## How it works
 
 1. **Connect once.** Forward email, add an iPhone Shortcut, run the Mac helper,
-   or connect an AI assistant. After that, nothing needs your attention.
+   bring in a WhatsApp chat or a transcript, or connect an AI assistant. After
+   that, nothing needs your attention.
 2. **It keeps the real things.** Witness checks each message against a public
    list of kind phrases, and keeps what is clearly kind, word for word. Anything
    it is not sure about waits quietly in Maybe, which is never emailed to you.
@@ -28,27 +46,35 @@ chose while you were doing well.
    [Privacy](docs/PRIVACY.md)), open source, self-hostable. Download or delete
    everything at any time.
 
-![Witness home screen, showing synthetic example evidence as coloured paper notes](docs/assets/screens/home-desktop-light.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/home-desktop-dark.png"><img src="docs/assets/screens/home-desktop-light.png" alt="The home screen: what is on, a box to add something, and kept things as coloured paper notes. All examples are made up."></picture>
 
-## Status
+<table>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/setup-desktop-dark.png"><img src="docs/assets/screens/setup-desktop-light.png" alt="Setup: forward the kind ones, with a private address to copy."></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/settings-desktop-dark.png"><img src="docs/assets/screens/settings-desktop-light.png" alt="Settings: when Witness emails you, and a pause."></picture></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Set it up once, one step at a time</sub></td>
+    <td align="center"><sub>Choose the days, or pause it</sub></td>
+  </tr>
+</table>
 
-v1 is new. A public preview runs at
-[witness.musenexus.studio](https://witness.musenexus.studio). You can
-[sign up by email](https://witness.musenexus.studio/signin) without an invite.
+## What it takes in
 
-| Part | Status |
-|---|---|
-| Hosted core (Cloudflare Worker, D1, R2) | public preview |
-| Web app | public preview |
-| Email capture (Gmail, Outlook, iCloud forwarding) | preview; Gmail steps checked, Outlook and iCloud untested on real accounts |
-| iPhone Shortcuts | signed, added in one tap from Setup; not yet tried on a device |
-| Witness for Mac (texts) | M2: menu-bar app with guided setup, optional names and a choice of how far back to look. [Download 0.2.2](https://github.com/Muse-Nexus/witness/releases/tag/mac-v0.2.2) (signed and notarized), or build it yourself |
-| Chats and transcripts (WhatsApp, Instagram, Messenger, LinkedIn, meetings, voice memos) | new: [bring one in](docs/guides/chats-meetings-social.md), read in your browser |
-| Social comments and messages | new: through [Social Fanout](docs/guides/chats-meetings-social.md#social-media-through-social-fanout) |
-| AI assistants via MCP | preview (Claude Code, Codex, any MCP client; the Claude apps and claude.ai through OAuth) |
-| Text-message delivery | planned |
+| From | How | Where it stands |
+|---|---|---|
+| Email | [Gmail](docs/guides/email-gmail.md), [Outlook](docs/guides/email-outlook.md) or [iCloud](docs/guides/email-icloud.md) forwarding | Gmail steps checked; Outlook and iCloud not yet tried on real accounts |
+| iPhone texts, photos and screenshots | [a signed Shortcut](docs/guides/iphone.md), added in one tap | not yet tried on a device |
+| Messages on a Mac | [Witness for Mac](docs/guides/mac.md), a menu-bar app | [0.2.2](https://github.com/Muse-Nexus/witness/releases/tag/mac-v0.2.2), signed and notarized |
+| WhatsApp, Instagram, Messenger, LinkedIn | [bring in a chat](docs/guides/chats-meetings-social.md), read in your browser | new |
+| Meetings and voice memos | [bring in a transcript](docs/guides/chats-meetings-social.md), read in your browser | new |
+| Social comments and messages | [Social Fanout](docs/guides/chats-meetings-social.md#social-media-through-social-fanout) | new |
+| Your AI assistant | [MCP](docs/guides/assistants.md): Claude, Claude Code, Codex and others | preview; the Claude apps connect by signing in |
 
-See the [roadmap](ROADMAP.md) for what comes next.
+Witness is new. A public preview runs at
+[witness.musenexus.studio](https://witness.musenexus.studio), free and open to
+anyone with an email address. Delivery by text message is planned; the
+[roadmap](ROADMAP.md) has the rest.
 
 ## Quickstart
 
@@ -72,8 +98,10 @@ Sign-in links are printed in the terminal. Full deployment steps are in
 
 Witness is a mental-health support tool, so the product rules matter as much
 as the code. Start with [Safety](docs/SAFETY.md), then
-[Contributing](CONTRIBUTING.md) and the
-[good first issues](docs/dev/good-first-issues.md). Use synthetic data only.
+[Contributing](CONTRIBUTING.md) and a
+[good first issue](https://github.com/Muse-Nexus/witness/labels/good%20first%20issue),
+or say hi in [Discussions](https://github.com/Muse-Nexus/witness/discussions).
+Use synthetic data only.
 
 See also [Privacy](docs/PRIVACY.md), [Architecture](docs/ARCHITECTURE.md) and
 [Security](SECURITY.md) for private vulnerability reports.
@@ -89,10 +117,7 @@ call or text **988** in the US, or find a line near you at
 [MIT](LICENSE). Built by [Muse Nexus](https://musenexus.studio) (Mark Matthews) and
 contributors. See [Notices](NOTICE.md).
 
-Witness is free and stays free. Want to help build it? Start with a
-[good first issue](https://github.com/Muse-Nexus/witness/labels/good%20first%20issue),
-say hi in [Discussions](https://github.com/Muse-Nexus/witness/discussions), or read
-[Contributing](CONTRIBUTING.md).
+Witness is free and stays free.
 
 Also from Muse Nexus: [Social Fanout](https://socialfanout.com) (post once to every
 social account from the AI you already use) · [Musa](https://bookmusa.com) (event and
