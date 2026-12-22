@@ -4,7 +4,7 @@ import { useApi } from '../api/context';
 import type { Rhythm, TokenSummary } from '../api/types';
 import { Link, navigate } from '../app/router';
 import { useSession } from '../app/session';
-import { AssistantKey } from '../components/AssistantKey';
+import { AssistantKey, ClaudeApp } from '../components/AssistantKey';
 import { Eyebrow } from '../components/Brand';
 import { CopyField } from '../components/Copy';
 import { GatherSwitches } from '../components/GatherSwitches';
@@ -336,7 +336,15 @@ function Tokens() {
         list.data && <p className="settings-fact">No assistants or devices are connected.</p>
       )}
       {adding ? (
-        <AssistantKey onCreated={() => void list.reload()} />
+        <>
+          <ClaudeApp />
+          <section aria-labelledby="other-assistants">
+            <h2 id="other-assistants" className="ask-first__title">
+              Claude Code, Codex and others
+            </h2>
+            <AssistantKey onCreated={() => void list.reload()} />
+          </section>
+        </>
       ) : (
         <div className="button-row">
           <button type="button" className="btn btn--ghost" onClick={() => setAdding(true)}>

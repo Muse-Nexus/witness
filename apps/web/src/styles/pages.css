@@ -1036,6 +1036,16 @@
   font-weight: 400;
 }
 
+.claude-app .plain-steps,
+.ask-first__title + .inline-form {
+  margin-top: 0.75rem;
+}
+
+.claude-app .copy {
+  max-width: 32rem;
+  margin-top: 0.5rem;
+}
+
 .ask-first__list {
   display: grid;
   gap: 0.75rem;

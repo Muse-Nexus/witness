@@ -45,8 +45,8 @@ v1 is new. A public preview runs at
 | Witness for Mac (texts) | M2: menu-bar app with guided setup, optional names and a choice of how far back to look. [Download 0.2.2](https://github.com/Muse-Nexus/witness/releases/tag/mac-v0.2.2) (signed and notarized), or build it yourself |
 | Chats and transcripts (WhatsApp, Instagram, Messenger, LinkedIn, meetings, voice memos) | new: [bring one in](docs/guides/chats-meetings-social.md), read in your browser |
 | Social comments and messages | new: through [Social Fanout](docs/guides/chats-meetings-social.md#social-media-through-social-fanout) |
-| AI assistants via MCP | preview (Claude Code, Codex, any MCP client) |
-| Text-message delivery, claude.ai connectors | planned |
+| AI assistants via MCP | preview (Claude Code, Codex, any MCP client; the Claude apps and claude.ai through OAuth) |
+| Text-message delivery | planned |
 
 See the [roadmap](ROADMAP.md) for what comes next.
 

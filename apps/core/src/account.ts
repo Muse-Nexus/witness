@@ -114,6 +114,7 @@ const USER_TABLES = [
   'social_links',
   'sessions',
   'user_addresses',
+  'oauth_codes',
 ] as const;
 
 /**

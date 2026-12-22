@@ -44,7 +44,7 @@ const SOURCES = [
   { name: 'Photos', body: 'Keep the picture with the people who love you, as it is.' },
   {
     name: 'Your AI assistant',
-    body: 'Works with AI tools that can connect to other apps, such as Claude Code and Codex. It asks before it shows you anything. The Claude app cannot connect yet.',
+    body: 'Works with AI tools that can connect to other apps, such as the Claude app, Claude Code and Codex. It asks before it shows you anything.',
   },
 ];
 

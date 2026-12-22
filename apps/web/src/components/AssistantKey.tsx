@@ -31,6 +31,25 @@ export function TokenConfigs({ created }: { created: CreatedToken }) {
   );
 }
 
+/** The Claude apps connect by signing in (OAuth), with no key to paste. */
+export function ClaudeApp() {
+  return (
+    <section className="claude-app" aria-labelledby="claude-app-title">
+      <h2 id="claude-app-title" className="ask-first__title">
+        The Claude app and claude.ai
+      </h2>
+      <ol className="plain-steps">
+        <li>In Claude, open Customize, then Connectors, and choose Add, then Add custom connector.</li>
+        <li>
+          Paste this address, and continue.
+          <CopyField label="Witness address for Claude" value={`${appOrigin()}/mcp`} hideLabel />
+        </li>
+        <li>Claude brings you back here to choose Connect. You can disconnect it any time in Settings.</li>
+      </ol>
+    </section>
+  );
+}
+
 /** What a new assistant key may do by default (core's DEFAULT_AGENT_SCOPES). */
 export const ASSISTANT_SCOPES = ['status', 'offer', 'reveal', 'add', 'pause'] as const;
 
