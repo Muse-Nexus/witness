@@ -3,6 +3,7 @@ import { useApi } from '../api/context';
 import type { CreatedToken, McpConfigs } from '../api/types';
 import { CONFIG_TABS, configsFor } from '../lib/agentConfigs';
 import { CopyBlock, CopyField } from './Copy';
+import { GatherSwitches } from './GatherSwitches';
 import { Tabs } from './Tabs';
 
 function appOrigin(): string {
@@ -27,6 +28,25 @@ export function TokenConfigs({ created }: { created: CreatedToken }) {
         <CopyBlock label={`${current.label} setup`} value={configs[current.id] ?? ''} />
       </Tabs>
     </div>
+  );
+}
+
+/** The Claude apps connect by signing in (OAuth), with no key to paste. */
+export function ClaudeApp() {
+  return (
+    <section className="claude-app" aria-labelledby="claude-app-title">
+      <h2 id="claude-app-title" className="ask-first__title">
+        The Claude app and claude.ai
+      </h2>
+      <ol className="plain-steps">
+        <li>In Claude, open Customize, then Connectors, and choose Add, then Add custom connector.</li>
+        <li>
+          Paste this address, and continue.
+          <CopyField label="Witness address for Claude" value={`${appOrigin()}/mcp`} hideLabel />
+        </li>
+        <li>Claude brings you back here to choose Connect. You can disconnect it any time in Settings.</li>
+      </ol>
+    </section>
   );
 }
 
@@ -63,7 +83,17 @@ export function AssistantKey({ onCreated }: { onCreated?: (token: CreatedToken) 
     }
   }
 
-  if (created) return <TokenConfigs created={created} />;
+  if (created) {
+    return (
+      <>
+        <TokenConfigs created={created} />
+        <details className="disclosure">
+          <summary>Let it look for kind things on its own</summary>
+          <GatherSwitches token={created} onChange={(t) => setCreated({ ...created, scopes: t.scopes })} />
+        </details>
+      </>
+    );
+  }
 
   return (
     <form className="inline-form" onSubmit={submit}>

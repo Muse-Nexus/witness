@@ -1,5 +1,5 @@
 import { Link } from '../app/router';
-import { Constellation, Eyebrow } from '../components/Brand';
+import { Eyebrow } from '../components/Brand';
 import { PublicPage } from '../components/Layout';
 import { ExampleCard, type QuoteCardItem } from '../components/QuoteCard';
 import { LINKS } from '../lib/links';
@@ -44,7 +44,7 @@ const SOURCES = [
   { name: 'Photos', body: 'Keep the picture with the people who love you, as it is.' },
   {
     name: 'Your AI assistant',
-    body: 'Works with AI tools that can connect to other apps, such as Claude Code and Codex. It asks before it shows you anything. The Claude app cannot connect yet.',
+    body: 'Works with AI tools that can connect to other apps, such as the Claude app, Claude Code and Codex. It asks before it shows you anything.',
   },
 ];
 
@@ -53,11 +53,16 @@ export function Landing() {
   return (
     <PublicPage className="landing">
       <section className="hero" aria-labelledby="hero-title">
-        <div className="container hero__grid">
+        {/* Decorative: blank notes drifting onto a pile. Nothing in it is anyone's words. */}
+        <picture className="hero__picture">
+          <source media="(max-width: 900px)" srcSet="/img/hero-small.webp" width={900} height={900} />
+          <img src="/img/hero.webp" alt="" width={2000} height={1125} fetchPriority="high" />
+        </picture>
+        <div className="container">
           <div className="hero__text">
             <Eyebrow>Muse Nexus Witness · Open source</Eyebrow>
             <h1 id="hero-title" className="display">
-              A witness to <em>your life.</em>
+              A witness to <span className="hero__line">your life.</span>
             </h1>
             <p className="lede hero__lede">
               Witness quietly keeps the real, kind things people say and do for you, and emails you one on the days you
@@ -67,56 +72,52 @@ export function Landing() {
               <Link to="/signin" className="btn btn--primary">
                 Start <span aria-hidden="true">→</span>
               </Link>
-              <Link to="/#how" className="btn btn--ghost">
-                How it works
+              <Link to="/try" className="btn btn--ghost">
+                Try it, no account
               </Link>
             </div>
-          </div>
-          <div className="hero__art">
-            <Constellation />
-            <p className="delivery-chip" aria-hidden="true">
-              <span className="delivery-chip__dot" />
-              Something you kept, for Tuesday · 8:30 AM
-            </p>
-            <ExampleCard item={EXAMPLE} />
           </div>
         </div>
       </section>
 
       <section id="how" className="section" aria-labelledby="how-title">
         <div className="container">
-          <hr className="rule rule--glow" />
-          <Eyebrow>How it works</Eyebrow>
           <div className="section__head">
-            <h2 id="how-title" className="display-md">
-              Set it up once, on a good day.
-            </h2>
-            <p className="section__intro">
+            <div>
+              <h2 id="how-title" className="display-md">
+                Set it up once, on a good day.
+              </h2>
+              <p className="section__intro">
               On a hard day, opening an app can be too much. So you set Witness up once: connect your email and phone, and
               choose when it emails you. After that, it asks for nothing.
-            </p>
+              </p>
+            </div>
+            <div className="arrival">
+              <p className="delivery-chip" aria-hidden="true">
+                <span className="delivery-chip__dot" />
+                Something you kept, for Tuesday · 8:30 AM
+              </p>
+              <ExampleCard item={EXAMPLE} />
+            </div>
           </div>
-          <ol className="beats">
-            {BEATS.map((beat, i) => (
+          <ul className="beats">
+            {BEATS.map((beat) => (
               <li key={beat.title} className="beat">
-                <span className="beat__num" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
                 <h3 className="beat__title">{beat.title}</h3>
                 <p>{beat.body}</p>
               </li>
             ))}
-          </ol>
+          </ul>
         </div>
       </section>
 
       <section className="band" aria-labelledby="sources-title">
         <div className="container band__grid">
           <div>
-            <Eyebrow>Where things come from</Eyebrow>
             <h2 id="sources-title" className="display-md">
               It works where people already reach you.
             </h2>
+            <img className="band__photo" src="/img/keepsake-box.webp" alt="" width={1500} height={1000} loading="lazy" decoding="async" />
           </div>
           <ul className="sources">
             {SOURCES.map((source) => (
@@ -131,7 +132,6 @@ export function Landing() {
 
       <section className="section" aria-labelledby="not-title">
         <div className="container honest">
-          <Eyebrow>What Witness is not</Eyebrow>
           <h2 id="not-title" className="display-md">
             Not therapy. Not crisis care.
           </h2>

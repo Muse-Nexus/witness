@@ -75,7 +75,10 @@
     "ALLOWED_EMAILS": "",
     // none | anthropic. "anthropic" also needs the ANTHROPIC_API_KEY secret.
     "WITNESS_JUDGE": "none",
-    "WITNESS_MODEL": "claude-haiku-4-5"
+    "WITNESS_MODEL": "claude-haiku-4-5",
+    // Where Social Fanout runs, for "Social media" in Settings. Change it only if you host your own:
+    // the key a person pastes there is sent to this address, once.
+    "SOCIAL_FANOUT_URL": "https://socialfanout.com"
   },
 
   // Set with `npx wrangler secret put WITNESS_MASTER_KEY` (see .dev.vars.example).

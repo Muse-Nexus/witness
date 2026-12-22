@@ -1,7 +1,7 @@
 # Privacy
 
 This page explains, in plain language, what Witness keeps, where it goes, and
-who can read it. It describes Witness v1. An invite-only preview runs at
+who can read it. It describes Witness v1. A public preview runs at
 [witness.musenexus.studio](https://witness.musenexus.studio), run by Muse Nexus.
 Whoever runs a Witness instance (Muse Nexus for the hosted service, or you if
 you self-host) is called the **operator** below.
@@ -27,7 +27,11 @@ you self-host) is called the **operator** below.
 
 **About you:** your email address, an optional display name, your timezone,
 your private inbound email address, any extra addresses you allow to forward
-to it, and your rhythm settings (days, time, when you chose them).
+to it, and your rhythm settings (days, time, when you chose them). The name you
+go by is saved the first time you tell Witness which person in a chat is you. If
+you connect Social Fanout: when you connected it, when something last arrived,
+and the secret that checks its deliveries (encrypted). Your Social Fanout key is
+used once and never stored.
 
 **For each saved or "maybe" item:**
 
@@ -79,6 +83,17 @@ to. Choose an operator you trust, or run your own.
   was saved for. If you turn on names, it reads your Contacts on the Mac and
   sends only the name you saved for the sender of a message it is already
   sending; your address book stays on the Mac.
+- **Chats and transcripts you bring in:** your browser reads the file. The file
+  is not uploaded, and no AI sees it. For each thing you tick, Witness is sent
+  the kind part, who said it, when, and where it is from. Now and then it needs
+  the whole message that part is in, and keeps only the part.
+- **Social Fanout, if you connect it:** Social Fanout sends Witness each new
+  comment or message on the accounts you connected there. Ones the rules leave
+  out are dropped at once, with nothing written. Disconnect in Settings and
+  Witness turns the rest away.
+- **An assistant looking on its own, if you turn it on:** it reads the places you
+  chose with its own access, under its provider's terms, and sends Witness only
+  what it picks out. Witness never sees the rest.
 - **AI assistants:** status and offer calls return no evidence. An item is sent
   to your assistant only after you say yes to an offer, or when you ask it to
   search (search is off for a new assistant key unless you turn it on). Witness
@@ -93,7 +108,8 @@ messages. When it is on, the text of borderline messages, along with the
 subject line and sender's display name if present, is sent to Anthropic for
 classification. Images are never sent, and neither is the text your iPhone reads
 out of a screenshot or photo you share: that is everything that was on the
-screen, so the rules alone score it. Clear saves and clear exclusions never
+screen, so the rules alone score it. The same goes for transcripts of meetings and
+recordings, and for chats you bring in. Clear saves and clear exclusions never
 reach the model. Anthropic handles that text under its agreement with the
 operator.
 
@@ -148,7 +164,7 @@ they wrote, you can.
 - No analytics or tracking on evidence content.
 - No advertising, and no selling or sharing of data.
 - No training of AI models on your data.
-- No reading of your mailbox or accounts beyond what you forward or send.
+- No reading of your mailbox or accounts beyond what you forward, send or connect.
 - No contacting anyone but you.
 
 ## Run it yourself

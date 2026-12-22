@@ -4,7 +4,7 @@ import { createClient, type Fetcher } from '../api/client';
 import { ApiProvider } from '../api/context';
 import type { CreatedToken, McpConfigs } from '../api/types';
 import { configsFor } from '../lib/agentConfigs';
-import { AssistantKey } from './AssistantKey';
+import { AssistantKey, ClaudeApp } from './AssistantKey';
 
 const configs: Required<McpConfigs> = {
   claudeCode: 'claude mcp add --transport http witness https://w.example.com/mcp --header "Authorization: Bearer wit_agent_SYNTHETIC"',
@@ -152,5 +152,13 @@ describe('HEIC photos added by hand', () => {
       HTMLCanvasElement.prototype.getContext = getContext;
       HTMLCanvasElement.prototype.toBlob = toBlob;
     }
+  });
+});
+
+describe('ClaudeApp', () => {
+  it('gives the address to paste into Claude, with no key', () => {
+    render(<ClaudeApp />);
+    expect(screen.getByText(`${window.location.origin}/mcp`, { normalizer: (t) => t.replace(/\u200b/g, '') })).toBeInTheDocument();
+    expect(screen.queryByText(/wit_agent_/)).not.toBeInTheDocument();
   });
 });

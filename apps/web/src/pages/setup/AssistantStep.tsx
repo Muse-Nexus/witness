@@ -1,4 +1,4 @@
-import { AssistantKey } from '../../components/AssistantKey';
+import { AssistantKey, ClaudeApp } from '../../components/AssistantKey';
 import { StepFrame } from './StepFrame';
 
 export const ASK_FIRST = [
@@ -29,16 +29,22 @@ export function AssistantStep() {
       title="Let your AI assistant ask first."
       lede={
         <p>
-          This works today with AI tools that can connect to other apps, such as Claude Code and Codex. The Claude app
-          and claude.ai cannot connect yet. Your assistant can ask whether you would like to see something you kept,
-          and can keep kind messages you share with it.
+          This works with AI tools that can connect to other apps, such as the Claude app, Claude Code and Codex. Your
+          assistant can ask whether you would like to see something you kept, and can keep kind messages you share with
+          it. If you like, it can also look for them on its own, in places you choose.
         </p>
       }
       next={{ label: 'Done', to: '/app' }}
       secondary={null}
     >
       <AskFirst />
-      <AssistantKey />
+      <ClaudeApp />
+      <section aria-labelledby="other-assistants">
+        <h2 id="other-assistants" className="ask-first__title">
+          Claude Code, Codex and others
+        </h2>
+        <AssistantKey />
+      </section>
     </StepFrame>
   );
 }

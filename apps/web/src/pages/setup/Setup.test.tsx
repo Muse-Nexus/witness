@@ -30,6 +30,9 @@ describe('Setup wizard', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Skip for now' }));
     expect(await screen.findByRole('heading', { name: 'When should Witness email you?' })).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole('link', { name: /Next: chats, meetings & social/ }));
+    expect(await screen.findByRole('heading', { name: 'Chats, meetings and social.' })).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('link', { name: /Next: your AI assistant/ }));
     expect(await screen.findByRole('heading', { name: 'Let your AI assistant ask first.' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Done/ })).toHaveAttribute('href', '/app');

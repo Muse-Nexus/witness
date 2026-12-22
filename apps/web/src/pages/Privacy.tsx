@@ -16,7 +16,8 @@ export function Privacy() {
         Only the kind part: the exact words, who said them, when, and where they came from, plus any image you send.
         For an email, its subject line is kept too, for context.
         Witness never collects whole threads; a screenshot you send is kept as the whole image, so crop it to the kind
-        part. When a message is not kept, only a note that something arrived remains, with no content.
+        part. A chat or transcript you bring in is read in your browser, and only what you choose is sent.
+        When a message is not kept, only a note that something arrived remains, with no content.
       </p>
       <h2>How it is protected</h2>
       <p>
@@ -30,13 +31,20 @@ export function Privacy() {
         only in the ways this page describes: emails to you, an AI assistant you connect, and the optional AI check.
         It never messages the people whose words you keep.
       </p>
+      <h2>Places you connect</h2>
+      <p>
+        If you connect Social Fanout, it sends Witness new comments and messages from your accounts, and Witness keeps
+        only the kind ones. Your key is used once and never stored. If you let an AI assistant look on its own, it reads
+        only the places you turned on, under its own provider's terms. You can turn either off in Settings.
+      </p>
       <h2>What it never does</h2>
       <p>No ads. No selling data. No analytics on what you keep. No training models on your things.</p>
       <h2>An optional AI check</h2>
       <p>
         Whoever runs a Witness can turn on an AI check for messages it is not sure about. If it is on, those messages go
         to Anthropic, an AI company, to be sorted. The AI can only sort and point to exact words; it never writes
-        anything. It never sees images, or the words your iPhone reads in a screenshot you share.
+        anything. It never sees images, or the words your iPhone reads in a screenshot you share. It never sees transcripts
+        or chats you bring in either.
         {aiCheck === true && ' On this Witness, the AI check is on.'}
         {aiCheck === false && ' On this Witness, the AI check is off.'}
       </p>

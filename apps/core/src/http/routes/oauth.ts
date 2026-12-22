@@ -9,9 +9,10 @@
  *   will send them back, and waits for their click. Not signed in: sign in first,
  *   then this page again.
  * - /oauth/token trades a one-use code (10 minutes) for an ordinary assistant key
- *   with the default assistant permissions. Search is never granted this way: it
- *   hands over what was kept without the ask-first step, so it stays a choice made
- *   in Settings. The key shows in Settings → Assistants and devices, labelled with
+ *   with the default assistant permissions. Search and gathering are never granted
+ *   this way: search hands over what was kept without the ask-first step, and
+ *   gathering lets an assistant look on its own, so both stay choices made in
+ *   Settings. The key shows in Settings → Assistants and devices, labelled with
  *   the app's name, and is disconnected there like any other.
  */
 import { Hono } from 'hono';
@@ -34,7 +35,7 @@ const RETURN_TTL_MS = 15 * 60 * 1000;
 const MAX_TOKENS = 50;
 const CODE_PATTERN = /^wit_oac_[A-Za-z0-9_-]{43}$/;
 
-/** The scopes an app can be given here. Search is left out on purpose (see the header). */
+/** The scopes an app can be given here. Search and gathering are left out on purpose (see the header). */
 export const OAUTH_SCOPES = DEFAULT_AGENT_SCOPES;
 
 export function protectedResourceMetadataUrl(cfg: Config): string {
@@ -205,14 +206,14 @@ interface AuthorizeRequest {
   codeChallenge: string;
 }
 
-type Checked = { ok: true; request: AuthorizeRequest } | { ok: false; page: Response } | { ok: false; redirect: Response };
+type Checked = { ok: true; request: AuthorizeRequest } | { ok: false; page: Response };
 
 /** "claude.ai": the one thing about where a person is sent back that they can recognise. */
 function hostOf(uri: string): string {
   return new URL(uri).host;
 }
 
-function badRequestPage(c: AppContext, why: string): Response {
+function badRequestPage(c: AppContext, why: string, back?: { href: string; label: string }): Response {
   return htmlPage(
     c,
     {
@@ -220,22 +221,25 @@ function badRequestPage(c: AppContext, why: string): Response {
       eyebrow: 'Connect an app',
       heading: 'This connection request cannot be used.',
       paragraphs: [why, 'Nothing was connected. Go back to the app and try connecting again.'],
+      ...(back ? { links: [back] } : {}),
     },
     400,
   );
 }
 
-function errorRedirect(c: AppContext, redirectUri: string, state: string | null, error: string): Response {
+/** The registered address with an OAuth error on it, for a link the person may choose to follow. */
+function errorLink(redirectUri: string, state: string | null, error: string): string {
   const url = new URL(redirectUri);
   url.searchParams.set('error', error);
   if (state !== null) url.searchParams.set('state', state);
-  return c.redirect(url.toString(), 303);
+  return url.toString();
 }
 
 /**
- * Checks an authorization request. Problems with the app or its redirect are shown here,
- * never sent anywhere (an unknown redirect could be anyone's). Problems after that go back
- * to the app, as RFC 6749 §4.1.2.1 says.
+ * Checks an authorization request. Every problem is shown here and nothing is sent anywhere
+ * by itself. RFC 6749 §4.1.2.1 would redirect the later ones back to the app, but anyone can
+ * register an app, so that would let a Witness link bounce people to any site (RFC 9700
+ * §4.11.2). The page names the host and links to it instead; following it is the person's choice.
  */
 async function checkAuthorize(c: AppContext, params: Record<string, string | undefined>): Promise<Checked> {
   const clientId = params.client_id ?? '';
@@ -246,15 +250,19 @@ async function checkAuthorize(c: AppContext, params: Record<string, string | und
   if (!registered.includes(redirectUri)) return { ok: false, page: badRequestPage(c, 'The address it wants to send you back to is not the one it registered.') };
 
   const state = params.state !== undefined && params.state.length <= 1024 ? params.state : null;
-  if (params.response_type !== 'code') return { ok: false, redirect: errorRedirect(c, redirectUri, state, 'unsupported_response_type') };
+  const refuse = (error: string, why: string): Checked => ({
+    ok: false,
+    page: badRequestPage(c, why, { href: errorLink(redirectUri, state, error), label: `Back to ${hostOf(redirectUri)}` }),
+  });
+  if (params.response_type !== 'code') return refuse('unsupported_response_type', 'The app asked for a kind of connection Witness does not offer.');
   const challenge = params.code_challenge ?? '';
   if (params.code_challenge_method !== 'S256' || !/^[A-Za-z0-9_-]{43,128}$/.test(challenge)) {
-    return { ok: false, redirect: errorRedirect(c, redirectUri, state, 'invalid_request') };
+    return refuse('invalid_request', 'The app left out a security check (PKCE) that Witness requires.');
   }
   const cfg = c.get('cfg');
   const resource = params.resource;
   if (resource !== undefined && resource !== appLink(cfg, '/mcp') && resource !== cfg.appOrigin && resource !== `${cfg.appOrigin}/`) {
-    return { ok: false, redirect: errorRedirect(c, redirectUri, state, 'invalid_target') };
+    return refuse('invalid_target', 'The app asked to connect to something other than Witness.');
   }
   return { ok: true, request: { client, redirectUri, state, codeChallenge: challenge } };
 }
@@ -273,7 +281,7 @@ function pickFields(source: Record<string, unknown>): Record<string, string | un
 oauthRoutes.get('/authorize', async (c) => {
   const params = pickFields(c.req.query());
   const checked = await checkAuthorize(c, params);
-  if (!checked.ok) return 'page' in checked ? checked.page : checked.redirect;
+  if (!checked.ok) return checked.page;
   const { client, redirectUri, state } = checked.request;
 
   const auth = c.get('auth');
@@ -300,20 +308,17 @@ oauthRoutes.get('/authorize', async (c) => {
   const hidden: Record<string, string> = {};
   for (const [name, value] of Object.entries(params)) if (value !== undefined) hidden[name] = value;
   hidden.redirect_uri = redirectUri;
-  const cancel = new URL(redirectUri);
-  cancel.searchParams.set('error', 'access_denied');
-  if (state !== null) cancel.searchParams.set('state', state);
   return htmlPage(c, {
     title: 'Connect an app',
     eyebrow: 'Connect an app',
     heading: `Let “${client.client_name}” use your Witness?`,
     paragraphs: [
       `After this you go back to ${hostOf(redirectUri)}. The name above is the one the app gave itself: continue only if you started this from that app.`,
-      'It can see whether things are arriving, ask you first before it shows you one thing you kept, keep something you ask it to keep, and pause Witness. It cannot search what you kept.',
+      'It can see whether things are arriving, ask you first before it shows you one thing you kept, keep something you ask it to keep, and pause Witness. It cannot search what you kept, or look for anything on its own unless you turn that on in Settings.',
       'You can disconnect it at any time in Settings, under Assistants and devices.',
     ],
     form: { action: '/oauth/authorize', button: 'Connect', hidden },
-    links: [{ href: cancel.toString(), label: 'Not now' }],
+    links: [{ href: errorLink(redirectUri, state, 'access_denied'), label: 'Not now' }],
   }, 200, {
     // Connect answers with a redirect to the app's registered callback, and browsers hold that
     // redirect to the page's form-action. Only that one validated origin is added.
@@ -328,7 +333,7 @@ oauthRoutes.post('/authorize', async (c) => {
   if (!auth || auth.kind !== 'session') return badRequestPage(c, 'You are not signed in to Witness on this device.');
   const params = pickFields(await c.req.parseBody());
   const checked = await checkAuthorize(c, params);
-  if (!checked.ok) return 'page' in checked ? checked.page : checked.redirect;
+  if (!checked.ok) return checked.page;
   const { client, redirectUri, state, codeChallenge } = checked.request;
 
   const code = newToken('wit_oac_');

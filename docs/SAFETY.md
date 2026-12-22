@@ -16,6 +16,9 @@ contribution that weakens them is out of scope, however helpful it looks.
   If a date or a name is unknown, it stays unknown. Deliveries say
   "Date unknown" or "Someone" rather than guessing.
 - If you edit a quote yourself, Witness marks the item as edited.
+- Words that software wrote down from speech (a meeting transcript, a voice memo)
+  say so on the card, because software can mishear. A summary of a meeting or a
+  chat is never evidence: those are an app's words, not the person's.
 - An image can be the evidence on its own. Witness does not caption it, guess
   who is in it, or explain what it means.
 
@@ -56,6 +59,11 @@ Witness contacts you in exactly two ways:
    find something. Witness cannot see the conversation, so "when you ask" is
    up to the assistant; turning search on is trusting it with that.
 
+   Looking for things is separate too, and off by default. An assistant can send
+   in kind words it found itself only from the places you turned on, one switch
+   each. This never contacts you: what it finds waits in Maybe, and it is told
+   not to report how much or how little it found.
+
 Witness never reaches out because of an inferred mood or detected distress. It
 does not try to detect mood at all. It never messages anyone other than you.
 
@@ -76,6 +84,9 @@ nothing.
 
 - Saving is automatic so that nobody has to do anything on a hard day.
   Precision comes before recall: only clear evidence is saved automatically.
+- Anything an assistant found on its own, and anything from social media, goes to
+  the "maybe" pile however sure the rules are. Witness cannot check an
+  assistant's words against the original, and public comments are often sales.
 - Uncertain finds go to a "maybe" pile. Nobody has to look at it, and nothing
   in it is ever emailed. It is shown as a quiet link with no number, never a
   badge, count, alert, or reminder.
@@ -90,6 +101,9 @@ nothing.
 Witness keeps words other people sent to you.
 
 - Keep only the evidence (the message it came from), never whole threads.
+- When you bring in a whole chat or a transcript, your browser reads it and only
+  what you choose is sent. Your own words are left out, and never shown to you
+  as something kind someone said.
 - Support "never save from this sender", and delete on request.
 - Show evidence only to the person it was sent to. There are no public
   galleries and no sharing features in v1.
@@ -130,6 +144,8 @@ keep their technical names (evidence, rhythm, delivery, offer, token).
 | Witness email | an email with one thing you kept | delivery, "your witness" |
 | Skip the next one · Pause · Stop these emails | the ways to hold off | "Not today" |
 | Never save from | stop keeping new things from a sender (they can still reach you) | block |
+| Bring in | adding a chat or a transcript you have as a file | import, upload |
+| Found by · look on its own | an AI assistant looking in places you turned on | gather, sweep, scan |
 | Remove · Delete everything | one thing, for good · the whole account | |
 | Download everything | the export | JSON (except in brackets) |
 | your Witness email address | where you forward kind email | "Witness address" alone |

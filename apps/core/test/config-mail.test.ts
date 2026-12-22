@@ -3,7 +3,7 @@ import { ConfigError, config, inboundAddressFor, inboundSlugOf, parseMailbox, ty
 import { MailError } from '../src/mail/index.js';
 import { RESEND_TIMEOUT_MS, resendMailer } from '../src/mail/resend.js';
 import { DELIVERY_CLAIM_MS } from '../src/store/rhythm.js';
-import { CRISIS_LINE } from '../src/templates/brand.js';
+import { CRISIS_LINE, NOTE_PAPERS, noteColor } from '../src/templates/brand.js';
 import { renderDeliveryEmail, renderMagicLinkEmail } from '../src/templates/email.js';
 import { testEnv, visibleText } from './helpers.js';
 
@@ -224,6 +224,16 @@ describe('email templates', () => {
       expect(footer).toMatch(/<a href="sms:988"[^>]*>text<\/a>/);
       expect(footer).toMatch(/<a href="https:\/\/findahelpline\.com"[^>]*>findahelpline\.com<\/a>/);
     }
+  });
+
+  it('put one person\'s words on the same paper every time, and plain paper when nobody knows who said it', () => {
+    // apps/web/src/lib/noteColor.test.ts has the same list: the app and the email agree.
+    expect(['Dana', 'Dad', 'Noa', 'Priya Shah', 'Leilani Kaʻawa'].map(noteColor)).toEqual(['aqua', 'coral', 'seafoam', 'yellow', 'seafoam']);
+    expect(noteColor(' priya   SHAH ')).toBe(noteColor('Priya Shah'));
+    expect(noteColor(null)).toBe('plain');
+    const input = { weekday: 'Tuesday', quote: 'Thank you.', attribution: '— Dana · Date unknown · Email', imageUrl: null, links, chosenOn: null };
+    expect(renderDeliveryEmail({ ...input, note: 'aqua' }).html).toContain(`bgcolor="${NOTE_PAPERS.aqua}"`);
+    expect(renderDeliveryEmail(input).html).toContain(`bgcolor="${NOTE_PAPERS.plain}"`);
   });
 
   it('say how long a sign-in link works, and that it works once', () => {

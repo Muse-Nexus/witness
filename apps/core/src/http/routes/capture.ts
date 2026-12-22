@@ -80,6 +80,10 @@ const CaptureBody = z.object({
    * from the image; when the words are not evidence, the image is kept alone.
    */
   textFromImage: z.boolean().optional(),
+  /** The words were written down from speech by software: labeled so, and kept in maybe. */
+  transcribed: z.boolean().optional(),
+  /** Session only: the person was shown these words on the import page and chose to keep them. */
+  reviewed: z.boolean().optional(),
 }).superRefine((body, ctx) => {
   if (body.text !== undefined && body.text.length > MAX_TEXT_CHARS && !(body.textFromImage && body.image)) {
     ctx.addIssue({ code: 'custom', path: ['text'], message: TOO_LONG_MESSAGE });
@@ -95,6 +99,7 @@ captureApi.post(
     const auth = requireUser(c);
     const body = await jsonBody(c, CaptureBody, { example: '{"sourceType": "text", "text": "…"}' });
     if (!body.text?.trim() && !body.image) throw badRequest('Send text, an image, or both.');
+    if (body.reviewed && (c.get('auth')?.kind !== 'session' || body.sourceType !== 'import')) throw badRequest('reviewed is only for things a person imports in Witness itself.');
     if (body.textFromImage && !body.image) throw badRequest('textFromImage needs the image the text was read from.');
 
     // More text than Witness reads, read out of an image (a long document): the image is kept
@@ -112,11 +117,13 @@ captureApi.post(
       image: body.image ? decodeImage(body.image) : null,
       ...(body.threadKind ? { threadKind: body.threadKind } : {}),
       ...(body.textFromImage ? { textFromImage: true } : {}),
+      ...(body.transcribed ? { transcribed: true } : {}),
     };
 
     const assistant = auth.kind === 'token' && auth.tokenKind === 'agent';
     if (auth.kind === 'session') {
       input.manual = body.sourceType === 'manual';
+      input.reviewed = body.reviewed === true;
     } else if (assistant) {
       // Assistants always capture as themselves, through the detector; what they add is at
       // the person's request, so it is never thrown away (at worst it waits in maybe).

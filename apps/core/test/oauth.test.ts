@@ -157,7 +157,7 @@ describe('authorize and token', () => {
     const text = visibleText(await page.text());
     expect(text).toContain('Let “Example Assistant” use your Witness?');
     expect(text).toContain('app.example.com');
-    expect(text).toContain('It cannot search what you kept.');
+    expect(text).toContain('It cannot search what you kept, or look for anything on its own unless you turn that on in Settings.');
     // The browser must be allowed to follow Connect's redirect back to the app.
     const csp = page.headers.get('Content-Security-Policy') ?? '';
     expect(csp).toMatch(/form-action 'self' https:\/\/app\.example\.com(;|$)/);
@@ -169,6 +169,7 @@ describe('authorize and token', () => {
     expect(body.token_type).toBe('Bearer');
     expect(body.access_token).toMatch(/^wit_agent_/);
     expect(body.scope.split(' ')).not.toContain('search');
+    expect(body.scope).not.toContain('gather:');
 
     // It is an ordinary assistant key: listed in Settings by the app's name, and it works on /mcp.
     const list = (await (await call('/api/v1/tokens', asUser(session))).json()) as { tokens: { label: string; scopes: string[] }[] };
@@ -218,9 +219,19 @@ describe('authorize and token', () => {
     const unknown = await call(`/oauth/authorize?${authorizeQuery('wit_client_nope', challenge)}`, asUser(session));
     expect(unknown.status).toBe(400);
 
-    const plain = await call(`/oauth/authorize?${authorizeQuery(clientId, challenge, { code_challenge_method: 'plain' })}`, { ...asUser(session), redirect: 'manual' });
-    expect(plain.status).toBe(303);
-    expect(new URL(plain.headers.get('Location')!).searchParams.get('error')).toBe('invalid_request');
+    // Refused here, never by a redirect: anyone can register an app, so a bounce would lend this address to any site.
+    for (const [change, error] of [
+      [{ code_challenge_method: 'plain' }, 'invalid_request'],
+      [{ response_type: 'token' }, 'unsupported_response_type'],
+      [{ resource: 'https://other.example.com/mcp' }, 'invalid_target'],
+    ] as const) {
+      for (const init of [asUser(session), {}]) {
+        const refused = await call(`/oauth/authorize?${authorizeQuery(clientId, challenge, change)}`, { ...init, redirect: 'manual' });
+        expect(refused.status).toBe(400);
+        expect(refused.headers.get('Location')).toBeNull();
+        expect(await refused.text()).toContain(`error=${error}`);
+      }
+    }
   });
 
   it('refuses a Connect click posted from another site, or without a sign-in', async () => {

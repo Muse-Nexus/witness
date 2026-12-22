@@ -27,6 +27,10 @@ The smallest version that works on a hard day without asking anything of you.
   source.
 - MCP for AI assistants (ask-first offers) and a REST API, with OAuth so the
   Claude apps and claude.ai connect without a pasted key.
+- Bring in a chat or a transcript, read in the browser: WhatsApp, Instagram and
+  Messenger, LinkedIn messages, meeting captions, voice memo transcripts.
+- Comments and messages from social accounts, through Social Fanout.
+- An assistant can look for kind things on its own, in places you turn on.
 
 Help wanted: email template testing across mail apps, accessibility review of
 the web app, and more hard negatives for the detector corpus.
@@ -66,13 +70,13 @@ experience, OAuth for MCP, and careful design review of the consent flows.
 
 ## Importers
 
-One-off imports from exports people already have. Each runs locally and sends
-single messages through the capture API.
+One-off imports from exports people already have, read in the browser on
+**Bring in** (`apps/web/src/lib/bringIn`). WhatsApp, Meta downloads, LinkedIn
+messages and transcripts work today. Next:
 
-- WhatsApp chat exports.
 - LinkedIn recommendations.
 - Google Takeout (selected mail, Chat).
-- Meta (Messenger, Instagram) data downloads.
+- WhatsApp exports in languages whose dates or notes are written differently.
 
 Help wanted: each importer is a self-contained project. See
 [adding a source](docs/ARCHITECTURE.md#adding-a-source).

@@ -6,7 +6,7 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import { hashToken, newToken } from '../../crypto.js';
 import { appLink, type Config } from '../../env.js';
-import { AGENT_SCOPES, DEFAULT_AGENT_SCOPES, DEVICE_SCOPES, createToken, listTokens, revokeToken, tokenInfo, type Scope, type TokenKind } from '../../store/tokens.js';
+import { AGENT_SCOPES, DEFAULT_AGENT_SCOPES, DEVICE_SCOPES, GATHER_SOURCES, createToken, listTokens, revokeToken, setGatherSources, tokenInfo, type Scope, type TokenKind } from '../../store/tokens.js';
 import { requireSession } from '../auth.js';
 import { requireUser, type HonoEnv } from '../context.js';
 import { badRequest, notFound } from '../errors.js';
@@ -20,9 +20,12 @@ const CreateToken = z
   .object({
     kind: z.enum(['agent', 'device']),
     label: z.string().trim().min(1).max(60),
-    scopes: z.array(z.string()).min(1).max(10).optional(),
+    scopes: z.array(z.string()).min(1).max(AGENT_SCOPES.length).optional(),
   })
   .strict();
+
+/** The whole list each time: a source left out is off. */
+const GatherPatch = z.object({ gather: z.array(z.enum(GATHER_SOURCES)).max(GATHER_SOURCES.length) }).strict();
 
 /**
  * Ready-to-paste setup (SPEC §9), keyed the way the web app shows them. Assistant
@@ -84,6 +87,14 @@ tokensApi.post('/', requireSession, async (c) => {
   });
   // The token summary plus the plaintext token, once (SPEC §10.1 CreatedToken).
   return c.json({ ...tokenInfo(row), token: secret, configs: tokenConfigs(c.get('cfg'), body.kind, secret, unique) }, 201);
+});
+
+/** Turns gathering on or off, source by source, for one assistant key. Nothing else about a key can change. */
+tokensApi.patch('/:id', requireSession, async (c) => {
+  const { gather } = await jsonBody(c, GatherPatch, { example: '{"gather": ["social", "meetings"]}' });
+  const row = await setGatherSources(c.env.DB, requireUser(c).userId, c.req.param('id'), gather);
+  if (!row) throw notFound('That assistant key does not exist, was removed, or was just changed. Reload and try again.');
+  return c.json(tokenInfo(row));
 });
 
 tokensApi.delete('/:id', requireSession, async (c) => {

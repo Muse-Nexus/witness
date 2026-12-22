@@ -1,6 +1,6 @@
 /**
  * Small server-rendered pages: delivery-link confirmations (/d?t=) and the
- * sign-in hand-off (/auth/callback). Dark by default, light when the device
+ * sign-in hand-off (/auth/callback). Light by default, dark when the device
  * asks for it. Inline style and script carry a per-response CSP nonce.
  */
 import { FONTS_HREF, STUDIO_FOOTER, escapeHtml } from './brand.js';
@@ -27,16 +27,17 @@ export function pageCsp(nonce: string, formOrigins: readonly string[] = []): str
 
 const STYLES = `
 :root {
-  --bg: oklch(0% 0 0);
-  --fg: oklch(96.5% .016 90);
-  --coral: oklch(71% .17 25);
-  --on-coral: oklch(8% 0 0);
-  --muted: color-mix(in oklab, var(--fg) 70%, var(--bg));
-  --hairline: color-mix(in oklab, var(--fg) 14%, transparent);
-  color-scheme: dark light;
+  --bg: #f6fbf9;
+  --fg: #123b40;
+  --coral: #ff8379;
+  --on-coral: #123b40;
+  --muted: #406165;
+  --focus: #1a6a6c;
+  --hairline: color-mix(in srgb, var(--fg) 15%, transparent);
+  color-scheme: light dark;
 }
-@media (prefers-color-scheme: light) {
-  :root { --bg: oklch(96.5% .016 90); --fg: oklch(0% 0 0); --coral: #ad4238; --on-coral: #f7f0e3; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f2f34; --fg: #eaf6f2; --muted: #b1c2c1; --focus: #f5df4d; }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--fg); }
@@ -59,7 +60,7 @@ button, .button {
   text-decoration: none; cursor: pointer;
 }
 a { color: var(--fg); text-underline-offset: 3px; }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .links { margin-top: 24px; }
 .links a { display: inline-block; min-height: 44px; line-height: 44px; }
 footer { border-top: 1px solid var(--hairline); margin-top: 48px; padding-top: 20px; font-size: 13px; color: var(--muted); }
