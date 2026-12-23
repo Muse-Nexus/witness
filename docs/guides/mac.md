@@ -51,8 +51,8 @@ and screenshots come in M3 (see the [roadmap](../../ROADMAP.md)). The
 ## Get the app
 
 Download
-[Witness-0.2.2.dmg](https://github.com/Muse-Nexus/witness/releases/download/mac-v0.2.2/Witness-0.2.2.dmg)
-from the [Witness for Mac 0.2.2 release](https://github.com/Muse-Nexus/witness/releases/tag/mac-v0.2.2).
+[Witness-0.2.3.dmg](https://github.com/Muse-Nexus/witness/releases/download/mac-v0.2.3/Witness-0.2.3.dmg)
+from the [Witness for Mac 0.2.3 release](https://github.com/Muse-Nexus/witness/releases/tag/mac-v0.2.3).
 Version 0.2.1 corrects the upload disclosure before Messages access and in the
 Contacts permission prompt. If you have 0.2.0, read the release notes before
 updating. A completed setup resumes capture when Witness opens. Choose Pause
@@ -72,7 +72,7 @@ cd witness/apps/mac
 scripts/build-app.sh
 ```
 
-This makes `.build/Witness-0.2.2.dmg`. Open it and drag **Witness** into
+This makes `.build/Witness-0.2.3.dmg`. Open it and drag **Witness** into
 **Applications**, then open Witness from Applications. (Keep it in
 Applications: Full Disk Access and start at login are tied to where the app
 is.)
@@ -82,7 +82,7 @@ Developer ID of your own, the script signs it for this Mac only, and says so.
 
 ## Set it up
 
-Version 0.2.2 includes guided steps, direct **Open Full Disk Access** and
+Version 0.2.3 includes guided steps, direct **Open Full Disk Access** and
 **Show Witness in Finder** controls, and an explicit final **Start checking** /
 **Save setup** action. Closing unfinished setup saves progress without starting
 checking. Existing completed setups retain their settings and behavior.

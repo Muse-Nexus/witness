@@ -17,7 +17,7 @@
 <p align="center">
   <a href="https://github.com/Muse-Nexus/witness/actions/workflows/ci.yml"><img src="https://github.com/Muse-Nexus/witness/actions/workflows/ci.yml/badge.svg?branch=main" alt="Checks on main"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f6067" alt="MIT license"></a>
-  <a href="https://github.com/Muse-Nexus/witness/releases/tag/mac-v0.2.2"><img src="https://img.shields.io/badge/Witness%20for%20Mac-0.2.2-1f6067" alt="Witness for Mac 0.2.2"></a>
+  <a href="https://github.com/Muse-Nexus/witness/releases/tag/mac-v0.2.3"><img src="https://img.shields.io/badge/Witness%20for%20Mac-0.2.3-1f6067" alt="Witness for Mac 0.2.3"></a>
 </p>
 
 ---
@@ -65,7 +65,7 @@ chose while you were doing well.
 |---|---|---|
 | Email | [Gmail](docs/guides/email-gmail.md), [Outlook](docs/guides/email-outlook.md) or [iCloud](docs/guides/email-icloud.md) forwarding | Gmail steps checked; Outlook and iCloud not yet tried on real accounts |
 | iPhone texts, photos and screenshots | [a signed Shortcut](docs/guides/iphone.md), added in one tap | not yet tried on a device |
-| Messages on a Mac | [Witness for Mac](docs/guides/mac.md), a menu-bar app | [0.2.2](https://github.com/Muse-Nexus/witness/releases/tag/mac-v0.2.2), signed and notarized |
+| Messages on a Mac | [Witness for Mac](docs/guides/mac.md), a menu-bar app | [0.2.3](https://github.com/Muse-Nexus/witness/releases/tag/mac-v0.2.3), signed and notarized |
 | WhatsApp, Instagram, Messenger, LinkedIn | [bring in a chat](docs/guides/chats-meetings-social.md), read in your browser | new |
 | Meetings and voice memos | [bring in a transcript](docs/guides/chats-meetings-social.md), read in your browser | new |
 | Social comments and messages | [Social Fanout](docs/guides/chats-meetings-social.md#social-media-through-social-fanout) | new |
