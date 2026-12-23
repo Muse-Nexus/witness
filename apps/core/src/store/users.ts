@@ -8,6 +8,8 @@ export interface UserRow {
   inbound_slug: string;
   timezone: string;
   created_at: number;
+  /** When the closer look for everyday kindness was turned on; null while it is off. */
+  closer_look_since: number | null;
 }
 
 /** A write for an account that was deleted while the request was under way: nothing was kept. */
@@ -44,6 +46,7 @@ export async function createUser(db: D1Database, input: { email: string; timezon
       inbound_slug: newInboundSlug(),
       timezone: input.timezone,
       created_at: input.now,
+      closer_look_since: null,
     };
     try {
       await db.batch([
@@ -83,10 +86,18 @@ export async function rotateInboundSlug(db: D1Database, userId: string): Promise
 export async function updateUser(
   db: D1Database,
   userId: string,
-  patch: { displayName?: string | null; timezone?: string },
+  patch: { displayName?: string | null; timezone?: string; closerLookSince?: number | null },
 ): Promise<void> {
   if (patch.displayName !== undefined) {
     await run(db.prepare('UPDATE users SET display_name = ?2 WHERE id = ?1').bind(userId, patch.displayName));
+  }
+  if (patch.closerLookSince !== undefined) {
+    // Turning on what is already on keeps the first time.
+    await run(
+      db
+        .prepare('UPDATE users SET closer_look_since = CASE WHEN ?2 IS NULL THEN NULL ELSE COALESCE(closer_look_since, ?2) END WHERE id = ?1')
+        .bind(userId, patch.closerLookSince),
+    );
   }
   if (patch.timezone !== undefined) {
     await run(db.prepare('UPDATE users SET timezone = ?2 WHERE id = ?1').bind(userId, patch.timezone));

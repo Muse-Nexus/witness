@@ -25,7 +25,7 @@ const verdict = detect({
 |---|---|
 | `rules.ts` | Stage 1 hard exclusions, stage 2 lexicon scoring, caveats, verbatim span selection. Pure and synchronous. |
 | `lexicon.ts` | Loads, validates and compiles `lexicon.json`; rejects regexes that would behave differently in Swift. |
-| `model.ts` | Optional stage 3: a small model (default `claude-haiku-4-5`) looks at borderline maybes only. It can promote to save when confident and its quote is an exact substring; it never demotes, and any error leaves the rules verdict standing. |
+| `model.ts` | Optional stage 3: a small model (default `claude-haiku-4-5`) looks at borderline maybes only. It can promote to save when confident and its quote is an exact substring; it never demotes, and any error leaves the rules verdict standing. `lookCloser` is the opt-in stage 4 (SPEC §6): it reads messages dropped only for having no known phrase, and what it finds is only ever a maybe. |
 | `email.ts` | `extractEmailEvidence`: finds the original sender, date and words inside Gmail, Outlook and Apple Mail forwards, and strips quoted replies and signatures. HTML fallback without dependencies. |
 | `gmail.ts` | `gmailFilterTerms`, `gmailFilterQuery()` and `plainCues()` for the setup wizard. Exported alone as `@witness/detector/gmail` (imports only lexicon.json), which is what the web app bundles. |
 | `filters.ts` | `cueTerms()` and `prefilter()`, the reference for collectors; re-exports the Gmail helpers. |

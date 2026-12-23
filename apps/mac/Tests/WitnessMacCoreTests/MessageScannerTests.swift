@@ -93,6 +93,59 @@ struct MessageScannerTests {
         #expect(try await harness.sentGUIDs().last == "F0000000-0000-4000-8000-0000000000F1")
     }
 
+    /// Two one-to-one texts and a group one, none with a kind phrase, all after the switch.
+    private func everydayTexts(_ harness: Harness) throws {
+        let db = harness.scenario.database
+        let friend = try db.addHandle("+12065550109")
+        let direct = try db.addChat(style: 45, identifier: "+12065550109")
+        let group = try db.addChat(style: 43, identifier: "chat000000000000000009")
+        for (index, (text, chat)) in [
+            ("Saved you a plate, it is in the oven", direct), ("on my way", direct),
+            ("Saved a plate for whoever is late tonight", group),
+        ].enumerated() {
+            try db.addMessage(.init(
+                guid: "F0000000-0000-4000-8000-0000000000E\(index)", text: text,
+                handleID: friend, date: SyntheticChatDatabase.appleNanoseconds(daysAgo: 0.01), chatID: chat))
+        }
+    }
+
+    private static func status(closerLookSince: String) -> MockTransport.Reply {
+        .status(200, body: #"{"saved":1,"maybe":0,"lastCapturedAt":null,"closerLookSince":\#(closerLookSince)}"#)
+    }
+
+    @Test("With the closer look on, one-to-one messages since then are sent without a kind phrase")
+    func closerLook() async throws {
+        let since = AppleTime.unixMilliseconds(testNow) - dayMilliseconds / 10
+        // Three messages with a kind phrase are sent before the first without one, which asks.
+        let harness = try Harness(transport: MockTransport(replies: [.saved, .saved, .saved, Self.status(closerLookSince: "\(since)")]))
+        defer { harness.temp.remove() }
+        try everydayTexts(harness)
+
+        let summary = try await harness.scanner().scanOnce(options: .thirtyDays)
+        #expect(summary.sent == 5)
+        #expect(summary.noCue == 3) // from before the switch, too short, and in a group
+        let sent = try await harness.sentTexts()
+        #expect(sent.contains("Saved you a plate, it is in the oven"))
+        for text in StandardScenario.Text.neverSent + ["on my way", "Saved a plate for whoever is late tonight"] {
+            #expect(!sent.contains(text))
+        }
+        // The switch is asked about once in a scan.
+        #expect(await harness.transport.requests.filter { $0.httpMethod == "GET" }.count == 1)
+    }
+
+    @Test("With the closer look off, or no answer about it, they stay on this Mac", arguments: [true, false])
+    func closerLookOff(answers: Bool) async throws {
+        let answer = answers ? Self.status(closerLookSince: "null") : .status(503)
+        let harness = try Harness(transport: MockTransport(replies: [.saved, .saved, .saved, answer]))
+        defer { harness.temp.remove() }
+        try everydayTexts(harness)
+
+        let summary = try await harness.scanner().scanOnce(options: .thirtyDays)
+        #expect(summary.sent == 4)
+        #expect(summary.noCue == 4)
+        #expect(try await harness.sentGUIDs() == StandardScenario.candidateGUIDs)
+    }
+
     @Test("A dry run sends nothing and leaves no cursor behind")
     func dryRun() async throws {
         let harness = try Harness()

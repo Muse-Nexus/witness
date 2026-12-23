@@ -690,3 +690,21 @@ export function detect(c: Candidate, lexicon: Lexicon = defaultLexicon()): Verdi
     engine: 'rules',
   };
 }
+
+/** Shorter than this ("ok", "on my way") says too little for a closer look. */
+export const CLOSER_LOOK_MIN_WORDS = 4;
+
+/**
+ * Whether a message the rules let go of may get a closer look for everyday kindness ("saved you
+ * a plate"), when the person turned that on. Only a message from someone, not in a group, that
+ * was dropped for having no phrase the rules know. Anything a rule excluded, any business
+ * signal, and anything that reads as a sale, a payment, an apology, a rejection, sarcasm or
+ * control stays dropped: those are policy, not something the phrase list missed.
+ */
+export function mayLookCloser(c: Candidate, rules: Verdict, lexicon: Lexicon = defaultLexicon()): boolean {
+  if (rules.decision !== 'exclude' || rules.excludedBy !== 'no_cue') return false;
+  if (c.channel === 'ocr' || c.channel === 'manual' || c.threadKind === 'group') return false;
+  if (!c.from?.name?.trim() && !c.from?.handle?.trim()) return false;
+  if (c.text.trim().split(/\s+/).length < CLOSER_LOOK_MIN_WORDS) return false;
+  return analyze(c.text, c.subject, lexicon).dampenings.length === 0;
+}

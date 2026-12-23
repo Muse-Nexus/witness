@@ -6,6 +6,7 @@ import { Link, navigate } from '../app/router';
 import { useSession } from '../app/session';
 import { AssistantKey, ClaudeApp } from '../components/AssistantKey';
 import { Eyebrow } from '../components/Brand';
+import { CloserLook } from '../components/CloserLook';
 import { CopyField } from '../components/Copy';
 import { GatherSwitches, ToldSwitch } from '../components/GatherSwitches';
 import { AppPage, PublicPage } from '../components/Layout';
@@ -504,6 +505,7 @@ export function Settings() {
   const api = useApi();
   const { me } = useSession();
   const rhythm = useResource(() => api.rhythm());
+  const config = useResource(() => api.config());
   const [deleted, setDeleted] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -592,6 +594,16 @@ export function Settings() {
       >
         <SocialFanout />
       </Section>
+
+      {(config.data?.aiCheck === true || me.closerLook) && (
+        <Section
+          id="closer-look"
+          title="Everyday kindness"
+          intro="Some kindness has no obvious words in it, like “saved you a plate”. Witness misses it unless you let its AI check look closer."
+        >
+          <CloserLook />
+        </Section>
+      )}
 
       <Section
         id="blocked"

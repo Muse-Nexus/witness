@@ -25,12 +25,12 @@ public enum SetupStep: String, CaseIterable, Codable, Sendable {
 
 /// What the setup screens say leaves this Mac. Kept here, not in the app, so the tests hold them
 /// to what the scanner does: it sends every message that might be kind (it passed the local
-/// prefilter), with the sender's phone number or email, and their name when names are on, and
+/// prefilter, or the person turned on the closer look), with the sender's phone number or email, and their name when names are on, and
 /// the server decides what to keep.
 public enum SetupCopy {
-    public static let messagesAccess = "Messages keeps your texts in a protected file on this Mac, so macOS asks you to allow Full Disk Access. Witness only reads that file. It never changes, sends or deletes anything in Messages. Only messages that might be kind leave this Mac, one at a time, and your Witness keeps just the kind ones. Each message goes with the sender’s phone number or email, when it was sent, its service, whether the chat was direct or a group, and its Messages ID. The phone number or email goes even with names off."
+    public static let messagesAccess = "Messages keeps your texts in a protected file on this Mac, so macOS asks you to allow Full Disk Access. Witness only reads that file. It never changes, sends or deletes anything in Messages. Only messages that might be kind leave this Mac, one at a time, and your Witness keeps just the kind ones. If you turn on “Look closer for everyday kindness” in your Witness settings, your one-to-one messages from then on are sent too, so it can look for kindness with no obvious words. Each message goes with the sender’s phone number or email, when it was sent, its service, whether the chat was direct or a group, and its Messages ID. The phone number or email goes even with names off."
     public static let names = "Witness can look up who sent a kind message in your Contacts, so it shows their name. Your contacts stay on this Mac. Each message Witness sends carries the sender’s phone number or email; with names on, the name you saved for them goes with it too."
-    public static let lookback = "Witness looks through your messages from the time you choose and sends the ones that might be kind, a few at a time. Everything else stays on this Mac. Your Witness keeps just the kind ones. After that, it looks only at new messages, each one once."
+    public static let lookback = "Witness looks through your messages from the time you choose and sends the ones that might be kind, a few at a time. Everything else stays on this Mac, unless you turned on the closer look in your Witness settings. Your Witness keeps just the kind ones. After that, it looks only at new messages, each one once."
 
     public static let all = [messagesAccess, names, lookback]
 }

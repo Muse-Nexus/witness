@@ -22,6 +22,8 @@ import {
   normalizeForDedupe,
   detect,
   detectWithModel,
+  lookCloser,
+  mayLookCloser,
   personalListReplyForReview,
   extractEmailEvidence,
   type Candidate,
@@ -37,6 +39,7 @@ import { discardMedia, putMedia, removeItems, type ImageType } from './media.js'
 import { ownWordsDecision } from './own-words.js';
 import { isUniqueViolation, newId, type EventOutcome, type ItemKind, type ItemStatus, type SourceType } from './store/db.js';
 import { recordEvent } from './store/events.js';
+import { hitRateLimit } from './store/ratelimit.js';
 import { isValidTimeZone, zonedParts } from './rhythm.js';
 import {
   SAID_KEY_PREFIX,
@@ -276,6 +279,19 @@ async function sameSaying(
   return speakerOf(row.sender_key, name) === said.speaker;
 }
 
+/** Closer looks a day, for one person and for the whole Witness: each is a paid model call. */
+export const CLOSER_LOOKS_PER_DAY = 100;
+export const CLOSER_LOOKS_PER_DAY_ALL = 2000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** On for this person, and within today's limits. Past them, the rules' answer stands. */
+async function closerLookAllowed({ env, keyring, now }: CaptureDeps, userId: string): Promise<boolean> {
+  if (((await getUserById(env.DB, userId))?.closer_look_since ?? null) === null) return false;
+  const within = async (scope: string, limit: number) =>
+    (await hitRateLimit(env.DB, { key: await keyring.rateLimitKeyFor(`closer:${scope}`), limit, windowMs: DAY_MS, now })).allowed;
+  return (await within(userId, CLOSER_LOOKS_PER_DAY)) && (await within('all', CLOSER_LOOKS_PER_DAY_ALL));
+}
+
 export async function capture(deps: CaptureDeps, userId: string, input: CaptureInput): Promise<CaptureResult> {
   const { env, keyring, now } = deps;
   const db = env.DB;
@@ -421,6 +437,9 @@ export async function capture(deps: CaptureDeps, userId: string, input: CaptureI
     // Newly retained list candidates stay rules-only, regardless of an operator's AI key.
     const rulesOnly = input.manual || input.textFromImage || input.transcribed || input.reviewed;
     verdict = listReview ?? (deps.judge && !rulesOnly ? await detectWithModel(candidate, deps.judge) : detect(candidate));
+    if (deps.judge && !rulesOnly && !listReview && !image && mayLookCloser(candidate, verdict) && (await closerLookAllowed(deps, userId))) {
+      verdict = (await lookCloser(candidate, verdict, deps.judge)) ?? verdict;
+    }
     // The detector's kind only when it kept the words: "Other" would be a guess.
     if (!input.category && verdict.decision !== 'exclude') category = verdict.category;
   }

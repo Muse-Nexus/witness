@@ -258,6 +258,7 @@ export function EmailStep() {
         Forwarding sends candidate email content to this Witness's server, not an on-device sorter.
         Rules sort it first and exclude recognized automated or commercial mail.
         An optional AI check can promote some borderline messages; it does not check every email or recover mail the filter missed.
+        If you turn on Look closer for everyday kindness in Settings, it also reads personal messages the rules found no kind phrase in.
         Personal replies sent through a mailing list may also be skipped by the current rules; AI cannot recover messages those rules exclude.
         {config.data?.aiCheck === true && ' On this Witness, the AI check is on: eligible uncertain message text, subject and sender name go to Anthropic.'}
         {config.data?.aiCheck === false && ' On this Witness, the AI check is off.'}

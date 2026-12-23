@@ -296,7 +296,11 @@ Set `WITNESS_JUDGE=anthropic` and the `ANTHROPIC_API_KEY` secret. Only
 borderline messages are sent to the model, and it may only classify text and
 pick an exact quote (see [Safety](SAFETY.md)). As a rough estimate, at about 30
 borderline messages a day, one active person costs around a dollar a month with
-the default model. Tell the people who use your instance that it is on (see
+the default model. People can also
+turn on a closer look for everyday kindness in their settings, which sends more
+messages: up to 100 a day for one person and 2,000 a day for the whole instance
+(`CLOSER_LOOKS_PER_DAY` and `CLOSER_LOOKS_PER_DAY_ALL` in `apps/core/src/capture.ts`).
+Each is one small model call. Tell the people who use your instance that it is on (see
 [Privacy](PRIVACY.md)).
 
 ## Backups

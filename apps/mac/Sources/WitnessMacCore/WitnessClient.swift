@@ -56,11 +56,15 @@ public struct ServerStatus: Decodable, Equatable, Sendable {
     public var saved: Int
     public var maybe: Int
     public var lastCapturedAt: Int64?
+    /// When the person turned on the closer look for everyday kindness (Unix milliseconds),
+    /// or `nil` while it is off, or when this Witness has no AI check.
+    public var closerLookSince: Int64?
 
-    public init(saved: Int, maybe: Int, lastCapturedAt: Int64? = nil) {
+    public init(saved: Int, maybe: Int, lastCapturedAt: Int64? = nil, closerLookSince: Int64? = nil) {
         self.saved = saved
         self.maybe = maybe
         self.lastCapturedAt = lastCapturedAt
+        self.closerLookSince = closerLookSince
     }
 }
 
@@ -174,6 +178,12 @@ public enum WitnessClientError: Error, Equatable, CustomStringConvertible {
 /// Sends one capture request and returns the server's decision.
 public protocol CaptureSending: Sendable {
     func capture(_ request: CaptureRequest) async throws -> CaptureResponse
+    /// The time from which messages with no kind phrase may be sent too, or `nil` for never.
+    func closerLookSince() async -> Int64?
+}
+
+public extension CaptureSending {
+    func closerLookSince() async -> Int64? { nil }
 }
 
 /// Performs HTTP requests. Injectable so tests never touch the network.
@@ -324,6 +334,13 @@ public struct WitnessClient: CaptureSending {
 
     public var statusURL: URL {
         baseURL.appendingPathComponent("api/v1/status")
+    }
+
+    /// Asked of the server each time, never remembered: once the person turns it off, or if the
+    /// server cannot be asked, messages with no kind phrase stay on this Mac.
+    public func closerLookSince() async -> Int64? {
+        guard case .ok(let status) = await fetchStatus() else { return nil }
+        return status.closerLookSince
     }
 
     /// Reads the counts-only status. Device keys have the `status` permission unless they

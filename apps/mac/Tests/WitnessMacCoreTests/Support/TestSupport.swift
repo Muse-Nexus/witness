@@ -174,9 +174,9 @@ actor MockTransport: HTTPTransport {
         }
     }
 
-    /// Request bodies decoded as JSON objects.
+    /// Request bodies decoded as JSON objects. A request without one (the status check) is left out.
     func bodies() throws -> [[String: any Sendable]] {
-        try requests.map { request in
+        try requests.filter { $0.httpBody != nil }.map { request in
             let object = try JSONSerialization.jsonObject(with: request.httpBody ?? Data())
             guard let dictionary = object as? [String: Any] else { return [:] }
             return dictionary.mapValues { value -> any Sendable in
