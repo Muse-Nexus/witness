@@ -1,28 +1,63 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useApi } from '../api/context';
-import type { GatherSource, TokenSummary } from '../api/types';
+import type { AssistantSwitches, GatherSource, TokenSummary } from '../api/types';
 import { GATHER_PLACES, gatherFrom, gatherPrompt } from '../lib/gather';
 import { CopyBlock } from './Copy';
 
-/** One switch per place an assistant may look on its own. Each takes effect at once. */
-export function GatherSwitches({ token, onChange }: { token: TokenSummary; onChange: (token: TokenSummary) => void }) {
+/** Flips switches on one key, and says so when a change did not go through. */
+function useSwitches(token: TokenSummary, onChange: (token: TokenSummary) => void) {
   const api = useApi();
-  const id = useId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const on = gatherFrom(token.scopes);
-
-  async function flip(place: GatherSource, next: boolean) {
+  async function set(switches: AssistantSwitches) {
     setBusy(true);
     setError(null);
     try {
-      onChange(await api.setGather(token.id, next ? [...on, place] : on.filter((p) => p !== place)));
+      onChange(await api.setSwitches(token.id, switches));
     } catch {
       setError('That did not change. Try again in a moment.');
     } finally {
       setBusy(false);
     }
   }
+  return { busy, set, error: error && <p className="form-error" role="alert">{error}</p> };
+}
+
+function SwitchRow({ title, note, on, busy, onFlip }: { title: string; note: ReactNode; on: boolean; busy: boolean; onFlip: (next: boolean) => void }) {
+  const id = useId();
+  return (
+    <label className="gather__place" htmlFor={id}>
+      <span className="row__main">
+        <span className="row__title">{title}</span>
+        <span className="row__note">{note}</span>
+      </span>
+      <input id={id} type="checkbox" role="switch" className="switch" checked={on} disabled={busy} onChange={(e) => onFlip(e.target.checked)} />
+    </label>
+  );
+}
+
+/** Lets an assistant keep good things the person tells it, without being asked each time. */
+export function ToldSwitch({ token, onChange }: { token: TokenSummary; onChange: (token: TokenSummary) => void }) {
+  const { busy, set, error } = useSwitches(token, onChange);
+  return (
+    <div className="gather gather--told">
+      <SwitchRow
+        title="Keep good things I tell it"
+        note="Kind things people said to you, and your own good news. Exact words only; yours are marked “You said”."
+        on={token.scopes.includes('told')}
+        busy={busy}
+        onFlip={(told) => void set({ told })}
+      />
+      {error}
+    </div>
+  );
+}
+
+/** One switch per place an assistant may look on its own. Each takes effect at once. */
+export function GatherSwitches({ token, onChange }: { token: TokenSummary; onChange: (token: TokenSummary) => void }) {
+  const { busy, set, error } = useSwitches(token, onChange);
+  const on = gatherFrom(token.scopes);
+  const flip = (place: GatherSource, next: boolean) => void set({ gather: next ? [...on, place] : on.filter((p) => p !== place) });
 
   return (
     <div className="gather">
@@ -33,29 +68,11 @@ export function GatherSwitches({ token, onChange }: { token: TokenSummary; onCha
       <ul className="gather__list" aria-label={`Where ${token.label} can look`}>
         {GATHER_PLACES.map((p) => (
           <li key={p.id}>
-            <label className="gather__place" htmlFor={`${id}-${p.id}`}>
-              <span className="row__main">
-                <span className="row__title">{p.label}</span>
-                <span className="row__note">{p.note}</span>
-              </span>
-              <input
-                id={`${id}-${p.id}`}
-                type="checkbox"
-                role="switch"
-                className="switch"
-                checked={on.includes(p.id)}
-                disabled={busy}
-                onChange={(e) => void flip(p.id, e.target.checked)}
-              />
-            </label>
+            <SwitchRow title={p.label} note={p.note} on={on.includes(p.id)} busy={busy} onFlip={(next) => flip(p.id, next)} />
           </li>
         ))}
       </ul>
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
+      {error}
       {on.length > 0 && (
         <>
           <p>

@@ -30,7 +30,8 @@ The smallest version that works on a hard day without asking anything of you.
 - Bring in a chat or a transcript, read in the browser: WhatsApp, Instagram and
   Messenger, LinkedIn messages, meeting captions, voice memo transcripts.
 - Comments and messages from social accounts, through Social Fanout.
-- An assistant can look for kind things on its own, in places you turn on.
+- An assistant can look for kind things on its own, in places you turn on, and keep
+  good things you tell it, your own news included.
 
 Help wanted: email template testing across mail apps, accessibility review of
 the web app, and more hard negatives for the detector corpus.

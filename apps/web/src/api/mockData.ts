@@ -127,6 +127,18 @@ export function sampleItems(now: number): Item[] {
       category: 'belonging',
     },
     {
+      id: 'itm_own',
+      status: 'saved',
+      quote: 'I finally finished the shed, after three summers.',
+      fromName: null,
+      own: true,
+      occurredAt: at(2025, 11, 2),
+      sourceType: 'agent',
+      sourceLabel: 'Told to My assistant',
+      category: 'other',
+      categoryKnown: false,
+    },
+    {
       id: 'itm_unknown',
       status: 'saved',
       quote: "I don't say it enough. I love you, and I'm so glad you're my sister.",

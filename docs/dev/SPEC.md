@@ -27,7 +27,8 @@ It is built for people who, at their lowest, will not open an app. So:
 
 ## 2. Non-negotiable principles (see docs/SAFETY.md)
 
-- **Verbatim only.** Store and show the other person's exact words. Never
+- **Verbatim only.** Store and show the other person's exact words, or, only through
+  `witness_told` (§9), the person's own, marked "You said". Never
   paraphrase, summarize, generate, or "improve" evidence. Models may only
   *classify* and *select a verbatim span*; code verifies the span is an exact
   substring. Unknown dates/names stay unknown.
@@ -537,7 +538,7 @@ All JSON errors: `{ "error": { "code": string, "message": string } }`.
 | GET/PUT `/api/v1/rhythm` | session | `{enabled, localTime, days[], timezone, channel}`; enabling sets `consented_at` |
 | POST `/api/v1/rhythm/pause` `{days}` · `/resume` · `/send-now` | session (pause also agent) | |
 | GET/POST/DELETE `/api/v1/tokens[/:id]` | session | Create returns plaintext token once + ready-to-paste MCP configs |
-| PATCH `/api/v1/tokens/:id` `{gather: source[]}` | session | Which places an assistant key may look on its own (§9); the whole list each time, and nothing else about a key can change |
+| PATCH `/api/v1/tokens/:id` `{gather?: source[], told?: boolean}` | session | The switches on an assistant key (§9): which places it may look on its own (the whole list each time), and whether it keeps good things it is told. One left out stays as it is, and nothing else about a key can change |
 | GET/POST/DELETE `/api/v1/social` | session | The link to Social Fanout: `{connection: {connectedAt, lastEventAt} \| null}`; POST `{apiKey, lookBack?}` |
 | POST `/api/v1/hooks/social-fanout/:id` | signature | One signed delivery from Social Fanout |
 | GET/POST/DELETE `/api/v1/addresses` | session | Allowed inbound envelope senders |
@@ -902,9 +903,9 @@ any site. Codes are one-use, 10 minutes, bound to app, redirect and challenge, a
 used up on the first try. `POST /oauth/token` (`authorization_code` only)
 returns an ordinary assistant key with the default scopes, labelled
 "{app name} (connected app)", listed and disconnected in Settings like any
-other. **`search` and `gather:*` are never granted through OAuth**: one skips
-ask-first, the other lets an assistant look on its own, so both stay choices made
-in Settings. No refresh tokens: the key lasts until it is
+other. **`search`, `gather:*` and `told` are never granted through OAuth**: they skip
+ask-first, let an assistant look on its own, or let it keep what it hears, so they
+stay choices made in Settings. No refresh tokens: the key lasts until it is
 disconnected, like a pasted one.
 
 | Tool | Scope | Input | Returns |
@@ -915,6 +916,7 @@ disconnected, like a pasted one.
 | `witness_search` | search | `{query (≥ 3 chars), limit≤10}` | matching saved items (only when the user explicitly asks to find something) |
 | `witness_add` | add | `{quote, fromName?, occurredAt?, sourceLabel, sourceRef?, context?}` | `{status: "accepted", protocol}`, the same for every add (§8, "What a capture answers"); labeled "Added by {token label}" |
 | `witness_gather` | gather:\* | `{source, things: [{quote, fromName?, occurredAt?, sourceLabel, sourceRef, transcribed?}] (≤ 10)}` | `{status: "accepted", protocol}`, always the same; everything waits in Maybe |
+| `witness_told` | told | `{words (≤ 1000), whose: "theirs"\|"mine", fromName?, occurredAt?}` | `{status: "accepted", protocol}`, always the same; labeled "Told to {token label}" |
 | `witness_pause` | pause | `{days 1–90}` | new pausedUntil |
 
 Tool descriptions (verbatim intent): offer = "Use only at a calm, natural moment.
@@ -926,7 +928,21 @@ their feelings." Reveal = "Only after an explicit yes to a witness_offer. Show t
 quote exactly as returned, with who and when. Add nothing that tells them how to
 feel." Default agent scopes: all except `search`, which a key
 gets only when the person ticks it when creating the key (it returns evidence without the
-offer-and-yes step), and `gather:*`, which they turn on per place.
+offer-and-yes step), and `gather:*` and `told`, which they switch on per key.
+
+**Keeping what it is told (`witness_told`).** One switch per key, off by default ("Keep good
+things I tell it"), so an assistant can keep a good thing the person mentions without being
+asked each time. `whose: "theirs"` is another person's words the person quoted: person-chosen,
+exactly like `witness_add`. `whose: "mine"` is the person's own sentence about something good
+(`items.own = 1`, migration 0010): stored whole, shown as "You said" everywhere (card, email,
+reveal, export), never attributable to anyone else, never merged with the same words from
+someone else, and never sent to the detector's scoring or the model judge. `own-words.ts`
+decides it: saved only in the first person with nothing mixed or hurting in it; anything else
+waits in Maybe (including a third-person sentence, which an assistant may have written, and
+languages the rules cannot read); suicide and self-harm are never kept. Undated, it takes the
+day it was told. At most 30 a day per key. Witness cannot check that the words are the
+person's; the tool says to copy them, and to send nothing when all it has is its own
+description.
 
 **Looking on its own (`witness_gather`).** An assistant may send in what it found itself, only
 from places the person turned on for that key: `social`, `chats`, `meetings`, `recordings`,

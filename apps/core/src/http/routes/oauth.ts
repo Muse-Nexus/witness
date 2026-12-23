@@ -11,9 +11,10 @@
  * - /oauth/token trades a one-use code (10 minutes) for an ordinary assistant key
  *   with the default assistant permissions. Search and gathering are never granted
  *   this way: search hands over what was kept without the ask-first step, and
- *   gathering lets an assistant look on its own, so both stay choices made in
- *   Settings. The key shows in Settings → Assistants and devices, labelled with
- *   the app's name, and is disconnected there like any other.
+ *   gathering lets an assistant look on its own. Both stay choices made in
+ *   Settings, and so does keeping what it is told. The key shows in Settings →
+ *   Assistants and devices, labelled with the app's name, and is disconnected
+ *   there like any other.
  */
 import { Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';

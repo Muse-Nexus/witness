@@ -12,6 +12,7 @@ export type QuoteCardItem = Pick<
   | 'id'
   | 'quote'
   | 'fromName'
+  | 'own'
   | 'occurredAt'
   | 'sourceLabel'
   | 'sourceType'
@@ -35,7 +36,7 @@ function about(item: QuoteCardItem): string {
 }
 
 function who(item: QuoteCardItem): string {
-  return item.fromName?.trim() || 'Someone';
+  return item.own ? 'you' : item.fromName?.trim() || 'Someone';
 }
 
 function imageAlt(item: QuoteCardItem): string {
@@ -76,7 +77,7 @@ export function QuoteBody({ item, label, timeZone }: { item: QuoteCardItem; labe
         </blockquote>
       )}
       <p className="quote-card__meta">
-        <span className="quote-card__who">— {who(item)}</span>
+        <span className="quote-card__who">{item.own ? 'You said' : `— ${who(item)}`}</span>
         <span aria-hidden="true"> · </span>
         <span>{formatDate(item.occurredAt, timeZone)}</span>
         <span aria-hidden="true"> · </span>
@@ -138,11 +139,13 @@ function EditDetails({
 
   return (
     <form className="quote-card__edit" onSubmit={submit} aria-label="Edit details">
-      <p className="quote-card__edit-note">The words stay exactly as they were. You can change who said it, when, and the label.</p>
-      <div className="field">
-        <label htmlFor={`${id}-who`}>Who said it</label>
-        <input id={`${id}-who`} value={fromName} onChange={(e) => setFromName(e.target.value)} autoComplete="off" />
-      </div>
+      <p className="quote-card__edit-note">The words stay exactly as they were. You can change {item.own ? 'when, and the label' : 'who said it, when, and the label'}.</p>
+      {!item.own && (
+        <div className="field">
+          <label htmlFor={`${id}-who`}>Who said it</label>
+          <input id={`${id}-who`} value={fromName} onChange={(e) => setFromName(e.target.value)} autoComplete="off" />
+        </div>
+      )}
       <div className="field">
         <label htmlFor={`${id}-when`}>When</label>
         <input id={`${id}-when`} type="date" value={date} onChange={(e) => setDate(e.target.value)} />

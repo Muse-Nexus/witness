@@ -971,6 +971,10 @@
   cursor: pointer;
 }
 
+.gather--told .gather__place {
+  border-bottom: 0;
+}
+
 .switch {
   position: relative;
   flex: none;

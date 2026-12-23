@@ -11,6 +11,8 @@ export interface ApiItem {
   quote: string | null;
   context: string | null;
   fromName: string | null;
+  /** The person's own words, shown as "You said": never something someone said to them. */
+  own: boolean;
   occurredAt: number | null;
   sourceType: ItemRow['source_type'];
   sourceLabel: string;
@@ -70,6 +72,7 @@ export async function toApiItem(row: ItemRow, keyring: Keyring): Promise<ApiItem
     quote,
     context,
     fromName,
+    own: row.own === 1,
     occurredAt: showableDate(row.occurred_at),
     sourceType: row.source_type,
     sourceLabel: row.source_label,

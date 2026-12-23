@@ -109,6 +109,27 @@ describe('Places an assistant can look', () => {
   });
 });
 
+describe('Good things you tell an assistant', () => {
+  it('is one switch, off to start, that leaves the places alone', async () => {
+    const { mock } = renderApp('/app/settings');
+    const told = await screen.findByRole('switch', { name: /Keep good things I tell it/ });
+    expect(told).not.toBeChecked();
+    fireEvent.click(told);
+    await waitFor(() => expect(told).toBeChecked());
+    expect(callsTo(mock, 'PATCH', '/api/v1/tokens/tok_claude')[0]!.body).toEqual({ told: true });
+  });
+
+  it('marks your own words as yours, with nobody else to credit', async () => {
+    renderApp('/app');
+    const card = (await screen.findByText(/I finally finished the shed/)).closest('article')!;
+    expect(within(card).getByText('You said')).toBeInTheDocument();
+    expect(card).not.toHaveTextContent('Someone');
+    fireEvent.click(within(card).getByRole('button', { name: /Options for .* from you/ }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Edit details' }));
+    expect(within(card).queryByLabelText('Who said it')).not.toBeInTheDocument();
+  });
+});
+
 describe('Social Fanout', () => {
   it('connects with a key it does not keep on the page, and disconnects', async () => {
     renderApp('/app/setup?step=places');

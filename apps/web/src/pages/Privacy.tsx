@@ -35,7 +35,8 @@ export function Privacy() {
       <p>
         If you connect Social Fanout, it sends Witness new comments and messages from your accounts, and Witness keeps
         only the kind ones. Your key is used once and never stored. If you let an AI assistant look on its own, it reads
-        only the places you turned on, under its own provider's terms. You can turn either off in Settings.
+        only the places you turned on, under its own provider's terms. If you let one keep good things
+        you tell it, it sends Witness those words and nothing else you talked about. You can turn any of these off in Settings.
       </p>
       <h2>What it never does</h2>
       <p>No ads. No selling data. No analytics on what you keep. No training models on your things.</p>

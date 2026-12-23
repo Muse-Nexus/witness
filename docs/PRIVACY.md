@@ -94,6 +94,9 @@ to. Choose an operator you trust, or run your own.
 - **An assistant looking on its own, if you turn it on:** it reads the places you
   chose with its own access, under its provider's terms, and sends Witness only
   what it picks out. Witness never sees the rest.
+- **Good things you tell an assistant, if you turn it on:** it sends Witness the
+  words it picked out, whose they were and when. The rest of the conversation is
+  not sent. Your own words are never sent to the optional AI check.
 - **AI assistants:** status and offer calls return no evidence. An item is sent
   to your assistant only after you say yes to an offer, or when you ask it to
   search (search is off for a new assistant key unless you turn it on). Witness

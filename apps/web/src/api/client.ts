@@ -4,7 +4,7 @@ import type {
   BlockedSender,
   CreatedToken,
   ForwardingConfirmation,
-  GatherSource,
+  AssistantSwitches,
   ImportResult,
   InboundAddress,
   Item,
@@ -154,7 +154,7 @@ export function createClient(fetcher: Fetcher = (input, init) => fetch(input, in
     revokeToken: (id: string) => request<unknown>('DELETE', `/api/v1/tokens/${encodeURIComponent(id)}`),
 
     /** The whole list each time: a source left out is off. */
-    setGather: (id: string, gather: GatherSource[]) => request<TokenSummary>('PATCH', `/api/v1/tokens/${encodeURIComponent(id)}`, { gather }),
+    setSwitches: (id: string, switches: AssistantSwitches) => request<TokenSummary>('PATCH', `/api/v1/tokens/${encodeURIComponent(id)}`, switches),
 
     // Social Fanout
     social: async () => (await request<{ connection: SocialConnection | null }>('GET', '/api/v1/social')).connection,

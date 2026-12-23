@@ -20,10 +20,12 @@ export interface Item {
   id: string;
   status: ItemStatus;
   kind: ItemKind;
-  /** The other person's exact words. Never rewritten by Witness. */
+  /** The other person's exact words, or the person's own when `own`. Never rewritten by Witness. */
   quote: string | null;
   context: string | null;
   fromName: string | null;
+  /** The person's own words, told to an assistant: shown as "You said". */
+  own?: boolean;
   occurredAt: number | null;
   sourceType: SourceType;
   sourceLabel: string;
@@ -95,6 +97,13 @@ export interface SocialConnection {
 
 /** Where an assistant may look on its own. Each is a `gather:<source>` scope; core's GATHER_SOURCES. */
 export type GatherSource = 'social' | 'chats' | 'meetings' | 'recordings' | 'notes' | 'email';
+
+/** The switches on an assistant key that can change later. One left out stays as it is. */
+export interface AssistantSwitches {
+  gather?: GatherSource[];
+  /** Keep good things the person tells it (`told` scope). */
+  told?: boolean;
+}
 
 export interface ItemPatch {
   status?: ItemStatus;

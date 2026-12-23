@@ -10,7 +10,9 @@ contribution that weakens them is out of scope, however helpful it looks.
 
 ## 1. Verbatim only
 
-- Evidence is the other person's exact words, or the original image. Witness
+- Evidence is the other person's exact words, the original image, or, if you turned
+  it on, your own exact words about something good. Your own words always say
+  "You said" and never pass for something someone said to you. Witness
   never paraphrases, summarizes, generates, translates, or "improves" it.
 - Preserve the exact quote, the date, and where it came from (the source).
   If a date or a name is unknown, it stays unknown. Deliveries say
@@ -64,6 +66,11 @@ Witness contacts you in exactly two ways:
    each. This never contacts you: what it finds waits in Maybe, and it is told
    not to report how much or how little it found.
 
+   Keeping what you tell it is a third switch, also off by default. The assistant
+   may then keep a good thing you mention, someone's kind words or your own news,
+   without asking each time. It is told to copy your words, to send nothing when
+   all it has is its own description, and never to do it when you are upset.
+
 Witness never reaches out because of an inferred mood or detected distress. It
 does not try to detect mood at all. It never messages anyone other than you.
 
@@ -87,6 +94,9 @@ nothing.
 - Anything an assistant found on its own, and anything from social media, goes to
   the "maybe" pile however sure the rules are. Witness cannot check an
   assistant's words against the original, and public comments are often sales.
+- Your own words are kept only when they are plainly a good thing in the first
+  person. Mixed feelings, or a sentence an assistant may have written, wait in
+  "maybe", and anything about suicide or self-harm is not kept at all.
 - Uncertain finds go to a "maybe" pile. Nobody has to look at it, and nothing
   in it is ever emailed. It is shown as a quiet link with no number, never a
   badge, count, alert, or reminder.
@@ -146,6 +156,7 @@ keep their technical names (evidence, rhythm, delivery, offer, token).
 | Never save from | stop keeping new things from a sender (they can still reach you) | block |
 | Bring in | adding a chat or a transcript you have as a file | import, upload |
 | Found by · look on its own | an AI assistant looking in places you turned on | gather, sweep, scan |
+| You said · Told to | your own words, and the assistant you told | win, achievement, milestone |
 | Remove · Delete everything | one thing, for good · the whole account | |
 | Download everything | the export | JSON (except in brackets) |
 | your Witness email address | where you forward kind email | "Witness address" alone |

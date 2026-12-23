@@ -70,10 +70,10 @@ export function formatWeekday(instant: number, timeZone: string): string {
   return new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'long' }).format(new Date(instant));
 }
 
-/** Attribution line under a quote: "— Dana · March 3, 2026 · Text message". */
-export function attribution(input: { fromName: string | null; occurredAt: number | null; sourceLabel: string; timeZone: string }): string {
-  const who = input.fromName?.trim() || 'Someone';
+/** Attribution line under a quote: "— Dana · March 3, 2026 · Text message", or "You said · …" for their own words. */
+export function attribution(input: { fromName: string | null; own?: boolean; occurredAt: number | null; sourceLabel: string; timeZone: string }): string {
+  const who = input.own ? 'You said' : `— ${input.fromName?.trim() || 'Someone'}`;
   const at = showableDate(input.occurredAt);
   const when = at !== null ? formatLongDate(at, input.timeZone) : 'Date unknown';
-  return `— ${who} · ${when} · ${input.sourceLabel}`;
+  return `${who} · ${when} · ${input.sourceLabel}`;
 }
