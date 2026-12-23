@@ -741,6 +741,27 @@ try {
     assert(!sent.isError && sent.structuredContent.status === 'accepted' && !JSON.stringify(sent).includes('Sam'), `gathered (${JSON.stringify(sent)})`);
     await client.close();
 
+    log('  the switch for good things it is told, flipped in Settings');
+    await page.goto(`${ORIGIN}/app/settings`);
+    await page.waitForText('Keep good things I tell it');
+    await page.eval(`[...document.querySelectorAll('li.row--token')].find((li) => li.textContent.includes('Weekly look')).querySelector('.gather--told input').click()`);
+    let scopes = [];
+    for (let i = 0; i < 40 && !scopes.includes('told'); i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      scopes = (await api('GET', '/api/v1/tokens')).body.tokens.find((t) => t.id === key.body.id).scopes;
+    }
+    assert(scopes.includes('told') && scopes.includes('gather:meetings'), `told is on, and meetings still is (${scopes})`);
+    client = await connect();
+    const news = 'I finally finished the shed, after three summers.';
+    const kept = await client.callTool({ name: 'witness_told', arguments: { words: news, whose: 'mine' } });
+    assert(!kept.isError && kept.structuredContent.status === 'accepted', `told (${JSON.stringify(kept)})`);
+    await client.close();
+    await page.goto(`${ORIGIN}/app`);
+    await page.waitForText(news);
+    assert((await page.text()).includes('You said'), 'their own words are marked as theirs');
+    await page.shot('told');
+    page.assertClean('told');
+
     log('  Social Fanout connected in Settings, then one signed comment');
     await page.goto(`${ORIGIN}/app/settings`);
     await page.waitForText('Social Fanout key');

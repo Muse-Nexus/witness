@@ -6,7 +6,7 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import { hashToken, newToken } from '../../crypto.js';
 import { appLink, type Config } from '../../env.js';
-import { AGENT_SCOPES, DEFAULT_AGENT_SCOPES, DEVICE_SCOPES, GATHER_SOURCES, createToken, listTokens, revokeToken, setGatherSources, tokenInfo, type Scope, type TokenKind } from '../../store/tokens.js';
+import { AGENT_SCOPES, DEFAULT_AGENT_SCOPES, DEVICE_SCOPES, GATHER_SOURCES, createToken, listTokens, revokeToken, setAgentSwitches, tokenInfo, type Scope, type TokenKind } from '../../store/tokens.js';
 import { requireSession } from '../auth.js';
 import { requireUser, type HonoEnv } from '../context.js';
 import { badRequest, notFound } from '../errors.js';
@@ -24,8 +24,11 @@ const CreateToken = z
   })
   .strict();
 
-/** The whole list each time: a source left out is off. */
-const GatherPatch = z.object({ gather: z.array(z.enum(GATHER_SOURCES)).max(GATHER_SOURCES.length) }).strict();
+/** `gather` is the whole list each time: a source left out of it is off. A switch left out stays as it is. */
+const SwitchesPatch = z
+  .object({ gather: z.array(z.enum(GATHER_SOURCES)).max(GATHER_SOURCES.length).optional(), told: z.boolean().optional() })
+  .strict()
+  .refine((b) => b.gather !== undefined || b.told !== undefined, { message: 'Say which switch to change: gather or told.' });
 
 /**
  * Ready-to-paste setup (SPEC §9), keyed the way the web app shows them. Assistant
@@ -89,10 +92,10 @@ tokensApi.post('/', requireSession, async (c) => {
   return c.json({ ...tokenInfo(row), token: secret, configs: tokenConfigs(c.get('cfg'), body.kind, secret, unique) }, 201);
 });
 
-/** Turns gathering on or off, source by source, for one assistant key. Nothing else about a key can change. */
+/** Turns gathering (source by source) and keeping what it is told on or off for one assistant key. Nothing else about a key can change. */
 tokensApi.patch('/:id', requireSession, async (c) => {
-  const { gather } = await jsonBody(c, GatherPatch, { example: '{"gather": ["social", "meetings"]}' });
-  const row = await setGatherSources(c.env.DB, requireUser(c).userId, c.req.param('id'), gather);
+  const switches = await jsonBody(c, SwitchesPatch, { example: '{"gather": ["social", "meetings"]}' });
+  const row = await setAgentSwitches(c.env.DB, requireUser(c).userId, c.req.param('id'), switches);
   if (!row) throw notFound('That assistant key does not exist, was removed, or was just changed. Reload and try again.');
   return c.json(tokenInfo(row));
 });

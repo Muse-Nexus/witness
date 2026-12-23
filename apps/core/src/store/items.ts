@@ -22,6 +22,8 @@ export interface ItemRow {
   media_key: string | null;
   media_type: string | null;
   edited: number;
+  /** 1 for the person's own words (witness_told): shown as "You said". */
+  own: number;
   created_at: number;
   updated_at: number;
   last_delivered_at: number | null;
@@ -42,8 +44,8 @@ export async function insertItem(db: D1Database, row: ItemRow): Promise<boolean>
       .prepare(
         `INSERT INTO items (id, user_id, status, kind, quote_ct, context_ct, from_name_ct, occurred_at, source_type,
            source_label, dedupe_key, sender_key, category, score, reasons, media_key, media_type, edited,
-           created_at, updated_at, last_delivered_at, delivered_count, text_key)
-         SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23
+           created_at, updated_at, last_delivered_at, delivered_count, text_key, own)
+         SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23, ?24
          WHERE EXISTS (SELECT 1 FROM users WHERE id = ?2)`,
       )
       .bind(
@@ -70,6 +72,7 @@ export async function insertItem(db: D1Database, row: ItemRow): Promise<boolean>
         row.last_delivered_at,
         row.delivered_count,
         row.text_key,
+        row.own,
       ),
   );
   return inserted > 0;

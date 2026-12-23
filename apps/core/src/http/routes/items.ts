@@ -161,6 +161,7 @@ itemsApi.patch('/:id', requireSession, async (c) => {
   const row = await ownItem(c, c.req.param('id'));
   const body = await jsonBody(c, PatchItem);
   const keyring = c.get('keyring');
+  if (row.own === 1 && body.fromName) throw badRequest('These are your own words, so they cannot be from someone else.');
   const patch: ItemPatch = {};
   if (body.status) patch.status = body.status;
   if (body.category !== undefined) patch.category = body.category ?? UNSORTED;

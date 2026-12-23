@@ -7,7 +7,7 @@ import { useSession } from '../app/session';
 import { AssistantKey, ClaudeApp } from '../components/AssistantKey';
 import { Eyebrow } from '../components/Brand';
 import { CopyField } from '../components/Copy';
-import { GatherSwitches } from '../components/GatherSwitches';
+import { GatherSwitches, ToldSwitch } from '../components/GatherSwitches';
 import { AppPage, PublicPage } from '../components/Layout';
 import { RhythmForm, describeRhythm } from '../components/RhythmForm';
 import { SocialFanout } from '../components/SocialFanout';
@@ -302,12 +302,15 @@ function TokenRow({
         </p>
       )}
       {token.kind === 'agent' && (
-        <details className="disclosure row__more">
-          <summary>
-            {gatherFrom(token.scopes).length > 0 ? 'Looks for kind things on its own' : 'Let it look for kind things on its own'}
-          </summary>
-          <GatherSwitches token={token} onChange={onChanged} />
-        </details>
+        <div className="row__more">
+          <ToldSwitch token={token} onChange={onChanged} />
+          <details className="disclosure">
+            <summary>
+              {gatherFrom(token.scopes).length > 0 ? 'Looks for kind things on its own' : 'Let it look for kind things on its own'}
+            </summary>
+            <GatherSwitches token={token} onChange={onChanged} />
+          </details>
+        </div>
       )}
     </li>
   );

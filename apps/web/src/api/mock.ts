@@ -9,7 +9,7 @@ import type {
   BlockedSender,
   CreatedToken,
   ForwardingConfirmation,
-  GatherSource,
+  AssistantSwitches,
   InboundAddress,
   Item,
   ItemPatch,
@@ -367,8 +367,13 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     if (tokenMatch && method === 'PATCH') {
       const token = state.tokens.find((t) => t.id === decodeURIComponent(tokenMatch[1] as string) && t.kind === 'agent');
       if (!token) return errorResponse(404, 'not_found', 'That assistant key does not exist.');
-      const { gather } = body as { gather: GatherSource[] };
-      token.scopes = [...token.scopes.filter((s) => !s.startsWith('gather:')), ...gather.map((g) => `gather:${g}`)];
+      const { gather, told } = body as AssistantSwitches;
+      const looks = gather ? gather.map((g) => `gather:${g}`) : token.scopes.filter((s) => s.startsWith('gather:'));
+      token.scopes = [
+        ...token.scopes.filter((s) => s !== 'told' && !s.startsWith('gather:')),
+        ...((told ?? token.scopes.includes('told')) ? ['told'] : []),
+        ...looks,
+      ];
       return json(200, { ...token });
     }
     if (tokenMatch && method === 'DELETE') {

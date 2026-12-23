@@ -3,7 +3,7 @@ import { useApi } from '../api/context';
 import type { CreatedToken, McpConfigs } from '../api/types';
 import { CONFIG_TABS, configsFor } from '../lib/agentConfigs';
 import { CopyBlock, CopyField } from './Copy';
-import { GatherSwitches } from './GatherSwitches';
+import { GatherSwitches, ToldSwitch } from './GatherSwitches';
 import { Tabs } from './Tabs';
 
 function appOrigin(): string {
@@ -87,6 +87,7 @@ export function AssistantKey({ onCreated }: { onCreated?: (token: CreatedToken) 
     return (
       <>
         <TokenConfigs created={created} />
+        <ToldSwitch token={created} onChange={(t) => setCreated({ ...created, scopes: t.scopes })} />
         <details className="disclosure">
           <summary>Let it look for kind things on its own</summary>
           <GatherSwitches token={created} onChange={(t) => setCreated({ ...created, scopes: t.scopes })} />

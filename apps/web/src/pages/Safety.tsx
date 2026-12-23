@@ -33,7 +33,7 @@ export function Safety() {
       </p>
       <h2>Exact words only</h2>
       <p>
-        What you see is what the other person said, word for word. Witness never paraphrases, summarizes, or writes
+        What you see is what the person said, word for word. Witness never paraphrases, summarizes, or writes
         anything new. When it does not know who or when, it says so. Words that software wrote down from speech say that
         too.
       </p>
@@ -50,6 +50,10 @@ export function Safety() {
       <p>
         You can also let one look for kind things on its own, in places you turn on. What it finds waits in Maybe, because
         Witness cannot check its words against the original. Only you can keep it.
+      </p>
+      <p>
+        And you can let one keep good things you tell it, your own news included. Your own words are marked “You said”, and
+        anything mixed waits in Maybe.
       </p>
       <p className="prose__more">
         <a className="link-arrow" href={LINKS.safetyDoc} rel="noopener noreferrer">

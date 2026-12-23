@@ -17,6 +17,7 @@ Codex and most other clients connect with a key you paste once.
 | `witness_reveal` | Shows one thing you kept, only after you say yes to that question | Yes, one thing |
 | `witness_search` | Finds things you kept when you ask it to find something. **Off unless you turn it on** when you create the key | Yes, when you ask |
 | `witness_gather` | Sends in kind things it found on its own, in places you turned on. **Off unless you turn it on** | No. What it finds waits in Maybe |
+| `witness_told` | Keeps good things you tell it, without being asked each time. **Off unless you turn it on** | No. Same answer every time |
 | `witness_add` | Keeps something you want kept, labeled "Added by" the key's name | No. It answers every add the same way, so it never says whether something was kept |
 | `witness_pause` | Pauses Witness for 1 to 90 days: no Witness emails, and your assistant does not ask | No |
 
@@ -28,7 +29,7 @@ something you kept. It works like this:
 1. At a calm, natural moment, the assistant calls `witness_offer`. That call
    returns nothing you kept, only a suggested question.
 2. It asks you, in its own words, something like whether you would like to see
-   something someone once said to you.
+   something you kept.
 3. Only if you clearly say yes does it call `witness_reveal`, and show the quote
    exactly as returned, with who and when.
 4. If you say no, or seem unsure, it drops it for the rest of the conversation.
@@ -126,8 +127,34 @@ The connection appears in Witness under **Settings → Assistants and devices**,
 named after the app, and you can disconnect it there. It gets the usual
 permissions (status, ask first, show after a yes, keep, pause). It never gets
 search: if you want that, create a key with search turned on instead. Looking on
-its own stays off until you turn it on in Settings. Any other
+its own, and keeping good things you tell it, stay off until you turn them on in Settings. Any other
 MCP client that supports OAuth connects the same way.
+
+## Let it keep good things you tell it
+
+You mention something good in passing: what your sister wrote you, or that you
+finally finished the shed. With this on, your assistant can keep it without being
+asked each time. It is off until you turn it on:
+
+1. Open **Settings → Assistants and devices**.
+2. Under the assistant, turn on **Keep good things I tell it**.
+3. If the assistant was already open, start a new conversation, so it sees the change.
+
+What it keeps:
+
+- **Kind things people said to you**, in the words you gave, with who said them. If
+  Witness is not sure, they wait in Maybe, as always.
+- **Your own good news**, in your exact words, marked **You said**. "I got the job"
+  is kept. A sentence with mixed feelings, or one that is not in the first person,
+  waits in Maybe. Anything about suicide or self-harm is not kept at all.
+
+The answer is the same every time, so your assistant can tell you it sent something
+to Witness, not whether it was kept. Each one is labeled **Told to** and the
+assistant's name.
+
+Witness cannot see your conversation, so it cannot check that the words are really
+yours. The assistant is told to copy them, and to send nothing if all it has is its
+own description. If one looks wrong, remove it.
 
 ## Let it look on its own
 

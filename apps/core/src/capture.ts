@@ -34,6 +34,7 @@ import { sha256Hex, type Keyring } from './crypto.js';
 import { showableDate } from './dates.js';
 import type { AppEnv, Config } from './env.js';
 import { discardMedia, putMedia, removeItems, type ImageType } from './media.js';
+import { ownWordsDecision } from './own-words.js';
 import { isUniqueViolation, newId, type EventOutcome, type ItemKind, type ItemStatus, type SourceType } from './store/db.js';
 import { recordEvent } from './store/events.js';
 import { isValidTimeZone, zonedParts } from './rhythm.js';
@@ -117,6 +118,12 @@ export interface CaptureInput {
    * so a repeat is judged like a first add and takes about as long to answer.
    */
   neutralDuplicates?: boolean;
+  /**
+   * The person's own words about something good (`witness_told`), not something said to them.
+   * Kept whole, shown as "You said", decided by own-words.ts and never by the detector or a
+   * model, and never merged with the same words from someone else.
+   */
+  own?: boolean;
   /** Category chosen by the person (manual adds). */
   category?: Category;
   /** Only the start of the source was read (an email's HTML past its limit): kept from nothing. */
@@ -327,7 +334,8 @@ export async function capture(deps: CaptureDeps, userId: string, input: CaptureI
   // clock, a label) are two, and it never merges with the same words sent as text.
   const byImage = !hasText || (input.textFromImage === true && image !== null);
   const sourceRef = clean(input.sourceRef, 500);
-  const normalizedText = hasText && !byImage ? normalizeForDedupe(text) : null;
+  // Their own words are keyed apart, so they are never taken for the same words from someone else.
+  const normalizedText = hasText && !byImage ? `${input.own ? 'own|' : ''}${normalizeForDedupe(text)}` : null;
   const textKey = normalizedText !== null ? await keyring.dedupeKeyFor(userId, input.sourceType, normalizedText) : null;
   const imageBasis = byImage ? `image:${await sha256Hex(image!.bytes)}` : null;
   let said: { speaker: string; day: string; timeZone: string } | null = null;
@@ -336,13 +344,13 @@ export async function capture(deps: CaptureDeps, userId: string, input: CaptureI
     key = await keyring.dedupeKeyFor(userId, input.sourceType, sourceRef);
   } else if (normalizedText !== null) {
     const timeZone = (await getUserById(db, userId))?.timezone ?? 'UTC';
-    said = { speaker: speakerOf(senderKey, fromName), day: calendarDay(occurredAt ?? now, timeZone), timeZone };
+    said = { speaker: input.own ? 'own' : speakerOf(senderKey, fromName), day: calendarDay(occurredAt ?? now, timeZone), timeZone };
     key = SAID_KEY_PREFIX + (await keyring.dedupeKeyFor(userId, input.sourceType, `said|${said.speaker}|${said.day}|${normalizedText}`));
   } else {
     key = await keyring.dedupeKeyFor(userId, input.sourceType, imageBasis!);
   }
   // Rows written before keyed dedupe carry a plain SHA-256; match those too.
-  const legacyKey = await dedupeKey(input.sourceType, { sourceRef: sourceRef ?? null, text: imageBasis ?? text });
+  const legacyKey = await dedupeKey(input.sourceType, { sourceRef: sourceRef ?? null, text: imageBasis ?? (input.own ? `own|${text}` : text) });
   let duplicate = false;
   let existing: Pick<ItemRow, 'id' | 'status' | 'media_key'> | null = await findByDedupeKeys(db, userId, said ? [key] : [key, legacyKey]);
   if (!existing && said) {
@@ -396,7 +404,7 @@ export async function capture(deps: CaptureDeps, userId: string, input: CaptureI
   let quote = '';
   let verdict: Verdict | null = null;
   let category: Category | typeof UNSORTED = input.category ?? UNSORTED;
-  if (hasText) {
+  if (hasText && !input.own) {
     const candidate: Candidate = {
       text,
       channel: input.textFromImage ? 'ocr' : CHANNEL_BY_SOURCE[input.sourceType],
@@ -417,7 +425,15 @@ export async function capture(deps: CaptureDeps, userId: string, input: CaptureI
     if (!input.category && verdict.decision !== 'exclude') category = verdict.category;
   }
 
-  if (input.manual) {
+  if (input.own) {
+    const decision = ownWordsDecision(text);
+    if (decision === 'excluded') {
+      await event(duplicate ? 'duplicate' : 'excluded', duplicate ? undefined : 'harm:own_words');
+      return { status: 'excluded', reason: 'harm:own_words' };
+    }
+    status = decision;
+    quote = text.trim();
+  } else if (input.manual) {
     status = 'saved';
     quote = text.trim();
   } else if (verdict && verdict.decision !== 'exclude') {
@@ -477,6 +493,7 @@ export async function capture(deps: CaptureDeps, userId: string, input: CaptureI
     media_key: mediaKeyValue,
     media_type: image ? image.type : null,
     edited: 0,
+    own: input.own ? 1 : 0,
     created_at: now,
     updated_at: now,
     last_delivered_at: null,

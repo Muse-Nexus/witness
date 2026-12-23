@@ -10,11 +10,13 @@ export type GatherSource = (typeof GATHER_SOURCES)[number];
 export type GatherScope = `gather:${GatherSource}`;
 const GATHER_SCOPES = GATHER_SOURCES.map((s) => `gather:${s}` as const);
 
-export const AGENT_SCOPES = ['status', 'offer', 'reveal', 'search', 'add', 'pause', ...GATHER_SCOPES] as const;
+/** `told`: keep good things the person tells the assistant, without being asked each time (SPEC §9, `witness_told`). */
+export const AGENT_SCOPES = ['status', 'offer', 'reveal', 'search', 'add', 'pause', 'told', ...GATHER_SCOPES] as const;
 /**
  * What a new assistant key gets unless the person chooses otherwise. `search` hands over
  * evidence without the offer-and-yes step, and `gather:*` lets an assistant send in what it
- * finds without being handed it, so both are off unless they turn them on.
+ * finds without being handed it, and `told` lets it keep what they mention, so all are off
+ * unless they turn them on.
  */
 export const DEFAULT_AGENT_SCOPES = ['status', 'offer', 'reveal', 'add', 'pause'] as const;
 export const DEVICE_SCOPES = ['capture', 'status'] as const;
@@ -101,14 +103,27 @@ export function gatherSourcesOf(scopes: readonly string[]): GatherSource[] {
   return GATHER_SOURCES.filter((s) => scopes.includes(`gather:${s}`));
 }
 
-/** Sets which sources an assistant key may gather from; its other permissions stay as they are. */
-export async function setGatherSources(db: D1Database, userId: string, tokenId: string, sources: readonly GatherSource[]): Promise<TokenRow | null> {
+/** The switches the person can flip on an assistant key they already have. One left out stays as it is. */
+export interface AgentSwitches {
+  /** The whole list of places it may look on its own. */
+  gather?: readonly GatherSource[] | undefined;
+  told?: boolean | undefined;
+}
+
+/** Sets an assistant key's switches; its other permissions stay as they are. */
+export async function setAgentSwitches(db: D1Database, userId: string, tokenId: string, set: AgentSwitches): Promise<TokenRow | null> {
   const row = await first<TokenRow>(
     db.prepare("SELECT * FROM tokens WHERE id = ?1 AND user_id = ?2 AND kind = 'agent' AND revoked_at IS NULL").bind(tokenId, userId),
   );
   if (!row) return null;
-  const others = parseScopes(row.scopes).filter((s) => !s.startsWith('gather:'));
-  const scopes = JSON.stringify([...others, ...GATHER_SOURCES.filter((s) => sources.includes(s)).map((s) => `gather:${s}`)]);
+  const current = parseScopes(row.scopes);
+  const sources = set.gather ?? gatherSourcesOf(current);
+  const told = set.told ?? current.includes('told');
+  const scopes = JSON.stringify([
+    ...current.filter((s) => s !== 'told' && !s.startsWith('gather:')),
+    ...(told ? ['told'] : []),
+    ...GATHER_SOURCES.filter((s) => sources.includes(s)).map((s) => `gather:${s}`),
+  ]);
   // Only over the scopes just read, so two changes at once never bring back a switch turned off.
   const changed = await run(
     db.prepare('UPDATE tokens SET scopes = ?3 WHERE id = ?1 AND user_id = ?2 AND scopes = ?4 AND revoked_at IS NULL').bind(tokenId, userId, scopes, row.scopes),

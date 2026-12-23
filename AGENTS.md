@@ -7,8 +7,9 @@ support tool, so the product rules matter as much as the code.
 Read first: `docs/dev/SPEC.md` (the contract), `docs/SAFETY.md` (the rules).
 
 ## Rules that are never traded away
-- **Verbatim only.** Evidence is the other person's exact words or the original
-  image. Never generate, paraphrase or embellish it. Models may only classify
+- **Verbatim only.** Evidence is the other person's exact words, the original
+  image, or (only if they turned it on) the person's own exact words, marked
+  "You said". Never generate, paraphrase or embellish it. Models may only classify
   and pick an exact substring, and code verifies it.
 - **Never argue with pain.** No worth scores, streaks, guilt, urgency or
   cheerleading. No exclamation marks in product copy.
