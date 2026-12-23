@@ -13,7 +13,9 @@ struct StandardScenario {
         static let congrats = "Congrats on the new job!! We should celebrate."
         static let businessCode = "Your verification code is 482913"
         static let order = "Thank you for your order. It ships tomorrow."
-        static let neutral = "Running late, see you at 6"
+        /// Too short for a closer look, so a check of this conversation never asks about the switch
+        /// (`closerLookMinimumWords`); MessageScannerTests covers the longer ones.
+        static let neutral = "Running late, sorry"
         static let madeMyDay = "You made my day ❤️"
         static let otp = "Your code is 123456, don't share it"
 
