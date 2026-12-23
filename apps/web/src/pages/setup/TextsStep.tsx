@@ -185,7 +185,8 @@ export function TextsStep() {
           </h2>
           <p>
             Witness for Mac reads your texts on your Mac and sends only the ones that might be kind, one at a time.
-            Witness keeps just the kind ones. Everything else stays on your Mac.
+            Witness keeps just the kind ones. Everything else stays on your Mac, unless you turn on
+            Look closer for everyday kindness in Settings.
           </p>
           <div className="button-row">
             <a className="btn btn--primary" href={LINKS.macDownload} rel="noopener noreferrer">

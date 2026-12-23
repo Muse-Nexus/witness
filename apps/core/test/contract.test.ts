@@ -224,7 +224,7 @@ describe('web contract: rhythm, addresses, confirmations, account', () => {
   it('me and status have the fields the home page reads', async () => {
     const session = await signIn();
     const me = await json<Record<string, unknown>>(await call('/api/v1/me', asUser(session)));
-    expect(Object.keys(me).sort()).toEqual(['createdAt', 'displayName', 'email', 'inboundAddress', 'timezone']);
+    expect(Object.keys(me).sort()).toEqual(['closerLook', 'createdAt', 'displayName', 'email', 'inboundAddress', 'timezone']);
     const status = await json<Record<string, unknown>>(await call('/api/v1/status', asUser(session)));
     expect(status).toMatchObject({ saved: 0, maybe: 0, lastCapturedAt: null, sources: [], rhythm: { enabled: false, nextAt: null, pausedUntil: null } });
   });

@@ -175,6 +175,13 @@ The rest of your address book never leaves the Mac.
   messages, never your address book.
 - **Everything else stays on your Mac.** Messages without a positive cue, and
   anything excluded, are not sent in any form, not even as counts.
+- **One switch changes that, and it is yours.** If you turn on **Look closer for
+  everyday kindness** in your Witness settings, one-to-one messages of four or
+  more words with no positive cue are sent too, for the AI check there to read,
+  but only those that arrive after you turned it on. Codes, businesses, group
+  chats and your own messages still never leave. The Mac asks your Witness about
+  the switch in every scan that needs it (`GET /api/v1/status`) and never
+  remembers the answer: turned off, or not reachable, nothing extra is sent.
 - **Read-only.** Witness opens `chat.db` in read-only mode and cannot change it.
 - **Nothing is printed or shown.** The app and `witness-mac` show counts and
   settings only. They never show message text, and never show your key.

@@ -98,8 +98,11 @@ export interface JudgeResult {
 }
 
 export interface ModelJudge {
-  /** Resolve null (or throw) when no judgement is available; the rules verdict then stands. */
-  judge(input: JudgeInput): Promise<JudgeResult | null>;
+  /**
+   * Resolve null (or throw) when no judgement is available; the rules verdict then stands.
+   * `closer` asks the closer look's question (everyday kindness) instead of the borderline one.
+   */
+  judge(input: JudgeInput, closer?: boolean): Promise<JudgeResult | null>;
 }
 
 // ---------------------------------------------------------------------------

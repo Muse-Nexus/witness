@@ -23,7 +23,7 @@ function useSwitches(token: TokenSummary, onChange: (token: TokenSummary) => voi
   return { busy, set, error: error && <p className="form-error" role="alert">{error}</p> };
 }
 
-function SwitchRow({ title, note, on, busy, onFlip }: { title: string; note: ReactNode; on: boolean; busy: boolean; onFlip: (next: boolean) => void }) {
+export function SwitchRow({ title, note, on, busy, onFlip }: { title: string; note: ReactNode; on: boolean; busy: boolean; onFlip: (next: boolean) => void }) {
   const id = useId();
   return (
     <label className="gather__place" htmlFor={id}>

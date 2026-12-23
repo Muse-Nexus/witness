@@ -342,6 +342,18 @@ Stages:
    verdict rather than being judged on its start. The model only promotes maybe → save; it
    never demotes. A quote that is not an exact substring rejects the whole model
    answer (the rules verdict, span included, stands).
+4. **Optional closer look** for everyday kindness ("saved you a plate"), per person and
+   off by default (`users.closer_look_since`, set by `PATCH /api/v1/me {closerLook}`; 400
+   when the judge is off). `mayLookCloser()` allows only a rules `exclude` with
+   `excludedBy: 'no_cue'`, from someone, at least 4 words, not `ocr`/`manual`, not a known
+   group, and with no dampening at all (sales, payment, apology, rejection, sarcasm,
+   coercion). `lookCloser()` asks the judge with its own prompt (`CLOSER_LOOK_PROMPT`) and
+   returns `maybe`, never `save`, only if `isEvidence && directedAtRecipient && confidence ≥
+   0.75` and the quote is an exact substring; anything else, errors included, leaves the
+   exclusion. Never for images, transcripts, `reviewed` adds or list candidates. Limits: 100
+   a day per person, 2,000 a day per instance; past them the rules' answer stands. Reason
+   `model:closer_look`. Not yet measured against a real model: run an evaluation before
+   lowering any of these limits or letting it save.
 
 `lexicon.json` schema (v1; regexes must be portable to Swift `NSRegularExpression`
 and JS — no lookbehind, no named groups; matching is case-insensitive):
@@ -525,9 +537,9 @@ All JSON errors: `{ "error": { "code": string, "message": string } }`.
 | POST `/api/v1/auth/start` `{email}` | none | Send magic link (always 200; don't leak existence) |
 | GET `/auth/callback?token=` | none | Consume link, create user on first sign-in, set cookie, redirect `/app` (first sign-in → `/app/setup`) |
 | POST `/api/v1/auth/logout` | session | |
-| GET `/api/v1/me` | session | `{email, displayName, timezone, inboundAddress, createdAt}` |
-| PATCH `/api/v1/me` | session | `{displayName?, timezone?}` |
-| GET `/api/v1/status` | session, agent(status) or device(status) | `{saved, maybe, deliverable, lastCapturedAt, sources:[{type, lastAt, count7d}], rhythm:{enabled, nextAt, pausedUntil}}` — counts only; `deliverable` counts saved items an email can show (not image-only HEIC). `nextAt` is the first scheduled run that would send something, picked as delivery picks at the quarter-hour cron tick that delivers that run (08:15 for an 08:10 slot): null when `deliverable` is 0, and a later run than the next slot when everything an email can show went out in the last 30 days, since the runs in between send nothing |
+| GET `/api/v1/me` | session | `{email, displayName, timezone, inboundAddress, createdAt, closerLook}` |
+| PATCH `/api/v1/me` | session | `{displayName?, timezone?, closerLook?: boolean}` (400 `closerLook: true` when the judge is off) |
+| GET `/api/v1/status` | session, agent(status) or device(status) | `{saved, maybe, deliverable, lastCapturedAt, sources:[{type, lastAt, count7d}], rhythm:{enabled, nextAt, pausedUntil}, closerLookSince}` — counts only; `closerLookSince` is when the person turned on the closer look (§6 stage 4), null when it or the judge is off, and the Mac helper sends one-to-one messages with no cue only if they are newer; `deliverable` counts saved items an email can show (not image-only HEIC). `nextAt` is the first scheduled run that would send something, picked as delivery picks at the quarter-hour cron tick that delivers that run (08:15 for an 08:10 slot): null when `deliverable` is 0, and a later run than the next slot when everything an email can show went out in the last 30 days, since the runs in between send nothing |
 | GET `/api/v1/items?status=saved\|maybe&cursor=&limit=&q=` | session | Decrypted items, newest first; `q` matches what a card shows (quote, name, source label), never the kind or the note |
 | POST `/api/v1/items` | session | Manual add → always `saved` |
 | PATCH `/api/v1/items/:id` | session | `{status?, category? (null: unsorted), fromName?, occurredAt?, quote?}` (quote edit sets `edited=1`) |
@@ -1163,6 +1175,10 @@ M1 as built (details in `apps/mac/README.md`, which also holds the Mac roadmap):
 - Prefilter additionally excludes business senders (numeric handle ≤ 6 digits once
   spaces and `().+-` are removed, `urn:biz:`, or an SMS sender name with letters and no
   `@`), mirroring the §6 stage-1 hard exclusion, so they never leave the Mac.
+- Closer look (§6 stage 4): a no-cue message is sent only when it is one-to-one, has a
+  handle and at least 4 words, and is not older than `closerLookSince`, read from
+  `/api/v1/status` at most once a scan, only when such a message comes up, and never
+  stored; no answer means it is not sent.
 - Prefilter parity: the Swift prefilter mirrors the TS `prefilter()` for a text
   message (fold curly quotes; phrases compiled like `phraseSource()`; each regex
   translated so ICU gives `\b \w \d . $` their JavaScript non-`u` meaning).

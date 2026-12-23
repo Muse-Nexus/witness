@@ -230,7 +230,8 @@ public struct CLIRunner: Sendable {
 
             env.output("""
                 Signed in to \(url.absoluteString).
-                Only messages with a kind word in them are sent there. Everything else stays on this Mac.
+                Only messages with a kind word in them are sent there. Everything else stays on this Mac,
+                unless you turn on the closer look for everyday kindness in your Witness settings.
                 """)
             if rawToken != nil {
                 env.output(brand.dim("Next time, leave out --token to keep it out of your shell history."))

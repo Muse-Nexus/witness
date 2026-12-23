@@ -12,9 +12,9 @@ public struct ScanSummary: Equatable, Sendable {
     public var skipped = 0
     /// Matched an exclusion rule (codes, business senders, no-reply).
     public var excluded = 0
-    /// No positive cue; stayed on this Mac.
+    /// No positive cue, and no closer look asked for; stayed on this Mac.
     public var noCue = 0
-    /// Had a positive cue and qualified to be sent.
+    /// Had a positive cue, or may have a closer look, and qualified to be sent.
     public var candidates = 0
     /// Accepted by the server (saved, maybe, excluded, duplicate or blocked there).
     public var sent = 0
@@ -110,7 +110,9 @@ public struct ScanOptions: Sendable, Equatable {
     }
 }
 
-/// Reads new messages, keeps the ones with a positive cue, and sends only those.
+/// Reads new messages, keeps the ones with a positive cue, and sends only those. When the person
+/// turned on the closer look for everyday kindness in their Witness, one-to-one messages from
+/// then on are sent without a cue too, for the AI check there to read.
 ///
 /// Every message is handled in `ROWID` order and the cursor only moves past a
 /// message once it is dealt with. If the server cannot be reached, or the address
@@ -259,6 +261,25 @@ public struct MessageScanner: Sendable {
         var reachedSendLimit = false
         /// When the next send may go, if an earlier scan already said (`ScanOptions.pausedUntil`).
         var resumeAt: Date?
+        /// The server's answer to `closerLookSince()`, asked once a scan and only when a message
+        /// needs it. Outer `nil`: not asked yet.
+        var closerLookSince: Int64??
+    }
+
+    /// Fewer words than this ("ok", "on my way") say too little for a closer look
+    /// (`CLOSER_LOOK_MIN_WORDS` in rules.ts).
+    static let closerLookMinimumWords = 4
+
+    /// Whether a message with no kind phrase may still be sent: only when the person turned on
+    /// the closer look, only one-to-one messages, and only those that came after that.
+    private func mayLookCloser(_ message: IncomingMessage, run: inout Run) async -> Bool {
+        guard !run.options.dryRun, let sender, message.threadKind == .direct, message.handle != nil,
+              let occurredAt = message.occurredAt,
+              message.text.split(whereSeparator: \.isWhitespace).count >= Self.closerLookMinimumWords
+        else { return false }
+        if run.closerLookSince == nil { run.closerLookSince = .some(await sender.closerLookSince()) }
+        guard case .some(.some(let since)) = run.closerLookSince else { return false }
+        return occurredAt >= since
     }
 
     private enum RowOutcome {
@@ -323,8 +344,10 @@ public struct MessageScanner: Sendable {
             summary.excluded += 1
             return .done
         case .noCue:
-            summary.noCue += 1
-            return .done
+            guard await mayLookCloser(message, run: &run) else {
+                summary.noCue += 1
+                return .done
+            }
         case .candidate:
             break
         }

@@ -30,16 +30,20 @@ export { CATEGORIES, MAX_TEXT_CHARS } from './types.js';
 export {
   BLOCKING_CAVEATS,
   CAVEAT_MAYBE_FLOOR,
+  CLOSER_LOOK_MIN_WORDS,
   MAYBE_THRESHOLD,
   SAVE_THRESHOLD,
   combineWeights,
   decide,
   detect,
   exclusionFor,
+  mayLookCloser,
   softExclusionFor,
   personalListReplyForReview,
 } from './rules.js';
 export {
+  CLOSER_LOOK_MIN_CONFIDENCE,
+  CLOSER_LOOK_PROMPT,
   DEFAULT_MODEL,
   JUDGE_OUTPUT_SCHEMA,
   JUDGE_SYSTEM_PROMPT,
@@ -48,6 +52,7 @@ export {
   anthropicJudge,
   detectWithModel,
   isBorderline,
+  lookCloser,
   parseJudgeResult,
   renderJudgeInput,
 } from './model.js';

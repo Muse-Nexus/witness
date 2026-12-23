@@ -95,7 +95,8 @@ survive translation.
 
 ## Later
 
-- An on-device model, so borderline messages never leave the device.
+- An on-device model, so borderline messages, and the closer look for everyday
+  kindness, never leave the device.
 - Android and Windows capture.
 - An iOS app.
 

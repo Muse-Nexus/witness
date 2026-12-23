@@ -45,7 +45,8 @@ export function Privacy() {
         Whoever runs a Witness can turn on an AI check for messages it is not sure about. If it is on, those messages go
         to Anthropic, an AI company, to be sorted. The AI can only sort and point to exact words; it never writes
         anything. It never sees images, or the words your iPhone reads in a screenshot you share. It never sees transcripts
-        or chats you bring in either.
+        or chats you bring in either. If you turn on <strong>Look closer for everyday kindness</strong> in Settings, messages
+        from people with no kind phrase in them go to Anthropic too, one at a time. It is off unless you turn it on.
         {aiCheck === true && ' On this Witness, the AI check is on.'}
         {aiCheck === false && ' On this Witness, the AI check is off.'}
       </p>

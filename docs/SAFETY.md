@@ -123,7 +123,8 @@ Witness keeps words other people sent to you.
 Witness works without any AI model. An operator can turn on an optional model
 judge for borderline cases. When it is on:
 
-- It sees only the text of messages the rules already scored as borderline.
+- It sees only the text of messages the rules already scored as borderline,
+  unless you ask for the closer look below.
   It never sees images, or the text a phone reads out of one.
 - It may only **classify** the text and **select a span**. It never writes
   words that anyone reads.
@@ -133,6 +134,17 @@ judge for borderline cases. When it is on:
   confident the text is evidence aimed at you.
 - If it errors, the rules' verdict stands.
 - It is never used to judge mood, risk, or worth.
+
+You can also turn on **Look closer for everyday kindness**. It is off by default.
+Then the model also reads messages from a person that the rules dropped only
+because they hold no phrase the rules know ("saved you a plate"). The limits
+above still hold, and three more:
+
+- What it finds waits in Maybe. It is never saved, delivered or offered until
+  you keep it yourself.
+- It never sees a message the rules left out for any other reason. Violence,
+  threats, control, self-harm and goodbyes stay out.
+- With no exact words to point to, nothing is kept.
 
 ## 9. Writing for Witness
 

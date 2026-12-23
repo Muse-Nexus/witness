@@ -103,4 +103,21 @@ describe('Settings', () => {
     await waitFor(() => expect(window.location.pathname).toBe('/'));
     expect(callsTo(mock, 'POST', '/api/v1/auth/logout')).toHaveLength(1);
   });
+
+  it('offers the closer look only where there is an AI check, off until it is turned on', async () => {
+    const { mock } = renderApp('/app/settings', { aiCheck: true });
+    const everyday = await screen.findByRole('region', { name: 'Everyday kindness' });
+    const toggle = within(everyday).getByRole('switch', { name: /Look closer for everyday kindness/ });
+    expect(toggle).not.toBeChecked();
+    expect(everyday).toHaveTextContent(/go to Anthropic/);
+    fireEvent.click(toggle);
+    await waitFor(() => expect(toggle).toBeChecked());
+    expect(callsTo(mock, 'PATCH', '/api/v1/me')[0]?.body).toEqual({ closerLook: true });
+  });
+
+  it('does not offer the closer look without an AI check', async () => {
+    renderApp('/app/settings', { aiCheck: false });
+    await screen.findByRole('region', { name: 'Assistants and devices' });
+    expect(screen.queryByRole('region', { name: 'Everyday kindness' })).not.toBeInTheDocument();
+  });
 });

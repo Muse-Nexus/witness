@@ -120,11 +120,14 @@ export interface Me {
   timezone: string;
   inboundAddress: string;
   createdAt: number;
+  /** The AI check also reads messages with no kind phrase in them, for everyday kindness. */
+  closerLook: boolean;
 }
 
 export interface MePatch {
   displayName?: string | null;
   timezone?: string;
+  closerLook?: boolean;
 }
 
 export interface SourceHealth {

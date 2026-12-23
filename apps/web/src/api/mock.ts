@@ -125,6 +125,7 @@ function initialState(options: Required<Pick<MockOptions, 'seed' | 'signedIn' | 
     timezone: seed ? browserZone() : 'UTC',
     inboundAddress: 'witness+k7m2q9x4pd@in.witness.example.com',
     createdAt: now - 40 * DAY,
+    closerLook: false,
   };
   const settings: RhythmSettings = {
     enabled: seed,

@@ -113,8 +113,28 @@ classification. Images are never sent, and neither is the text your iPhone reads
 out of a screenshot or photo you share: that is everything that was on the
 screen, so the rules alone score it. The same goes for transcripts of meetings and
 recordings, and for chats you bring in. Clear saves and clear exclusions never
-reach the model. Anthropic handles that text under its agreement with the
+reach the model, except as described next. Anthropic handles that text under its agreement with the
 operator.
+
+### Looking closer for everyday kindness
+
+Some kindness uses no phrase the rules know ("saved you a plate"), so the rules
+let it go. Where the judge is on, you can turn on **Look closer for everyday
+kindness** in Settings. It is off unless you turn it on, and nobody can turn it
+on for you. While it is on:
+
+- Messages from a person with no kind phrase in them also go to Anthropic, one
+  at a time, with the subject line and sender's display name if present. This
+  includes ordinary messages that turn out not to be kind; those are dropped,
+  and Witness keeps nothing of them.
+- Witness for Mac (0.2.3 and later) sends your Witness one-to-one texts of four
+  or more words that arrive after you turned it on, not only the ones that might
+  be kind. It asks your Witness before each time, and stops when you turn it off.
+- Texts from a group chat, images, words read from a screenshot, transcripts and
+  chats you bring in are never part of it. Neither is anything the rules left out
+  for another reason: bulk mail, businesses, codes, threats or goodbyes.
+- At most 100 messages a day are looked at for one person.
+- What it finds waits in Maybe. It is never saved or emailed until you keep it.
 
 Operators should tell their users whether the judge is on. If you self-host,
 it stays off unless you set it up.

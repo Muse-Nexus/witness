@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_MODEL,
+  CLOSER_LOOK_PROMPT,
   JUDGE_OUTPUT_SCHEMA,
   JUDGE_SYSTEM_PROMPT,
   MAX_JUDGE_TEXT,
   anthropicJudge,
   detectWithModel,
   isBorderline,
+  lookCloser,
   parseJudgeResult,
   renderJudgeInput,
 } from '../src/model.js';
@@ -248,5 +250,69 @@ describe('coercion is policy, not reading comprehension', () => {
     const v = detect({ text: "I love you, you're nothing without me.", channel: 'email', from: { handle: 'rowan@example.com' } });
     expect(v.caveats).toContain('coercion');
     expect(borderline(v)).toBe(false);
+  });
+});
+
+describe('lookCloser', () => {
+  const PLATE: Candidate = {
+    text: 'Saved you a plate, it is in the oven. Door is open.',
+    channel: 'text',
+    threadKind: 'direct',
+    from: { name: 'Robin', handle: '+15555550120' },
+  };
+  const yes = (overrides: Partial<JudgeResult> = {}) => accept({ category: 'care', quote: 'Saved you a plate, it is in the oven.', confidence: 0.8, ...overrides });
+  const look = (c: Candidate, judge: ModelJudge) => lookCloser(c, detect(c), judge);
+
+  it('finds kindness with no known phrase, and only ever as a maybe', async () => {
+    expect(detect(PLATE)).toMatchObject({ decision: 'exclude', excludedBy: 'no_cue' });
+    const verdict = await look(PLATE, fakeJudge(yes({ confidence: 1 })));
+    expect(verdict).toMatchObject({ decision: 'maybe', category: 'care', quote: 'Saved you a plate, it is in the oven.', engine: 'rules+model' });
+    expect(PLATE.text.slice(verdict!.quoteStart, verdict!.quoteEnd)).toBe(verdict!.quote);
+  });
+
+  it.each<[string, JudgeResult | null | Error]>([
+    ['a no', yes({ isEvidence: false })],
+    ['words about someone else', yes({ directedAtRecipient: false })],
+    ['low confidence', yes({ confidence: 0.74 })],
+    ['a quote that is not in the message', yes({ quote: 'I saved you a plate.' })],
+    ['an empty quote', yes({ quote: ' ' })],
+    ['an answer that is not one', { ...yes(), category: 'joy' } as unknown as JudgeResult],
+    ['no answer', null],
+    ['an error', new Error('network')],
+  ])('changes nothing on %s', async (_name, answer) => {
+    expect(await look(PLATE, fakeJudge(answer))).toBeNull();
+  });
+
+  it.each<[string, Candidate]>([
+    ['a group chat', { ...PLATE, threadKind: 'group' }],
+    ['words read from a screenshot', { ...PLATE, channel: 'ocr' }],
+    ['a message from nobody named', { ...PLATE, from: {} }],
+    ['my own message', { ...PLATE, from: { ...PLATE.from!, isMe: true } }],
+    ['a short code', { ...PLATE, from: { handle: '12345' } }],
+    ['bulk mail', { ...PLATE, channel: 'email', headers: { 'list-unsubscribe': '<https://example.com/u>' } }],
+    ['too few words', { ...PLATE, text: 'on my way' }],
+    ['more than the judge is shown', { ...PLATE, text: 'the bus was late again '.repeat(300) }],
+    ['a one-time code', { ...PLATE, text: 'Your verification code is 482913, it expires soon' }],
+    ['a goodbye', { ...PLATE, text: 'I am going to kill myself tonight, the keys are on the table' }],
+    ['a rejection', { ...PLATE, text: 'Unfortunately we are not moving forward with your application this time' }],
+    ['clear evidence', { ...PLATE, text: "I'm so proud of you. You showed up every day for this." }],
+  ])('never asks about %s', async (_name, candidate) => {
+    const judge = fakeJudge(yes());
+    expect(await look(candidate, judge)).toBeNull();
+    expect(judge.calls).toEqual([]);
+  });
+
+  it('asks its own question, and leaves the borderline one as it was', async () => {
+    const systems: unknown[] = [];
+    const fetchMock = vi.fn(async (_url: unknown, init?: RequestInit) => {
+      systems.push((JSON.parse(String(init?.body)) as { system: { text: string }[] }).system[0]!.text);
+      return new Response('{}', { status: 400, headers: { 'content-type': 'application/json' } });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const judge = anthropicJudge({ apiKey: 'sk-test-not-real', maxRetries: 0 });
+    await look(PLATE, judge);
+    await detectWithModel(BORDERLINE, judge);
+    vi.unstubAllGlobals();
+    expect(systems).toEqual([CLOSER_LOOK_PROMPT, JUDGE_SYSTEM_PROMPT]);
   });
 });

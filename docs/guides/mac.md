@@ -21,6 +21,11 @@ and screenshots come in M3 (see the [roadmap](../../ROADMAP.md)). The
 - A local prefilter, using the same word lists as the Witness detector, drops
   anything that is clearly not kind (codes, business senders, and messages
   with no kind cue at all) before anything leaves your Mac.
+- If you turn on **Look closer for everyday kindness** in your Witness settings,
+  one-to-one messages with no kind cue are sent too (from version 0.2.3), so the
+  AI check can look for kindness with no obvious words, like "saved you a plate".
+  Only messages that arrive after you turned it on. Group chats, codes and
+  businesses still stay on your Mac.
 - It sends each remaining message on its own, never whole conversations, to
   Witness, where the full detector decides. Each one goes with the sender's
   phone number or email, when it was sent, the service (iMessage, SMS or
