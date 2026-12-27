@@ -547,6 +547,7 @@ All JSON errors: `{ "error": { "code": string, "message": string } }`.
 | POST `/api/v1/items/:id/block-sender` | session | Adds sender to blocked_senders, removes item |
 | GET `/api/v1/items/:id/media` | session or `?sig=` | Decrypted media stream |
 | POST `/api/v1/capture` | device(capture) / agent(add) / session | Detector → saved/maybe/excluded (see below) |
+| POST `/api/v1/told` `{words (≤ 1000), occurredAt?, sourceRef?}` | agent(told) | The person's own words, for an assistant that does not speak MCP: the same switch, rules, daily limit and `202 {status: "accepted"}` as `witness_told` with `whose: "mine"` (§9). 403 while the switch is off |
 | GET/PUT `/api/v1/rhythm` | session | `{enabled, localTime, days[], timezone, channel}`; enabling sets `consented_at` |
 | POST `/api/v1/rhythm/pause` `{days}` · `/resume` · `/send-now` | session (pause also agent) | |
 | GET/POST/DELETE `/api/v1/tokens[/:id]` | session | Create returns plaintext token once + ready-to-paste MCP configs |
@@ -981,7 +982,9 @@ waits in Maybe (including a third-person sentence, which an assistant may have w
 languages the rules cannot read); suicide and self-harm are never kept. Undated, it takes the
 day it was told. At most 30 a day per key. Witness cannot check that the words are the
 person's; the tool says to copy them, and to send nothing when all it has is its own
-description.
+description. `POST /api/v1/told` (§8) is the same door for the person's own words over REST. It is
+not a field on capture, so a Witness without it answers 404 rather than keeping their words as
+something someone said to them.
 
 **Looking on its own (`witness_gather`).** An assistant may send in what it found itself, only
 from places the person turned on for that key: `social`, `chats`, `meetings`, `recordings`,

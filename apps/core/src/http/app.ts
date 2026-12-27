@@ -25,6 +25,7 @@ import { rhythmApi } from './routes/rhythm.js';
 import { sendersApi } from './routes/senders.js';
 import { hooksApi, socialApi } from './routes/social.js';
 import { tokensApi } from './routes/tokens.js';
+import { toldApi } from './routes/told.js';
 
 const JSON_BODY_LIMIT = 64 * 1024;
 
@@ -60,6 +61,7 @@ export function createApp(): Hono<HonoEnv> {
   app.route('/api/v1', meApi);
   app.route('/api/v1/items', itemsApi);
   app.route('/api/v1/capture', captureApi);
+  app.route('/api/v1/told', toldApi);
   app.route('/api/v1/rhythm', rhythmApi);
   app.route('/api/v1/tokens', tokensApi);
   app.route('/api/v1/social', socialApi);

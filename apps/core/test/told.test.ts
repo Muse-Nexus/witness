@@ -1,9 +1,9 @@
 /** Good things the person tells an assistant (SPEC §9, witness_told). Fictional people only. */
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-import { TOLD_PER_DAY } from '../src/mcp.js';
 import { ownWordsDecision } from '../src/own-words.js';
 import { attribution } from '../src/templates/brand.js';
+import { TOLD_PER_DAY } from '../src/told.js';
 import { asUser, call, createToken, signIn, withBearer, type Session } from './helpers.js';
 
 const WIN = 'I finally finished the shed, after three summers.';
@@ -89,6 +89,50 @@ describe('witness_told', () => {
     await told(token, { words: WIN, whose: 'mine' });
     await env.DB.prepare('UPDATE rate_limits SET count = ?1').bind(TOLD_PER_DAY).run();
     expect((await told(token, { words: 'I got the job.', whose: 'mine' })).isError).toBe(true);
+  });
+});
+
+describe('POST /api/v1/told', () => {
+  const send = (token: string, body: unknown) => call('/api/v1/told', withBearer(token, { method: 'POST', body }));
+
+  it("keeps the person's own words with the same rules, switch and answer as the tool", async () => {
+    const s = await signIn();
+    const token = await createToken(s, 'agent', ['add', 'told'], 'Helper');
+    const at = Date.UTC(2026, 10, 2, 12);
+    const kept = await send(token, { words: WIN, occurredAt: at, sourceRef: 'ref-1' });
+    const hard = await send(token, { words: 'I finished it but I still feel worthless.' });
+    const harm = await send(token, { words: 'I want to die.' });
+    expect([kept.status, hard.status, harm.status]).toEqual([202, 202, 202]);
+    const answer = await kept.json();
+    expect(answer).toEqual({ status: 'accepted' });
+    expect(await hard.json()).toEqual(answer);
+    expect(await harm.json()).toEqual(answer);
+    expect(await list(s, 'saved')).toMatchObject([{ quote: WIN, own: true, fromName: null, sourceLabel: 'Told to Helper', occurredAt: at }]);
+    expect((await list(s, 'maybe')).map((i) => i.quote)).toEqual(['I finished it but I still feel worthless.']);
+    // Sent again under the same id, or by the tool: nothing new.
+    await send(token, { words: WIN, occurredAt: at, sourceRef: 'ref-1' });
+    expect(await list(s, 'saved')).toHaveLength(1);
+  });
+
+  it('needs the switch: a key that may only add is refused, and so are a device and a session', async () => {
+    const s = await signIn();
+    expect((await send(await createToken(s, 'agent', ['add']), { words: WIN })).status).toBe(403);
+    expect((await send(await createToken(s, 'device', ['capture']), { words: WIN })).status).toBe(403);
+    expect((await call('/api/v1/told', asUser(s, { method: 'POST', body: { words: WIN } }))).status).toBe(403);
+    expect((await call('/api/v1/told', { method: 'POST', body: '{}' })).status).toBe(401);
+    expect(await list(s, 'saved')).toEqual([]);
+    expect(await list(s, 'maybe')).toEqual([]);
+  });
+
+  it("refuses a name, empty words and too many words, and shares the tool's daily limit", async () => {
+    const s = await signIn();
+    const token = await createToken(s, 'agent', ['told']);
+    expect((await send(token, { words: WIN, fromName: 'Robin' })).status).toBe(400);
+    expect((await send(token, { words: '  ' })).status).toBe(400);
+    expect((await send(token, { words: 'I did it. '.repeat(101) })).status).toBe(400);
+    await told(token, { words: WIN, whose: 'mine' });
+    await env.DB.prepare('UPDATE rate_limits SET count = ?1').bind(TOLD_PER_DAY).run();
+    expect((await send(token, { words: 'I got the job.' })).status).toBe(429);
   });
 });
 
