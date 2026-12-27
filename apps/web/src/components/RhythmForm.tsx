@@ -175,6 +175,10 @@ export function RhythmForm({ initial, email, onSaved, variant }: RhythmFormProps
         By email{email ? <> to <strong>{email}</strong></> : null}. Each email holds one thing you kept, in the other
         person's exact words.
       </p>
+      <p className="rhythm-form__channel">
+        In Gmail, look under Promotions if you don't see one. Move it to Primary and say yes when Gmail asks about
+        future ones.
+      </p>
 
       {needsConsent ? (
         <label className="consent">
