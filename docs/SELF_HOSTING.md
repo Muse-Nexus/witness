@@ -333,6 +333,13 @@ the master key; dates, categories and other metadata are not. Store the key
 separately from the backup, and keep the backup private. Time Travel does not cover R2.
 If you need image backups, copy the bucket with an S3-compatible tool.
 
+## Numbers
+
+`node scripts/numbers.mjs -c wrangler.jsonc`, run in `apps/core`, prints how your
+Witness is being used: how many people joined, how many still use it after 1, 2,
+4, 8 and 12 weeks, where things come from, and what people did. It prints totals
+only. What is counted, and what never is, is in [PRIVACY.md](PRIVACY.md#counts).
+
 ## Updating
 
 Your `wrangler.jsonc` (database id, `vars`, routes) differs from the one in the

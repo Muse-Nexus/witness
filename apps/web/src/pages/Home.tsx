@@ -108,6 +108,18 @@ export function useItemHandlers(
         throw error;
       }
     },
+    async onHold(item, held) {
+      try {
+        await api.updateItem(item.id, { held });
+        set((page) => ({
+          items: (page?.items ?? []).map((i) => (i.id === item.id ? { ...i, held } : i)),
+          nextCursor: page?.nextCursor ?? null,
+        }));
+        announce(held ? 'Held close. It comes round sooner in your emails.' : 'No longer held close. It is still kept.');
+      } catch {
+        announce('That did not go through. Try again in a moment.');
+      }
+    },
     async onKeep(item) {
       try {
         await api.updateItem(item.id, { status: 'saved' });
@@ -315,12 +327,19 @@ export function Home() {
           <h2 id="kept-title" className="eyebrow">
             Kept
           </h2>
-          {/* A quiet link with no number (SAFETY §6): Maybe is never a to-do list. */}
-          {maybeCount > 0 && (
-            <Link to="/app/maybe" className="quiet-link">
-              Maybe: things Witness was not sure about
-            </Link>
-          )}
+          <div className="gallery-head__links">
+            {(items.data?.items.length ?? 0) > 0 && (
+              <Link to="/app/look-back" className="quiet-link">
+                Look back
+              </Link>
+            )}
+            {/* A quiet link with no number (SAFETY §6): Maybe is never a to-do list. */}
+            {maybeCount > 0 && (
+              <Link to="/app/maybe" className="quiet-link">
+                Maybe: things Witness was not sure about
+              </Link>
+            )}
+          </div>
         </div>
         <p className="form-status" role="status">
           {announcement}

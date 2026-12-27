@@ -692,6 +692,21 @@
   margin-bottom: 1.25rem;
 }
 
+.gallery-head__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+
+.look-back__body {
+  padding-block: 2rem 4rem;
+}
+
+.look-back__pick {
+  max-width: 18rem;
+  margin-bottom: 1.75rem;
+}
+
 .gallery-head .eyebrow {
   font-size: 0.75rem;
 }

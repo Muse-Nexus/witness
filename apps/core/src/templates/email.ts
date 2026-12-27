@@ -29,7 +29,8 @@ function wordmark(): string {
 </td></tr>`;
 }
 
-function shell(input: { title: string; preheader: string; rows: string }): string {
+/** `letter`: no banner, for the one email people get often. It is a note, not a newsletter, and mail apps sort it by how it looks. */
+function shell(input: { title: string; preheader: string; rows: string; letter?: boolean }): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -44,8 +45,6 @@ function shell(input: { title: string; preheader: string; rows: string }): strin
   a { color: ${C.ink}; }
   @media (max-width: 520px) {
     .pad { padding-left: 20px !important; padding-right: 20px !important; }
-    .outer { padding-left: 8px !important; padding-right: 8px !important; }
-    .note { padding: 26px 20px 24px 20px !important; }
     .quote { font-size: 25px !important; line-height: 34px !important; }
   }
 </style>
@@ -55,7 +54,7 @@ ${preheader(input.preheader)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.page}" style="background:${C.page};">
 <tr><td align="center" style="padding:32px 8px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:580px;">
-${wordmark()}
+${input.letter ? '' : wordmark()}
 ${input.rows}
 </table>
 </td></tr>
@@ -177,8 +176,7 @@ export function renderDeliveryEmail(input: DeliveryEmailInput): RenderedEmail {
       : '';
 
   const quoteBlock = input.quote
-    ? `<div style="font-family:${SERIF};font-size:60px;line-height:44px;height:44px;color:${C.ink};">&ldquo;</div>
-  <div class="quote" style="font-family:${SERIF};font-style:italic;font-weight:400;font-size:30px;line-height:40px;color:${C.ink};">${escapeMultiline(input.quote)}</div>`
+    ? `<div class="quote" style="font-family:${SERIF};font-style:italic;font-weight:400;font-size:26px;line-height:37px;color:${C.ink};">&ldquo;${escapeMultiline(input.quote)}&rdquo;</div>`
     : '';
 
   const chosen = input.chosenOn
@@ -186,11 +184,11 @@ export function renderDeliveryEmail(input: DeliveryEmailInput): RenderedEmail {
     : `You asked Witness to send this one. ${link(input.links.settings, 'Change your schedule any time')}, or ${link(input.links.stop, 'stop these emails')}.`;
 
   const paper = NOTE_PAPERS[input.note ?? 'plain'];
-  const rows = `<tr><td class="outer" style="padding:0 16px 28px 16px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${paper}" style="background:${paper};border-radius:20px;">
-<tr><td class="note" style="padding:32px 28px 28px 28px;">
+  const rows = `<tr><td class="pad" style="padding:8px 32px 28px 32px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td style="border-left:6px solid ${paper};padding:4px 0 4px 22px;">
   ${quoteBlock}
-  <div style="margin-top:${input.quote ? 24 : 0}px;font-family:${SANS};font-size:14px;line-height:22px;color:${C.onNote};">${escapeHtml(input.attribution)}</div>
+  <div style="margin-top:${input.quote ? 18 : 0}px;font-family:${SANS};font-size:14px;line-height:22px;color:${C.onNote};">${escapeHtml(input.attribution)}</div>
 </td></tr>
 </table>
 </td></tr>
@@ -199,10 +197,10 @@ ${hairline()}
 <tr><td class="pad" style="padding:22px 32px;font-family:${SANS};font-size:14px;line-height:28px;color:${C.muted};">
   ${link(input.links.skip, 'Skip the next one')}${dot}${link(input.links.pause, 'Pause a week')}${dot}${link(input.links.remove, 'Remove this from Witness')}${
     input.links.block ? `${dot}${link(input.links.block, 'Never save from them')}` : ''
-  }${dot}${link(input.links.open, 'Open Witness')}
+  }
 </td></tr>
 ${hairline()}
-${footerRow([chosen, crisisHtml()])}`;
+${footerRow([chosen, crisisHtml(), 'Witness, by Muse Nexus'])}`;
 
   const opening = input.chosenOn ? DELIVERY_OPENING : SENT_NOW_OPENING;
   const textLines = deliveryTextOpening(opening);
@@ -215,7 +213,6 @@ ${footerRow([chosen, crisisHtml()])}`;
     `Pause a week: ${input.links.pause}`,
     `Remove this from Witness: ${input.links.remove}`,
     ...(input.links.block ? [`Never save from them: ${input.links.block}`] : []),
-    `Open Witness: ${input.links.open}`,
     '',
     input.chosenOn
       ? `You chose this schedule on ${input.chosenOn}. Change it any time: ${input.links.settings}`
@@ -226,7 +223,7 @@ ${footerRow([chosen, crisisHtml()])}`;
 
   return {
     subject,
-    html: shell({ title: subject, preheader: opening, rows }),
+    html: shell({ title: subject, preheader: opening, rows, letter: true }),
     text: textLines.join('\n'),
   };
 }

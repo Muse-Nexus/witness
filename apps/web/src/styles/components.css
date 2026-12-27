@@ -663,6 +663,28 @@
   margin-top: 1rem;
 }
 
+.quote-card__hold {
+  align-self: flex-start;
+  min-height: 2.75rem;
+  margin: 0.35rem 0 -0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  cursor: pointer;
+}
+
+.quote-card__hold[aria-pressed='true'] {
+  font-weight: 600;
+  text-decoration-thickness: 3px;
+  text-decoration-color: currentColor;
+}
+
 .quote-card__edit {
   display: grid;
   gap: 0.875rem;

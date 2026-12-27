@@ -275,6 +275,13 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       }
     }
 
+    if (path === '/api/v1/items/look-back' && method === 'GET') {
+      const month = (i: Item) => new Date(i.occurredAt as number).toISOString().slice(0, 7);
+      const dated = state.items.filter((i) => i.status === 'saved' && !i.own && i.occurredAt != null).sort((a, b) => (a.occurredAt as number) - (b.occurredAt as number));
+      const months = [...new Set(dated.map(month))].sort().reverse();
+      const period = url.searchParams.get('period') ?? months[0] ?? null;
+      return json(200, { period, months, years: [...new Set(months.map((m) => m.slice(0, 4)))], items: period ? dated.filter((i) => month(i).startsWith(period)) : [] });
+    }
     const itemMatch = /^\/api\/v1\/items\/([^/]+)(\/block-sender|\/sender)?$/.exec(path);
     if (itemMatch) {
       const id = decodeURIComponent(itemMatch[1] as string);

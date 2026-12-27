@@ -73,6 +73,11 @@ export interface CaptureInput {
   /** Email text already went through extractEmailEvidence (inbound mail does this itself). */
   emailExtracted?: boolean;
   image?: { bytes: Uint8Array; type: ImageType } | null;
+  /**
+   * A picture that came in the same message as the words. It is kept only when the words are,
+   * never on its own, and never changes what is decided about them.
+   */
+  picture?: { bytes: Uint8Array; type: ImageType } | null;
   /** Session owner's own add: always saved, whole text kept as the quote. */
   manual?: boolean;
   /** Image from a source the person marked trusted (v1: Photos favorites from the Mac helper). */
@@ -488,9 +493,10 @@ export async function capture(deps: CaptureDeps, userId: string, input: CaptureI
 
   // 4. Encrypt and store. Media first, so a row never points at a missing object.
   const id = newId();
-  const kind: ItemKind = image ? (quote ? 'mixed' : 'image') : 'text';
+  const media = image ?? (quote ? (input.picture ?? null) : null);
+  const kind: ItemKind = media ? (quote ? 'mixed' : 'image') : 'text';
   let mediaKeyValue: string | null = null;
-  if (image) mediaKeyValue = await putMedia(env.MEDIA, keyring, userId, id, image.bytes, image.type);
+  if (media) mediaKeyValue = await putMedia(env.MEDIA, keyring, userId, id, media.bytes, media.type);
 
   const row: ItemRow = {
     id,
@@ -510,9 +516,10 @@ export async function capture(deps: CaptureDeps, userId: string, input: CaptureI
     score: verdict ? Math.round(verdict.score * 1000) / 1000 : input.manual ? 1 : null,
     reasons: verdict ? JSON.stringify(verdict.reasons.map((r) => ({ rule: r.rule, weight: Math.round(r.weight * 1000) / 1000 }))) : null,
     media_key: mediaKeyValue,
-    media_type: image ? image.type : null,
+    media_type: media ? media.type : null,
     edited: 0,
     own: input.own ? 1 : 0,
+    held_at: null,
     created_at: now,
     updated_at: now,
     last_delivered_at: null,

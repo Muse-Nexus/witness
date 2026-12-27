@@ -21,6 +21,7 @@ export type QuoteCardItem = Pick<
   | 'mediaType'
   | 'mediaUrl'
   | 'edited'
+  | 'held'
   | 'canBlockSender'
 >;
 
@@ -245,6 +246,8 @@ export interface QuoteCardHandlers {
   /** Rejects when the change did not save, so the form can stay open. */
   onEdit: (item: QuoteCardItem, patch: ItemPatch) => Promise<void>;
   onKeep?: (item: QuoteCardItem) => Promise<void>;
+  /** Holds it close, or lets that go. */
+  onHold?: (item: QuoteCardItem, held: boolean) => Promise<void>;
 }
 
 /** A saved (or maybe) item in the gallery, with its quiet menu. */
@@ -272,6 +275,7 @@ export function QuoteCard({ item, handlers, mode = 'saved' }: { item: QuoteCardI
   actions.push({ label: 'Edit details', onSelect: () => setEditing(true) });
 
   const keep = handlers.onKeep;
+  const hold = mode === 'saved' ? handlers.onHold : undefined;
   const className = ['quote-card', menuOpen && 'is-raised', busy && 'is-busy'].filter(Boolean).join(' ');
 
   return (
@@ -300,6 +304,18 @@ export function QuoteCard({ item, handlers, mode = 'saved' }: { item: QuoteCardI
             setEditing(false);
           }}
         />
+      )}
+      {hold && !editing && !blocking && (
+        <button
+          type="button"
+          className="quote-card__hold"
+          aria-pressed={item.held === true}
+          aria-label={`Hold close: ${about(item)}`}
+          disabled={busy}
+          onClick={() => void run(() => hold(item, item.held !== true))}
+        >
+          {item.held ? 'Held close' : 'Hold close'}
+        </button>
       )}
       {mode === 'maybe' && keep && !editing && (
         <div className="button-row quote-card__decide">

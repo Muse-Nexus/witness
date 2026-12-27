@@ -3,6 +3,7 @@ import type { ApiClient } from '../api/client';
 import { ApiProvider } from '../api/context';
 import { Home } from '../pages/Home';
 import { Landing } from '../pages/Landing';
+import { LookBack } from '../pages/LookBack';
 import { Maybe } from '../pages/Maybe';
 import { NotFound } from '../pages/NotFound';
 import { Privacy } from '../pages/Privacy';
@@ -42,6 +43,7 @@ export const ROUTES: Route[] = [
       </Suspense>,
     ),
   },
+  { path: '/app/look-back', render: signedIn(<LookBack />) },
   { path: '/app/maybe', render: signedIn(<Maybe />) },
   {
     path: '/app/setup',
