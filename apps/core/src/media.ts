@@ -1,7 +1,7 @@
 /** Image validation and encrypted storage in R2 (key `u/<user_id>/<item_id>`). */
 import type { Keyring } from './crypto.js';
 import type { AppEnv } from './env.js';
-import { all, run } from './store/db.js';
+import { all, newId, run } from './store/db.js';
 import { deleteItems, getItem, type ItemRow } from './store/items.js';
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -31,8 +31,7 @@ export function sniffImageType(bytes: Uint8Array): ImageType | null {
   return null;
 }
 
-export async function putMedia(bucket: R2Bucket, keyring: Keyring, userId: string, itemId: string, bytes: Uint8Array, type: ImageType): Promise<string> {
-  const key = mediaKey(userId, itemId);
+export async function putMedia(bucket: R2Bucket, keyring: Keyring, userId: string, itemId: string, bytes: Uint8Array, type: ImageType, key = mediaKey(userId, itemId)): Promise<string> {
   // The stored content type is deliberately opaque: the object is ciphertext.
   await bucket.put(key, await keyring.sealMedia(userId, bytes), {
     httpMetadata: { contentType: 'application/octet-stream' },
@@ -63,16 +62,17 @@ const PICTURE_WINDOW_MS = 60 * 60 * 1000;
 export async function addPicture(env: Pick<AppEnv, 'DB' | 'MEDIA'>, keyring: Keyring, userId: string, itemId: string, picture: { bytes: Uint8Array; type: ImageType }, now: number): Promise<boolean> {
   const row = await getItem(env.DB, userId, itemId);
   if (!row || row.source_type !== 'text' || !row.quote_ct || row.media_key || row.own === 1 || now - row.created_at > PICTURE_WINDOW_MS) return false;
-  // The image first, so the row never points at a missing one.
-  const key = await putMedia(env.MEDIA, keyring, userId, itemId, picture.bytes, picture.type);
+  // The image first, so the row never points at a missing one, and under a key of its own, so
+  // two that arrive together never overwrite each other.
+  const key = await putMedia(env.MEDIA, keyring, userId, itemId, picture.bytes, picture.type, `${mediaKey(userId, itemId)}.${newId()}`);
   const changed = await run(
     env.DB
       .prepare(`UPDATE items SET media_key = ?3, media_type = ?4, kind = 'mixed', updated_at = ?5 WHERE user_id = ?1 AND id = ?2 AND media_key IS NULL`)
       .bind(userId, itemId, key, picture.type, now),
   );
   if (changed > 0) return true;
-  // Removed in the meantime: keep nothing. (Another copy of the same picture has the same key.)
-  if (!(await getItem(env.DB, userId, itemId))) await discardMedia(env, key, now);
+  // Another came first, or the words were removed in the meantime: keep nothing of this one.
+  await discardMedia(env, key, now);
   return false;
 }
 
@@ -117,7 +117,20 @@ export async function removeItems(
     env.DB,
     userId,
     rows.map((r) => r.id),
-    keys.map((key) => mediaKeyRecord(env.DB, key, now)),
+    [
+      ...keys.map((key) => mediaKeyRecord(env.DB, key, now)),
+      // A picture may have arrived since the rows were read (addPicture): record what the rows
+      // point at now, in this same batch. The cron deletes any the lines below do not know of.
+      ...rows.map((r) =>
+        env.DB
+          .prepare(
+            `INSERT INTO media_cleanup_keys (key, created_at)
+             SELECT media_key, ?3 FROM items WHERE user_id = ?1 AND id = ?2 AND media_key IS NOT NULL
+             ON CONFLICT (key) DO NOTHING`,
+          )
+          .bind(userId, r.id, now),
+      ),
+    ],
   );
   await deleteRecordedMedia(env, keys);
 }
