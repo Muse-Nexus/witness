@@ -108,3 +108,6 @@
 {"id":"t-106","channel":"text","threadKind":"direct","from":{"name":"Tomas","handle":"+15555550295"},"text":"Thank you for checking in on me.","expect":"save","category":"gratitude","note":"'checking in on me' is not the routine 'thanks for checking in'"}
 {"id":"t-107","channel":"text","threadKind":"direct","from":{"name":"Jules","handle":"+15555550296"},"text":"Thank you for never giving up on me.","expect":"save","category":"gratitude","note":"a negation word that is part of the praise"}
 {"id":"t-108","channel":"text","threadKind":"direct","from":{"name":"Grandma Rose","handle":"+15555550297"},"text":"You never let me down. Not once.","expect":"save","category":"gratitude"}
+{"id":"t-109","channel":"text","threadKind":"direct","from":{"name":"Robin","handle":"+15555550141"},"text":"So proud of you for getting through chemo. I love you.","expect":"save","note":"a person's words about health are not medical mail"}
+{"id":"t-110","channel":"text","threadKind":"direct","from":{"name":"Robin","handle":"+15555550141"},"text":"Whatever your test results say, I love you and I'm so proud of you.","expect":"save"}
+{"id":"t-111","channel":"text","threadKind":"direct","from":{"name":"Robin","handle":"+15555550141"},"text":"Call me any time, 555-555-0141. I love you so much.","expect":"save","note":"a phone number is not an ID or card number"}

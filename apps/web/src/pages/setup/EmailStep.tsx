@@ -265,6 +265,22 @@ export function EmailStep() {
         {config.data === undefined && ' This page could not yet confirm whether its AI check is on; check Privacy before forwarding.'}
         {' '}<a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy and AI check</a>.
       </p>
+      <div className="find-one">
+        <h2 className="step__subhead">Find one now</h2>
+        <p>
+          This opens your own Gmail and searches it for kind phrases, so you do not have to wait for a new one.
+          Pick one you like, forward it to your Witness email address, and it shows up here. Witness does not see the search or the rest.
+        </p>
+        <a
+          className="btn btn--ghost"
+          href={`https://mail.google.com/mail/#search/${encodeURIComponent(gmailFilterQuery())}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Search my Gmail <span aria-hidden="true">↗</span>
+        </a>
+        <p className="fine-print">Not on Gmail? Search your mail for a phrase like “proud of you”, and forward one.</p>
+      </div>
       <HeardFrom types={['email']} what="your email" check="To check it, forward one kind email to your Witness email address." />
       <h2 className="step__subhead">Or set it up once, so it happens on its own</h2>
       <Tabs label="Your email" tabs={PROVIDERS} selected={provider} onSelect={setProvider}>
