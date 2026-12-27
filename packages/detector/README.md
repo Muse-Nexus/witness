@@ -42,10 +42,10 @@ const judge = process.env.ANTHROPIC_API_KEY ? anthropicJudge({ apiKey: process.e
 const verdict = await detectWithModel(candidate, judge);
 ```
 
-The request is small: a short fixed system prompt, `max_tokens: 400`,
-JSON-schema output, no extended thinking. SPEC §6 estimates about a dollar a
+The request is small: a short fixed system prompt and JSON-schema output. SPEC §6 estimates about a dollar a
 month per active person on Haiku 4.5. The model classifies and points at words;
-code checks that those words are really in the message.
+code checks that those words are really in the message. Mail sent to many never
+gets that far.
 
 ## Checks
 

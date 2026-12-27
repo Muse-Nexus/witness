@@ -4,15 +4,15 @@
  * use, on made-up messages. If it does as well, Witness switches; if not, nothing changes and
  * the operator is told, so a person can look. Off unless WITNESS_MODEL_UPDATES=auto.
  */
-import { anthropicJudge } from '@witness/detector';
-import { MODEL_CASES, addTallies, compareTallies, emptyTally, runCase, type Tally } from '@witness/detector/model-trial';
+import { anthropicJudge, parseModelSetup } from '@witness/detector';
+import { MODEL_CASES, addTallies, compareTallies, emptyTally, runCase, type CaseAnswer, type Tally } from '@witness/detector/model-trial';
 import type { AppEnv, Config } from './env.js';
 import type { Mailer } from './mail/index.js';
 import { first, run } from './store/db.js';
 
 export const CHECK_EVERY_MS = 7 * 24 * 60 * 60 * 1000;
-/** Cases per cron tick, each asked of both models: small enough for one Worker run. */
-export const CASES_PER_TICK = 10;
+/** Cases per cron tick, each asked of both models (a practice run asks one, so twice as many). */
+export const CASES_PER_TICK = 20;
 const AT_ONCE = 5;
 
 interface InUse {
@@ -27,6 +27,10 @@ interface Trial {
   outcome: 'testing' | 'switched' | 'held' | 'untested';
   next_case: number;
   tallies: string;
+  /** 1: only learning how the model answers. Nothing is compared, switched or mailed. */
+  practice: number;
+  /** What each said, case by case: [the one in use, the new one]. */
+  answers: string | null;
 }
 
 export interface ListedModel {
@@ -46,7 +50,8 @@ const sameModel = (listed: string, name: string) => listed === name || listed.re
 const familyOf = (model: string) => /^claude-([a-z]+)-\d/.exec(model)?.[1] ?? null;
 
 /** The newest model of the same family (the same price class) that came out after the one in use. */
-export function newerModel(listed: readonly ListedModel[], current: string): string | null {
+export function newerModel(listed: readonly ListedModel[], inUse: string): string | null {
+  const current = parseModelSetup(inUse).id;
   const family = familyOf(current);
   const at = (m: ListedModel) => Date.parse(m.created_at);
   const mine = listed.find((m) => sameModel(m.id, current));
@@ -99,10 +104,10 @@ export async function stepModelUpdates(deps: ModelUpdateDeps): Promise<string> {
 
   await tellOperator(deps);
 
-  const trial = await first<Trial>(db.prepare(`SELECT * FROM model_trials WHERE outcome = 'testing' LIMIT 1`));
+  const trial = await first<Trial>(db.prepare(`SELECT * FROM model_trials WHERE outcome = 'testing' ORDER BY started_at LIMIT 1`));
   if (trial) {
     // The operator chose another model meanwhile: this comparison answers nothing now.
-    if (trial.against !== current.model) {
+    if (trial.practice === 0 && trial.against !== current.model) {
       await run(db.prepare('DELETE FROM model_trials WHERE model = ?1').bind(trial.model));
       return 'dropped';
     }
@@ -126,7 +131,7 @@ export async function stepModelUpdates(deps: ModelUpdateDeps): Promise<string> {
     db
       .prepare(
         `INSERT INTO model_trials (model, against, tallies, started_at) VALUES (?1, ?2, ?3, ?4)
-         ON CONFLICT (model) DO UPDATE SET against = ?2, outcome = 'testing', next_case = 0, tallies = ?3, started_at = ?4, finished_at = NULL, told_at = NULL
+         ON CONFLICT (model) DO UPDATE SET against = ?2, outcome = 'testing', next_case = 0, tallies = ?3, started_at = ?4, finished_at = NULL, told_at = NULL, practice = 0, answers = NULL
          WHERE model_trials.outcome = 'untested' OR model_trials.against <> ?2`,
       )
       .bind(next, current.model, JSON.stringify([emptyTally(), emptyTally()]), now),
@@ -138,14 +143,18 @@ async function testSome(deps: ModelUpdateDeps, trial: Trial): Promise<string> {
   const { env, now } = deps;
   const judgeFor = (model: string) =>
     anthropicJudge({ apiKey: env.ANTHROPIC_API_KEY!, model, maxRetries: 2, ...(deps.fetch ? { fetch: deps.fetch } : {}) });
+  const practice = trial.practice === 1;
+  // Which of the two is asked: both for a test, only the new one for practice.
+  const asked = (practice ? [1] : [0, 1]) as (0 | 1)[];
   const judges = [judgeFor(trial.against), judgeFor(trial.model)] as const;
-  const batch = MODEL_CASES.slice(trial.next_case, trial.next_case + CASES_PER_TICK);
+  const batch = MODEL_CASES.slice(trial.next_case, trial.next_case + (practice ? 2 : 1) * CASES_PER_TICK);
   const tallies = JSON.parse(trial.tallies) as [Tally, Tally];
+  const answers = JSON.parse(trial.answers ?? '[[],[]]') as [CaseAnswer[], CaseAnswer[]];
   for (let i = 0; i < batch.length; i += AT_ONCE) {
-    const answers = await Promise.all(batch.slice(i, i + AT_ONCE).map((test) => Promise.all(judges.map((judge) => runCase(test, judge)))));
-    for (const [old, fresh] of answers) {
-      tallies[0] = addTallies(tallies[0], old!);
-      tallies[1] = addTallies(tallies[1], fresh!);
+    const results = await Promise.all(batch.slice(i, i + AT_ONCE).flatMap((test) => asked.map(async (which) => ({ which, ...(await runCase(test, judges[which])) }))));
+    for (const { which, tally, answer } of results) {
+      tallies[which] = addTallies(tallies[which], tally);
+      answers[which].push(answer);
     }
   }
   const done = trial.next_case + batch.length;
@@ -153,10 +162,16 @@ async function testSome(deps: ModelUpdateDeps, trial: Trial): Promise<string> {
   // Only if no other run got here first, so no case is counted twice.
   const moved = await run(
     db
-      .prepare(`UPDATE model_trials SET next_case = ?3, tallies = ?4 WHERE model = ?1 AND next_case = ?2 AND outcome = 'testing'`)
-      .bind(trial.model, trial.next_case, done, JSON.stringify(tallies)),
+      .prepare(`UPDATE model_trials SET next_case = ?3, tallies = ?4, answers = ?5 WHERE model = ?1 AND next_case = ?2 AND outcome = 'testing'`)
+      .bind(trial.model, trial.next_case, done, JSON.stringify(tallies), JSON.stringify(answers)),
   );
   if (!moved || done < MODEL_CASES.length) return 'testing';
+
+  if (practice) {
+    // For a person to read. 'held' because nothing was switched.
+    await run(db.prepare(`UPDATE model_trials SET outcome = 'held', finished_at = ?2, told_at = ?2 WHERE model = ?1`).bind(trial.model, now));
+    return 'practiced';
+  }
 
   const verdict = compareTallies(tallies[0], tallies[1]);
   const outcome = verdict === 'pass' ? 'switched' : verdict === 'fail' ? 'held' : 'untested';

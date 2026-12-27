@@ -81,6 +81,7 @@ Vars live in `wrangler.jsonc`; secrets are set with `npx wrangler secret put NAM
 | `SIGNUPS` | var | `invite` | `open`, or `invite` (only `ALLOWED_EMAILS` can create an account) |
 | `ALLOWED_EMAILS` | var | empty | Comma-separated, for `invite` |
 | `WITNESS_JUDGE` | var | `none` | `anthropic` sends borderline finds to a small model (needs the key) |
+| `WITNESS_AI_CHECKS_PER_PERSON`, `WITNESS_AI_CHECKS_PER_DAY` | var | `50`, `500` | Most AI checks a day, for one person and for everyone |
 | `WITNESS_MODEL` | var | `claude-haiku-4-5` | Model for the judge |
 | `SOCIAL_FANOUT_URL` | var | `https://socialfanout.com` | Where Social Fanout runs (`src/social-fanout.ts`) |
 | `RESEND_API_KEY` | secret, optional | | For `MAILER=resend` |

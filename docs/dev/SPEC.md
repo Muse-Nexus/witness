@@ -350,10 +350,20 @@ Stages:
    coercion). `lookCloser()` asks the judge with its own prompt (`CLOSER_LOOK_PROMPT`) and
    returns `maybe`, never `save`, only if `isEvidence && directedAtRecipient && confidence ≥
    0.75` and the quote is an exact substring; anything else, errors included, leaves the
-   exclusion. Never for images, transcripts, `reviewed` adds or list candidates. Limits: 100
-   a day per person, 2,000 a day per instance; past them the rules' answer stands. Reason
+   exclusion. Never for images, transcripts, `reviewed` adds or list candidates. Reason
    `model:closer_look`. Not yet measured against a real model: run an evaluation before
    lowering any of these limits or letting it save.
+
+**Mail sent to many never costs a check.** List headers, unsubscribe lines and automated senders
+exclude it before the model. `sentInBulk()` also catches mail that has none of those but was sent
+by a mailing service (its headers, a `bounces+…@` return address, a `utm_medium=email` link): the
+rules' verdict on it stands, and neither stage asks the model.
+
+**Daily limit** (`apps/core/src/ai-limit.ts`). Both kinds of check count together: at most
+`WITNESS_AI_CHECKS_PER_PERSON` (50) a day for one person and `WITNESS_AI_CHECKS_PER_DAY` (500) for
+the whole instance, by UTC day. Past either, the judge answers nothing and the rules' verdict
+stands. The cron tells `OPERATOR_EMAIL`, once a day at most, when the shared limit turned a check
+away.
 
 `lexicon.json` schema (v1; regexes must be portable to Swift `NSRegularExpression`
 and JS — no lookbehind, no named groups; matching is case-insensitive):
@@ -488,12 +498,20 @@ screenshot text keeps its rules verdict as in production):
   lifted. The judge stays off by default (`WITNESS_JUDGE=none`); screenshot text never
   reaches it.
 
+**A model and how it is used.** `WITNESS_MODEL`, and the model a test is about, may say more than a
+name: `claude-haiku-5-5@low` sets the effort, and `claude-haiku-5-5@low/0.7/0.6` also how sure the
+model has to be, for a borderline message and for the closer look (0.9 and 0.75 when not given).
+Models differ in how sure they say they are, so a bar chosen for one can be wrong for another.
+
 **New models** (`apps/core/src/model-updates.ts`, only with `WITNESS_MODEL_UPDATES=auto`). Once a
 week the cron asks Anthropic which models there are. A newer one in the same family as the one
 in use takes a blind test beside it: `packages/detector/model-cases.json`, every corpus message
 that would really reach the model plus `blind/closer-look.jsonl` for the closer look, all made
 up, with the same prompts and the same rules around the answer. It runs a few cases per cron
-tick. The new model is used when it takes in no more that is not kind and finds as many kind
+tick, and `model_trials.answers` keeps what each model said about each case (its id, yes or no, how
+sure), so a person can see why one did worse. A row with `practice = 1` asks one model alone and
+never switches or mails: it is for choosing effort and confidence. Choose on the older cases and
+confirm on `blind/fresh.jsonl`, which nothing was ever chosen on. The new model is used when it takes in no more that is not kind and finds as many kind
 ones (one fewer is allowed, since answers vary a little). Otherwise nothing changes, it is not
 tested again against that model, and a person looks. `OPERATOR_EMAIL` is told either way, with
 counts only, and also when Anthropic refuses the key (once a week at most), since the AI check

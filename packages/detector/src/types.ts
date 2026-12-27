@@ -95,6 +95,8 @@ export interface JudgeResult {
   quote: string;
   /** 0..1 */
   confidence: number;
+  /** How sure this model has to be for a yes to count. Set by code for the model in use, never by its answer. */
+  minConfidence?: number;
 }
 
 export interface ModelJudge {

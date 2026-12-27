@@ -148,7 +148,8 @@ on for you. While it is on:
 - Texts from a group chat, images, words read from a screenshot, transcripts and
   chats you bring in are never part of it. Neither is anything the rules left out
   for another reason: bulk mail, businesses, codes, threats or goodbyes.
-- At most 100 messages a day are looked at for one person.
+- At most 50 messages a day are looked at for one person unless your operator chose
+  another number, counting the borderline ones above.
 - What it finds waits in Maybe. It is never saved or emailed until you keep it.
 
 Operators should tell their users whether the judge is on. If you self-host,

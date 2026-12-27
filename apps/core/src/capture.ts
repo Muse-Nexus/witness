@@ -35,6 +35,7 @@ import {
 import { sha256Hex, type Keyring } from './crypto.js';
 import { showableDate } from './dates.js';
 import type { AppEnv, Config } from './env.js';
+import { withinDailyLimit } from './ai-limit.js';
 import { modelInUse } from './model-updates.js';
 import { discardMedia, putMedia, removeItems, type ImageType } from './media.js';
 import { ownWordsDecision } from './own-words.js';
@@ -294,18 +295,8 @@ async function sameSaying(
   return speakerOf(row.sender_key, name) === said.speaker;
 }
 
-/** Closer looks a day, for one person and for the whole Witness: each is a paid model call. */
-export const CLOSER_LOOKS_PER_DAY = 100;
-export const CLOSER_LOOKS_PER_DAY_ALL = 2000;
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** On for this person, and within today's limits. Past them, the rules' answer stands. */
-async function closerLookAllowed({ env, keyring, now }: CaptureDeps, userId: string): Promise<boolean> {
-  if (((await getUserById(env.DB, userId))?.closer_look_since ?? null) === null) return false;
-  const within = async (scope: string, limit: number) =>
-    (await hitRateLimit(env.DB, { key: await keyring.rateLimitKeyFor(`closer:${scope}`), limit, windowMs: DAY_MS, now })).allowed;
-  return (await within(userId, CLOSER_LOOKS_PER_DAY)) && (await within('all', CLOSER_LOOKS_PER_DAY_ALL));
-}
+/** On for this person. What it costs is held down by the daily limit (ai-limit.ts). */
+const closerLookOn = async (db: D1Database, userId: string): Promise<boolean> => ((await getUserById(db, userId))?.closer_look_since ?? null) !== null;
 
 export async function capture(deps: CaptureDeps, userId: string, input: CaptureInput): Promise<CaptureResult> {
   const { env, keyring, now } = deps;
@@ -451,9 +442,10 @@ export async function capture(deps: CaptureDeps, userId: string, input: CaptureI
       ? personalListReplyForReview(candidate) : null;
     // Newly retained list candidates stay rules-only, regardless of an operator's AI key.
     const rulesOnly = input.manual || input.textFromImage || input.transcribed || input.reviewed;
-    verdict = listReview ?? (deps.judge && !rulesOnly ? await detectWithModel(candidate, deps.judge) : detect(candidate));
-    if (deps.judge && !rulesOnly && !listReview && !image && mayLookCloser(candidate, verdict) && (await closerLookAllowed(deps, userId))) {
-      verdict = (await lookCloser(candidate, verdict, deps.judge)) ?? verdict;
+    const judge = deps.judge && !rulesOnly ? withinDailyLimit(deps.judge, userId, { db, cfg: deps.cfg, keyring, now }) : null;
+    verdict = listReview ?? (judge ? await detectWithModel(candidate, judge) : detect(candidate));
+    if (judge && !listReview && !image && mayLookCloser(candidate, verdict) && (await closerLookOn(db, userId))) {
+      verdict = (await lookCloser(candidate, verdict, judge)) ?? verdict;
     }
     // The detector's kind only when it kept the words: "Other" would be a guess.
     if (!input.category && verdict.decision !== 'exclude') category = verdict.category;

@@ -112,6 +112,25 @@ function patternExclusion(c: Candidate, lexicon: Lexicon, soft: boolean): string
   return null;
 }
 
+/** Headers that mailing services add and a person's own mail does not carry. */
+const MAILING_SERVICE_HEADER =
+  /^(list-unsubscribe-post|x-(sg-(eid|id)|mailgun-.+|mandrill-.+|ses-outgoing|mc-.+|campaign-?id|campaign|feedback-id|csa-complaints|report-abuse(-to)?|klaviyo-.+|hs-.+|mailer-(recptid|sid|sent-by)|job|rpcampaign|sfmc-.+))$/;
+/** The return address of mail sent by the thousand: bounces+123@, bounce-abc@. */
+const BOUNCE_ADDRESS = /(^|<|\s)bounces?([-+.=_0-9][^\s@>]*)?@/i;
+/** A link that counts readers of an email. */
+const EMAIL_CAMPAIGN_LINK = /[?&]utm_medium=(e-?mail|newsletter)\b/i;
+
+/**
+ * Mail that looks sent to many people by a mailing service, though it has none of the list
+ * headers that exclude it outright. The rules still decide about it, but it never costs a model
+ * call: a newsletter is not worth one, and an inbox can hold a hundred a day.
+ */
+export function sentInBulk(c: Candidate): boolean {
+  if (c.channel !== 'email') return false;
+  const headers = lowerKeys(c.headers);
+  return Object.keys(headers).some((name) => MAILING_SERVICE_HEADER.test(name)) || BOUNCE_ADDRESS.test(headers['return-path'] ?? '') || EMAIL_CAMPAIGN_LINK.test(c.text ?? '');
+}
+
 function firstHit(rules: readonly CompiledRule[], text: string): string | null {
   for (const rule of rules) if (hasMatch(rule.re, text)) return rule.id;
   return null;
@@ -703,6 +722,7 @@ export const CLOSER_LOOK_MIN_WORDS = 4;
  */
 export function mayLookCloser(c: Candidate, rules: Verdict, lexicon: Lexicon = defaultLexicon()): boolean {
   if (rules.decision !== 'exclude' || rules.excludedBy !== 'no_cue') return false;
+  if (sentInBulk(c)) return false;
   if (c.channel === 'ocr' || c.channel === 'manual' || c.threadKind === 'group') return false;
   if (!c.from?.name?.trim() && !c.from?.handle?.trim()) return false;
   if (c.text.trim().split(/\s+/).length < CLOSER_LOOK_MIN_WORDS) return false;

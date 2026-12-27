@@ -134,9 +134,42 @@ describe('model updates', () => {
     expect(sent).toHaveLength(2);
   });
 
+  it('keeps what each model said about each case, for a person to look at', async () => {
+    await setup({ [OLD]: 'right', [NEW]: 'yes' }).all();
+    const row = (await env.DB.prepare('SELECT answers FROM model_trials WHERE model = ?1').bind(NEW).first<{ answers: string }>())!;
+    const [old, fresh] = JSON.parse(row.answers) as [string, boolean, number][][];
+    expect(old!.map(([id]) => id).sort()).toEqual(MODEL_CASES.map((c) => c.id).sort());
+    expect(fresh!.every(([, kind, sure]) => kind && sure === 0.99)).toBe(true);
+    expect(row.answers).not.toContain(MODEL_CASES[0]!.candidate.text);
+  });
+
+  it('practices with one model, however it is set up, and changes and mails nothing', async () => {
+    const w = setup({ [OLD]: 'right', [NEW]: 'right' });
+    await w.used();
+    const add = (model: string, at: number) =>
+      env.DB.prepare(`INSERT INTO model_trials (model, against, tallies, started_at, practice) VALUES (?1, 'any', ?2, ?3, 1)`)
+        .bind(model, JSON.stringify([{ found: 0, wrong: 0, unanswered: 0 }, { found: 0, wrong: 0, unanswered: 0 }]), at)
+        .run();
+    await add(`${NEW}@low/0.7/0.6`, 2);
+    await add(`${NEW}@high`, 1);
+    const first = async () => (await env.DB.prepare(`SELECT model FROM model_trials WHERE outcome = 'held'`).all<{ model: string }>()).results.map((r) => r.model);
+    let last = await w.step();
+    while (last === 'testing') last = await w.step();
+    expect(last).toBe('practiced');
+    expect(await first()).toEqual([`${NEW}@high`]);
+    last = await w.step();
+    while (last === 'testing') last = await w.step();
+    expect(last).toBe('practiced');
+    expect(await w.used()).toBe(OLD);
+    expect(w.sent).toEqual([]);
+    expect(new Set(w.calls)).toEqual(new Set([NEW]));
+    expect(w.calls).toHaveLength(2 * MODEL_CASES.length);
+  });
+
   it('compares only within a family, newest first', () => {
     expect(newerModel(LISTED, OLD)).toBe(NEW);
     expect(newerModel(LISTED, NEW)).toBeNull();
+    expect(newerModel(LISTED, `${OLD}@low/0.7/0.6`)).toBe(NEW);
     expect(newerModel(LISTED, 'claude-sonnet-5-6')).toBeNull();
     expect(newerModel(LISTED, 'claude-haiku-3')).toBeNull();
     expect(newerModel([...LISTED, { id: 'claude-haiku-6', created_at: '2027-02-01T00:00:00Z' }], OLD)).toBe('claude-haiku-6');

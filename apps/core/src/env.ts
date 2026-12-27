@@ -17,7 +17,10 @@ export type AppEnv = Omit<Env, 'EMAIL' | 'SOCIAL_FANOUT_URL'> & {
   GOOGLE_CLIENT_ID?: string;
   /** `auto`: test newer models and switch to one that does as well. Default `off`. */
   WITNESS_MODEL_UPDATES?: string;
-  /** Where to tell whoever runs this Witness how a model test went. */
+  /** Most AI checks a day, for one person and for everyone together. Each is a paid model call. */
+  WITNESS_AI_CHECKS_PER_PERSON?: string;
+  WITNESS_AI_CHECKS_PER_DAY?: string;
+  /** Where to tell whoever runs this Witness how a model test went, or that the day's limit was reached. */
   OPERATOR_EMAIL?: string;
 };
 
@@ -41,6 +44,8 @@ export interface Config {
   personalListReview: boolean;
   model: string;
   modelUpdates: 'off' | 'auto';
+  /** Most AI checks a day. Past them the rules decide alone. */
+  aiChecksPerDay: { person: number; all: number };
   operatorEmail: string | null;
   /** Origin of Social Fanout. Only the operator sets it: a person's key is sent here. */
   socialFanoutUrl: string;
@@ -128,6 +133,13 @@ function socialFanoutOrigin(value: string | undefined): string {
   return url.origin;
 }
 
+function wholeNumber(value: string | undefined, fallback: number, name: string): number {
+  const v = (value ?? '').trim();
+  if (v === '') return fallback;
+  if (!/^\d{1,7}$/.test(v)) throw new ConfigError(`${name} must be a whole number`);
+  return Number(v);
+}
+
 /** A Google client id is public, but a client secret pasted here by mistake must never be served. */
 function googleClientId(value: string | undefined): string | null {
   const v = (value ?? '').trim();
@@ -167,6 +179,10 @@ export function config(env: AppEnv): Config {
     socialFanoutUrl: socialFanoutOrigin(env.SOCIAL_FANOUT_URL),
     model: (env.WITNESS_MODEL ?? '').trim() || 'claude-haiku-4-5',
     modelUpdates: oneOf(env.WITNESS_MODEL_UPDATES, ['off', 'auto'] as const, 'off', 'WITNESS_MODEL_UPDATES'),
+    aiChecksPerDay: {
+      person: wholeNumber(env.WITNESS_AI_CHECKS_PER_PERSON, 50, 'WITNESS_AI_CHECKS_PER_PERSON'),
+      all: wholeNumber(env.WITNESS_AI_CHECKS_PER_DAY, 500, 'WITNESS_AI_CHECKS_PER_DAY'),
+    },
     operatorEmail: (env.OPERATOR_EMAIL ?? '').trim() || null,
     googleClientId: googleClientId(env.GOOGLE_CLIENT_ID),
     secureCookies: !(local && appUrl.protocol === 'http:'),

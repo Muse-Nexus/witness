@@ -10,6 +10,7 @@ import {
   isBorderline,
   lookCloser,
   parseJudgeResult,
+  parseModelSetup,
   renderJudgeInput,
 } from '../src/model.js';
 import { detect } from '../src/rules.js';
@@ -316,5 +317,34 @@ describe('lookCloser', () => {
     vi.unstubAllGlobals();
     expect(systems).toEqual([CLOSER_LOOK_PROMPT, JUDGE_SYSTEM_PROMPT]);
     expect(errors).toEqual([400, 400]);
+  });
+});
+
+describe('a model with its own setup', () => {
+  it('reads the model, the effort and how sure it has to be', () => {
+    expect(parseModelSetup('claude-haiku-5-5')).toEqual({ id: 'claude-haiku-5-5' });
+    expect(parseModelSetup('claude-haiku-5-5@low')).toEqual({ id: 'claude-haiku-5-5', effort: 'low' });
+    expect(parseModelSetup('claude-haiku-5-5@high/0.7/0.6')).toEqual({ id: 'claude-haiku-5-5', effort: 'high', minConfidence: { judge: 0.7, closer: 0.6 } });
+    expect(parseModelSetup('claude-haiku-5-5/0.7/0.6')).toEqual({ id: 'claude-haiku-5-5', minConfidence: { judge: 0.7, closer: 0.6 } });
+    // Anything else is a name, asked for as it stands.
+    for (const name of ['some/other-model', 'claude-haiku-5-5@loud', 'claude-haiku-5-5/7/6']) expect(parseModelSetup(name)).toEqual({ id: name });
+  });
+
+  it('asks that model at that effort, and holds it to that bar and no other', async () => {
+    const bodies: Record<string, unknown>[] = [];
+    const says = (extra = {}) => JSON.stringify({ ...accept({ confidence: 0.72 }), ...extra });
+    let text = says();
+    const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      bodies.push((await new Request(input, init).json()) as Record<string, unknown>);
+      return Response.json({ id: 'm', type: 'message', role: 'assistant', model: 'm', stop_reason: 'end_turn', content: [{ type: 'text', text }], usage: { input_tokens: 1, output_tokens: 1 } });
+    }) as typeof fetch;
+    const judge = (model: string) => anthropicJudge({ apiKey: 'sk-test-not-real', model, fetch: fetcher });
+    expect((await detectWithModel(BORDERLINE, judge('claude-haiku-5-5@low/0.7/0.6'))).decision).toBe('save');
+    expect(bodies[0]).toMatchObject({ model: 'claude-haiku-5-5', output_config: { effort: 'low' } });
+    expect((await detectWithModel(BORDERLINE, judge('claude-haiku-5-5'))).decision).toBe('maybe');
+    expect(bodies[1]!.output_config).not.toHaveProperty('effort');
+    // The bar is never the model's to say.
+    text = says({ minConfidence: 0.1 });
+    expect((await detectWithModel(BORDERLINE, judge('claude-haiku-5-5'))).decision).toBe('maybe');
   });
 });
