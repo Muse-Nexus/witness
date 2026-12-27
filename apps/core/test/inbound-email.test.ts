@@ -442,6 +442,44 @@ describe('inbound email', () => {
     expect(result).toEqual({ outcome: 'ignored', reason: 'witness_mail' });
   });
 
+  it('keeps the photo that came with kind words, and never a small logo or a photo without them', async () => {
+    const photo = (bytes: number) => btoa(String.fromCharCode(0xff, 0xd8, 0xff, 0xe0) + 'x'.repeat(bytes)).replace(/.{76}/g, '$&\n');
+    const withPicture = (id: string, words: string, bytes: number, to: string, session: Session) =>
+      mail([
+        'From: Grace Okafor <grace.okafor@example.com>',
+        `To: ${session.email}`,
+        'Subject: Saturday',
+        `Message-ID: <${id}@example.com>`,
+        'X-Forwarded-To: someone@in.example.com',
+        'MIME-Version: 1.0',
+        'Content-Type: multipart/mixed; boundary="b"',
+        '',
+        '--b',
+        'Content-Type: text/plain; charset=utf-8',
+        '',
+        words,
+        '--b',
+        'Content-Type: image/jpeg; name="p.jpg"',
+        'Content-Transfer-Encoding: base64',
+        '',
+        photo(bytes),
+        '--b--',
+      ]);
+    const session = await signIn();
+    const to = await inboundAddress(session);
+    const send = async (id: string, words: string, bytes: number) => {
+      const outcome = await handleInboundEmail(inbound({ from: session.email, to, raw: withPicture(id, words, bytes, to, session) }), testEnv);
+      return outcome.outcome === 'captured' ? outcome.result : null;
+    };
+    const kind = "I am so proud of you. You showed up for me every single day this year.";
+    const kept = await send('with-photo', kind, 50 * 1024);
+    const row = async (id: string) => env.DB.prepare('SELECT kind, media_type FROM items WHERE id = ?1').bind(id).first();
+    expect(await row(kept!.id!)).toEqual({ kind: 'mixed', media_type: 'image/jpeg' });
+    const logo = await send('with-logo', `${kind} Thank you for the lift too.`, 2 * 1024);
+    expect(await row(logo!.id!)).toEqual({ kind: 'text', media_type: null });
+    expect((await send('photo-no-words', 'The meeting is at three on Thursday.', 50 * 1024))!.status).toBe('excluded');
+  });
+
   it('keeps a photo the person emails in themself in maybe (the header From is not proof of who sent it)', async () => {
     const session = await signIn();
     const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';

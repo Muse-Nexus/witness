@@ -6,6 +6,9 @@ import { base64UrlDecode, base64UrlEncode, verifyMediaQuery } from '../../crypto
 import { OccurredAtMs } from '../../dates.js';
 import { itemMatches, toApiItem, type ApiItem } from '../../items.js';
 import { getMedia, removeItems } from '../../media.js';
+import { chooseLookBack, lookBackRows, nameUnkeyed, periodsOf } from '../../look-back.js';
+import { getUserById } from '../../store/users.js';
+import { countUse, maybeDecision, type Use } from '../../store/usage.js';
 import { blockSender } from '../../store/senders.js';
 import {
   getItem,
@@ -97,6 +100,29 @@ itemsApi.get('/', requireSession, async (c) => {
 });
 
 // ---------------------------------------------------------------------------
+// Look back
+// ---------------------------------------------------------------------------
+
+const LookBackQuery = z.object({ period: z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/, 'Choose a year or a month, like 2026 or 2026-12.').optional() });
+
+/** A month or a year in other people's words, and which months and years there are. */
+itemsApi.get('/look-back', requireSession, async (c) => {
+  const { userId } = requireUser(c);
+  const query = parseWith(LookBackQuery, c.req.query());
+  const db = c.env.DB;
+  const [rows, user] = await Promise.all([lookBackRows(db, userId), getUserById(db, userId)]);
+  const timeZone = user?.timezone ?? 'UTC';
+  const { months, years } = periodsOf(rows, timeZone);
+  const period = query.period ?? months[0] ?? null;
+  if (period) await nameUnkeyed(rows, period, timeZone, c.get('keyring'), userId);
+  const items = period
+    ? (await Promise.all(chooseLookBack(rows, period, timeZone).map((id) => getItem(db, userId, id)))).filter((r) => r !== null && r.status === 'saved')
+    : [];
+  if (period) later(c, 'look_back');
+  return c.json({ period, months, years, items: await Promise.all(items.map((row) => toApiItem(row!, c.get('keyring')))) });
+});
+
+// ---------------------------------------------------------------------------
 // Manual add
 // ---------------------------------------------------------------------------
 
@@ -147,8 +173,15 @@ const PatchItem = z
     fromName: z.string().trim().max(200).nullable().optional(),
     occurredAt: OccurredAtMs.nullable().optional(),
     quote: z.string().trim().min(1).max(MAX_TEXT_CHARS, TOO_LONG_MESSAGE).optional(),
+    /** Hold it close, or let that go. */
+    held: z.boolean().optional(),
   })
   .strict();
+
+/** Counts one use after answering (SPEC §8, "Counts"). */
+function later(c: AppContext, what: Use): void {
+  c.executionCtx.waitUntil(countUse(c.env.DB, requireUser(c).userId, what, c.get('now')));
+}
 
 async function ownItem(c: AppContext, itemId: string) {
   const row = await getItem(c.env.DB, requireUser(c).userId, itemId);
@@ -171,7 +204,10 @@ itemsApi.patch('/:id', requireSession, async (c) => {
     patch.quote_ct = await keyring.encryptText(userId, body.quote);
     patch.edited = 1;
   }
+  if (body.held !== undefined && body.held !== (row.held_at !== null)) patch.held_at = body.held ? c.get('now') : null;
   await updateItem(c.env.DB, userId, row.id, patch, c.get('now'));
+  if (patch.held_at) later(c, 'held');
+  if (row.status === 'maybe' && patch.status === 'saved') later(c, maybeDecision(row.reasons, true));
   const updated = await getItem(c.env.DB, userId, row.id);
   if (!updated) throw notFound();
   return c.json(await toApiItem(updated, keyring));
@@ -181,6 +217,7 @@ itemsApi.delete('/:id', requireSession, async (c) => {
   const { userId } = requireUser(c);
   const row = await ownItem(c, c.req.param('id'));
   await removeItems(c.env, userId, [row], c.get('now'));
+  if (row.status === 'maybe') later(c, maybeDecision(row.reasons, false));
   return c.json({ ok: true });
 });
 

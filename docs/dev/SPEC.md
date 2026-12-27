@@ -670,8 +670,8 @@ blocks → original sender/date; strips quoted replies/signatures), then the det
 For each rhythm with `enabled=1 AND next_run_at <= now` and not paused:
 if `skip_next`, clear it and reschedule. Else pick one `saved` item:
 1. an "on this day" item (same month/day, earlier year) not delivered in 300 days;
-2. else never delivered, oldest first;
-3. else least recently delivered, excluding any delivered in the last 30 days;
+2. else never delivered, held close first, then oldest first;
+3. else least recently delivered, held close first, excluding any delivered in the last 30 days;
 avoid the same category/sender as the previous delivery when possible.
 **If nothing qualifies, send nothing.** Send the email, record `deliveries`,
 update item counters and `next_run_at` (next matching local day/time in the
@@ -681,7 +681,9 @@ Email (HTML + plain text; subject never contains evidence, e.g. "Something you k
 for Tuesday"): the exact quote large (Fraunces/Georgia italic), then
 `— {fromName or "Someone"} · {Month D, YYYY or "Date unknown"} · {sourceLabel}`,
 the image (signed 7-day URL) if any, then quiet links: *Skip the next one* ·
-*Pause a week* · *Remove this from Witness* · *Open Witness*.
+*Pause a week* · *Remove this from Witness* · *Never save from them* (known sender).
+It is laid out as a note, with no banner: mail apps sort by how an email looks, and
+Gmail put the earlier, more designed one under Promotions.
 Footer: "You chose this schedule on {date}. Change or stop it any time." and
 "If you are in crisis, call or text 988 (US) or visit findahelpline.com." No other
 commentary. Never add words that tell the person how to feel.
@@ -717,6 +719,18 @@ Changes and additions made while building `apps/core` (details in `apps/core/REA
   the cookie for a waiting app is there). With no account the page asks before starting
   one, using a normal one-time link token; invite-only still applies. Nothing from Google
   is stored.
+- **Hold close.** `items.held_at` (migration `0012`), set by `PATCH /items/:id {held}`;
+  items carry `held`. It only changes the order of delivery (above) and of Look back.
+- **Look back.** `GET /api/v1/items/look-back?period=YYYY|YYYY-MM` (session) → `{period,
+  months, years, items}`: saved items that are other people's and have a date, in the
+  person's time zone. Held items first, then one from each sender and round again, up to
+  12 for a month and 24 for a year, returned oldest first. Nothing is scored.
+- **Pictures with words.** An email's largest attached image of 40 KB or more is kept with
+  the words when the words are kept and it is plain whose message it was in (not a picked
+  thread, a quoted body or the owner's own note). It never changes the verdict.
+- **Counts.** `usage_days(user_id, day, what, n)`: `opened`, `look_back`, `held`,
+  `maybe_kept/removed`, `closer_kept/removed`; numbers only, deleted with the account,
+  which leaves one `left_*` count tied to nobody. `scripts/numbers.mjs` prints totals.
 - **Cookies** drop `Secure` only when `APP_URL` is plain-http localhost.
 - **Response shapes.** `GET /items` → `{items, nextCursor}` (item: `id, status,
   kind, quote, context, fromName, occurredAt, sourceType, sourceLabel, category,

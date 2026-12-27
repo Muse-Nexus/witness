@@ -146,16 +146,21 @@ export interface Selectable {
   created_at: number;
   last_delivered_at: number | null;
   delivered_count: number;
+  /** Set when the person chose to hold it close. */
+  held_at?: number | null;
 }
 
 export const ON_THIS_DAY_GAP_MS = 300 * DAY_MS;
 export const REPEAT_GAP_MS = 30 * DAY_MS;
+
+const heldFirst = (a: Selectable, b: Selectable) => Number((b.held_at ?? null) !== null) - Number((a.held_at ?? null) !== null);
 
 /**
  * Picks one saved item, or null when nothing qualifies (then nothing is sent):
  * 1. "on this day": same month and day in an earlier year, not delivered in 300 days;
  * 2. else never delivered, oldest first;
  * 3. else least recently delivered, skipping anything delivered in the last 30 days.
+ * What the person holds close comes first in 2 and 3.
  * Within a tier, prefer a different category and sender than the previous delivery.
  */
 export function selectItem(
@@ -179,11 +184,11 @@ export function selectItem(
 
   const neverDelivered = items
     .filter((i) => i.delivered_count === 0 && i.last_delivered_at === null)
-    .sort((a, b) => a.created_at - b.created_at || a.id.localeCompare(b.id));
+    .sort((a, b) => heldFirst(a, b) || a.created_at - b.created_at || a.id.localeCompare(b.id));
 
   const leastRecent = items
     .filter((i) => i.last_delivered_at !== null && now - i.last_delivered_at >= REPEAT_GAP_MS)
-    .sort((a, b) => (a.last_delivered_at ?? 0) - (b.last_delivered_at ?? 0) || a.id.localeCompare(b.id));
+    .sort((a, b) => heldFirst(a, b) || (a.last_delivered_at ?? 0) - (b.last_delivered_at ?? 0) || a.id.localeCompare(b.id));
 
   const varied = (i: Selectable) =>
     !previous || (i.category !== previous.category && (i.sender_key === null || i.sender_key !== previous.sender_key));

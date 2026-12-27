@@ -40,6 +40,12 @@ export function Privacy() {
       </p>
       <h2>What it never does</h2>
       <p>No ads. No selling data. No analytics on what you keep. No training models on your things.</p>
+      <h2>What it counts</h2>
+      <p>
+        Witness counts a few things you do, so the people making it can learn whether it helps and lasts: the days you
+        opened it, and how often you held something close, looked back, or decided about something in Maybe. Only numbers,
+        never anything anyone said, who said it, or how you feel. They are deleted with your account.
+      </p>
       <h2>An optional AI check</h2>
       <p>
         Whoever runs a Witness can turn on an AI check for messages it is not sure about. If it is on, those messages go
