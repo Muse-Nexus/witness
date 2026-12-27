@@ -720,6 +720,11 @@ Changes and additions made while building `apps/core` (details in `apps/core/REA
   is stored.
 - **Hold close.** `items.held_at` (migration `0012`), set by `PATCH /items/:id {held}`;
   items carry `held`. It only changes the order of delivery (above) and of Look back.
+- **Default days.** A new account's schedule starts at Tuesday and Friday, 8:30, and off
+  until it is chosen. The column default in `0001` stays daily; no existing schedule changed.
+- **Pictures and printing.** A kept card can be saved as a square picture, drawn in the
+  browser and never uploaded, with the name and date off to begin with. Look back prints as
+  notes or as 2.5 inch squares, names on or off.
 - **Look back.** `GET /api/v1/items/look-back?period=YYYY|YYYY-MM` (session) → `{period,
   months, years, items}`: saved items that are other people's and have a date, in the
   person's time zone. Held items first, then one from each sender and round again, up to

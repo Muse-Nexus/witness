@@ -22,6 +22,8 @@ export function LookBack() {
   const back = useResource(() => api.lookBack());
   const [announcement, setAnnouncement] = useState('');
   const [busy, setBusy] = useState(false);
+  const [hideNames, setHideNames] = useState(false);
+  const [layout, setLayout] = useState<'page' | 'stickers'>('page');
   const data = back.data;
   const handlers = useItemHandlers(
     (update: (current: ItemPage | undefined) => ItemPage) =>
@@ -79,10 +81,32 @@ export function LookBack() {
             </select>
           </div>
         )}
+        {data && data.items.length > 0 && (
+          <div className="look-back__print">
+            <div className="field">
+              <label htmlFor="look-back-layout">Print as</label>
+              <select id="look-back-layout" value={layout} onChange={(e) => setLayout(e.target.value as 'page' | 'stickers')}>
+                <option value="page">A page of notes</option>
+                <option value="stickers">Squares for stickers or magnets</option>
+              </select>
+            </div>
+            <label className="check">
+              <input type="checkbox" checked={hideNames} onChange={(e) => setHideNames(e.target.checked)} />
+              <span>Leave names off</span>
+            </label>
+            <button type="button" className="btn btn--ghost" onClick={() => window.print()}>
+              Print
+            </button>
+          </div>
+        )}
         <p className="form-status" role="status">
           {announcement}
         </p>
-        {data && data.items.length > 0 && <Gallery items={data.items} handlers={handlers} mode="saved" />}
+        {data && data.items.length > 0 && (
+          <div className="print-area" data-layout={layout} data-names={hideNames ? 'off' : 'on'}>
+            <Gallery items={data.items} handlers={handlers} mode="saved" />
+          </div>
+        )}
         {data && data.items.length === 0 && (
           <div className="empty">
             <p className="empty__title">Nothing kept has a date yet.</p>

@@ -1,4 +1,5 @@
 /** The delivery rhythm a person chose. One row per user. */
+import { DEFAULT_DAYS } from '../rhythm.js';
 import { all, first, run } from './db.js';
 
 export interface RhythmRow {
@@ -23,8 +24,8 @@ export async function getRhythm(db: D1Database, userId: string, fallbackTimezone
   if (row) return row;
   await run(
     db
-      .prepare('INSERT INTO rhythms (user_id, enabled, timezone, updated_at) VALUES (?1, 0, ?2, ?3) ON CONFLICT DO NOTHING')
-      .bind(userId, fallbackTimezone, now),
+      .prepare('INSERT INTO rhythms (user_id, enabled, days, timezone, updated_at) VALUES (?1, 0, ?4, ?2, ?3) ON CONFLICT DO NOTHING')
+      .bind(userId, fallbackTimezone, now, DEFAULT_DAYS),
   );
   const created = await first<RhythmRow>(db.prepare('SELECT * FROM rhythms WHERE user_id = ?1').bind(userId));
   if (!created) throw new Error('rhythm row missing');

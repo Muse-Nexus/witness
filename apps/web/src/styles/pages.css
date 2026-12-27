@@ -1604,3 +1604,97 @@
 .quote-card__tick {
   margin-top: 1rem;
 }
+
+/* ---------- Printing a look back ---------- */
+
+.look-back__print {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.look-back__print .field {
+  min-width: 16rem;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+}
+
+.print-area[data-names='off'] .quote-card__meta {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 0.4in;
+  }
+
+  .look-back .site-header,
+  .look-back .site-footer,
+  body:has(.look-back) header,
+  body:has(.look-back) footer,
+  .look-back__pick,
+  .look-back__print,
+  .look-back .form-status,
+  .print-area .quote-card__menu,
+  .print-area .quote-card__hold,
+  .print-area .quote-card__confirm {
+    display: none !important;
+  }
+
+  body:has(.look-back),
+  .page:has(.look-back) .page-top {
+    background: none;
+  }
+
+  .page:has(.look-back) .page-top {
+    padding-block: 0 0.2in;
+  }
+
+  .page:has([data-layout='stickers']) .page-top {
+    display: none;
+  }
+
+  .print-area .quote-card {
+    break-inside: avoid;
+    box-shadow: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-area[data-layout='stickers'] .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 2.5in);
+    gap: 0.08in;
+    align-items: start;
+    columns: auto;
+  }
+
+  .print-area[data-layout='stickers'] .gallery__item {
+    margin: 0;
+  }
+
+  .print-area[data-layout='stickers'] .quote-card {
+    /* A square, or taller when the words need it: they are never cut to fit. */
+    width: 2.5in;
+    min-height: 2.5in;
+    padding: 0.2in;
+    border-radius: 0.12in;
+  }
+
+  .print-area[data-layout='stickers'] .quote-card__media {
+    max-height: 1in;
+    overflow: hidden;
+  }
+
+  .print-area[data-layout='stickers'] .quote-card__quote {
+    font-size: 11pt;
+    line-height: 1.3;
+  }
+}
