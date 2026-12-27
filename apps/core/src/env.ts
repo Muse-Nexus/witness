@@ -15,6 +15,10 @@ export type AppEnv = Omit<Env, 'EMAIL' | 'SOCIAL_FANOUT_URL'> & {
   SOCIAL_FANOUT_URL?: string;
   /** Public OAuth client id for "Continue with Google". Absent: email links only. */
   GOOGLE_CLIENT_ID?: string;
+  /** `auto`: test newer models and switch to one that does as well. Default `off`. */
+  WITNESS_MODEL_UPDATES?: string;
+  /** Where to tell whoever runs this Witness how a model test went. */
+  OPERATOR_EMAIL?: string;
 };
 
 export type MailerKind = 'log' | 'cloudflare' | 'resend';
@@ -36,6 +40,8 @@ export interface Config {
   judge: 'none' | 'anthropic';
   personalListReview: boolean;
   model: string;
+  modelUpdates: 'off' | 'auto';
+  operatorEmail: string | null;
   /** Origin of Social Fanout. Only the operator sets it: a person's key is sent here. */
   socialFanoutUrl: string;
   /** OAuth client id for signing in with Google, or null when that is not offered. */
@@ -160,6 +166,8 @@ export function config(env: AppEnv): Config {
     judge: judgeRequested === 'anthropic' && env.ANTHROPIC_API_KEY ? 'anthropic' : 'none',
     socialFanoutUrl: socialFanoutOrigin(env.SOCIAL_FANOUT_URL),
     model: (env.WITNESS_MODEL ?? '').trim() || 'claude-haiku-4-5',
+    modelUpdates: oneOf(env.WITNESS_MODEL_UPDATES, ['off', 'auto'] as const, 'off', 'WITNESS_MODEL_UPDATES'),
+    operatorEmail: (env.OPERATOR_EMAIL ?? '').trim() || null,
     googleClientId: googleClientId(env.GOOGLE_CLIENT_ID),
     secureCookies: !(local && appUrl.protocol === 'http:'),
     devOutbox: mailer === 'log' && local,

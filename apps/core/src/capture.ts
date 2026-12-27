@@ -35,6 +35,7 @@ import {
 import { sha256Hex, type Keyring } from './crypto.js';
 import { showableDate } from './dates.js';
 import type { AppEnv, Config } from './env.js';
+import { modelInUse } from './model-updates.js';
 import { discardMedia, putMedia, removeItems, type ImageType } from './media.js';
 import { ownWordsDecision } from './own-words.js';
 import { isUniqueViolation, newId, type EventOutcome, type ItemKind, type ItemStatus, type SourceType } from './store/db.js';
@@ -207,7 +208,13 @@ export const DEFAULT_SOURCE_LABELS: Record<SourceType, string> = {
 /** The model judge, when WITNESS_JUDGE=anthropic and a key is set. */
 export function createJudge(env: AppEnv, cfg: Config): ModelJudge | null {
   if (cfg.judge !== 'anthropic' || !env.ANTHROPIC_API_KEY) return null;
-  return anthropicJudge({ apiKey: env.ANTHROPIC_API_KEY, model: cfg.model });
+  const apiKey = env.ANTHROPIC_API_KEY;
+  // Looked up only when a message really goes to the model.
+  return {
+    async judge(input, closer) {
+      return anthropicJudge({ apiKey, model: await modelInUse(env.DB, cfg) }).judge(input, closer);
+    },
+  };
 }
 
 function clean(value: string | null | undefined, max: number): string | undefined {
