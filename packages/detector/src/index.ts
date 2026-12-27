@@ -54,9 +54,10 @@ export {
   isBorderline,
   lookCloser,
   parseJudgeResult,
+  parseModelSetup,
   renderJudgeInput,
 } from './model.js';
-export type { AnthropicJudgeOptions } from './model.js';
+export type { AnthropicJudgeOptions, ModelSetup } from './model.js';
 export { decodeEntities, extractEmailEvidence, htmlToText, MAX_HTML_CHARS, offsetMinutesOf, parseAddress, parseMailDate } from './email.js';
 export type { EmailEvidence, EmailThreadMessage, RawEmail } from './email.js';
 export { pickFromThread } from './thread.js';

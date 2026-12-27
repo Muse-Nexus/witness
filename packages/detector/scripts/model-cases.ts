@@ -12,6 +12,7 @@ const examples = readdirSync(dir)
   .filter((f) => f.endsWith('.jsonl'))
   .sort()
   .flatMap((f) => parseCorpus(readFileSync(new URL(f, dir), 'utf8'), f));
-const cases = buildModelCases(examples, readFileSync(new URL('../blind/closer-look.jsonl', import.meta.url), 'utf8'));
+const blind = (name: string) => readFileSync(new URL(`../blind/${name}.jsonl`, import.meta.url), 'utf8');
+const cases = buildModelCases(examples, blind('closer-look'), blind('fresh'));
 writeFileSync(new URL('../model-cases.json', import.meta.url), formatModelCases(cases));
 console.log(`Wrote ${cases.length} cases (${cases.filter((c) => c.want).length} kind) to model-cases.json`);

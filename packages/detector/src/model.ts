@@ -6,7 +6,7 @@
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { defaultLexicon, type Lexicon } from './lexicon.js';
-import { MAYBE_THRESHOLD, SAVE_THRESHOLD, detect, mayLookCloser } from './rules.js';
+import { MAYBE_THRESHOLD, SAVE_THRESHOLD, detect, mayLookCloser, sentInBulk } from './rules.js';
 import { CATEGORIES } from './types.js';
 import type { Candidate, Caveat, Category, JudgeInput, JudgeResult, ModelJudge, Verdict } from './types.js';
 
@@ -76,18 +76,19 @@ export async function detectWithModel(
   const rules = detect(c, lexicon);
   // The judge would see only the start of a longer message, and its yes could save words
   // whose ending it never read: the rules verdict stands.
-  if (!judge || !isBorderline(rules) || c.text.length > MAX_JUDGE_TEXT) return rules;
+  if (!judge || !isBorderline(rules) || c.text.length > MAX_JUDGE_TEXT || sentInBulk(c)) return rules;
 
   let result: JudgeResult | null;
+  let bar: number;
   try {
-    result = parseJudgeResult(
-      await judge.judge({
-        text: c.text,
-        channel: c.channel,
-        ...(c.subject ? { subject: c.subject } : {}),
-        ...(c.from?.name ? { fromName: c.from.name } : {}),
-      }),
-    );
+    const answer = await judge.judge({
+      text: c.text,
+      channel: c.channel,
+      ...(c.subject ? { subject: c.subject } : {}),
+      ...(c.from?.name ? { fromName: c.from.name } : {}),
+    });
+    result = parseJudgeResult(answer);
+    bar = answer?.minConfidence ?? MODEL_MIN_CONFIDENCE;
   } catch {
     return rules;
   }
@@ -96,7 +97,7 @@ export async function detectWithModel(
   const quote = result.quote.trim();
   const quoteStart = quote.length > 0 ? c.text.indexOf(quote) : -1;
   const accepted =
-    result.isEvidence && result.directedAtRecipient && result.confidence >= MODEL_MIN_CONFIDENCE && quoteStart >= 0;
+    result.isEvidence && result.directedAtRecipient && result.confidence >= bar && quoteStart >= 0;
 
   if (!accepted) {
     return {
@@ -127,14 +128,15 @@ export async function detectWithModel(
 export async function lookCloser(c: Candidate, rules: Verdict, judge: ModelJudge, lexicon: Lexicon = defaultLexicon()): Promise<Verdict | null> {
   if (c.text.length > MAX_JUDGE_TEXT || !mayLookCloser(c, rules, lexicon)) return null;
   let result: JudgeResult | null;
+  let bar: number;
   try {
-    result = parseJudgeResult(
-      await judge.judge({ text: c.text, channel: c.channel, ...(c.subject ? { subject: c.subject } : {}), ...(c.from?.name ? { fromName: c.from.name } : {}) }, true),
-    );
+    const answer = await judge.judge({ text: c.text, channel: c.channel, ...(c.subject ? { subject: c.subject } : {}), ...(c.from?.name ? { fromName: c.from.name } : {}) }, true);
+    result = parseJudgeResult(answer);
+    bar = answer?.minConfidence ?? CLOSER_LOOK_MIN_CONFIDENCE;
   } catch {
     return null;
   }
-  if (!result || !result.isEvidence || !result.directedAtRecipient || result.confidence < CLOSER_LOOK_MIN_CONFIDENCE) return null;
+  if (!result || !result.isEvidence || !result.directedAtRecipient || result.confidence < bar) return null;
   const quote = result.quote.trim();
   const quoteStart = quote.length > 0 ? c.text.indexOf(quote) : -1;
   if (quoteStart < 0) return null;
@@ -219,9 +221,33 @@ export function renderJudgeInput(input: JudgeInput): string {
  */
 export const JUDGE_MAX_TOKENS = 4096;
 
+export type Effort = 'low' | 'medium' | 'high';
+
+export interface ModelSetup {
+  id: string;
+  effort?: Effort;
+  /** How sure it has to be, for a borderline message and for a closer look. */
+  minConfidence?: { judge: number; closer: number };
+}
+
+/**
+ * A model with how it is used: "claude-haiku-5-5", "claude-haiku-5-5@low" (effort), or
+ * "claude-haiku-5-5@low/0.7/0.6" (and how sure it has to be, for a borderline message and for a
+ * closer look). Models differ in what "0.9 sure" means, so a bar set for one can be wrong for another.
+ */
+export function parseModelSetup(spec: string): ModelSetup {
+  const m = /^([a-z0-9.-]+?)(?:@(low|medium|high))?(?:\/(0\.\d+|1)\/(0\.\d+|1))?$/.exec(spec);
+  if (!m) return { id: spec };
+  return {
+    id: m[1]!,
+    ...(m[2] ? { effort: m[2] as Effort } : {}),
+    ...(m[3] && m[4] ? { minConfidence: { judge: Number(m[3]), closer: Number(m[4]) } } : {}),
+  };
+}
+
 export interface AnthropicJudgeOptions {
   apiKey: string;
-  /** Defaults to claude-haiku-4-5 (affordable; see SPEC §6). */
+  /** Defaults to claude-haiku-4-5 (affordable; see SPEC §6). May say how it is used: see parseModelSetup. */
   model?: string;
   baseURL?: string;
   /** Request timeout in milliseconds. */
@@ -246,22 +272,23 @@ export function anthropicJudge(opts: AnthropicJudgeOptions): ModelJudge {
     timeout: opts.timeoutMs ?? 15_000,
     maxRetries: opts.maxRetries ?? 1,
   });
-  const model = opts.model ?? DEFAULT_MODEL;
+  const setup = parseModelSetup(opts.model ?? DEFAULT_MODEL);
 
   return {
     async judge(input: JudgeInput, closer = false): Promise<JudgeResult | null> {
       try {
         const response = await client.messages.create({
-          model,
+          model: setup.id,
           max_tokens: JUDGE_MAX_TOKENS,
           system: [{ type: 'text', text: closer ? CLOSER_LOOK_PROMPT : JUDGE_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
           messages: [{ role: 'user', content: renderJudgeInput(input) }],
-          output_config: { format: { type: 'json_schema', schema: JUDGE_OUTPUT_SCHEMA } },
+          output_config: { format: { type: 'json_schema', schema: JUDGE_OUTPUT_SCHEMA }, ...(setup.effort ? { effort: setup.effort } : {}) },
         });
         if (response.stop_reason !== 'end_turn') return null; // refusal, max_tokens, ...
         const block = response.content.find((b) => b.type === 'text');
         if (!block || block.type !== 'text') return null;
-        return parseJudgeResult(JSON.parse(block.text));
+        const answer = parseJudgeResult(JSON.parse(block.text));
+        return answer && setup.minConfidence ? { ...answer, minConfidence: closer ? setup.minConfidence.closer : setup.minConfidence.judge } : answer;
       } catch (error) {
         const status = (error as { status?: unknown } | null)?.status;
         opts.onError?.(typeof status === 'number' ? status : null);

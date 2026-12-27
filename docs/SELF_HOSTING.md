@@ -112,6 +112,8 @@ Set these `vars` in `apps/core/wrangler.jsonc`:
 | `ALLOWED_EMAILS` | `you@example.com,friend@example.com` | Used when `SIGNUPS` is `invite` |
 | `WITNESS_JUDGE` | `none` or `anthropic` | Optional model judge; defaults to `none` |
 | `WITNESS_MODEL` | `claude-haiku-4-5` | Model for the judge |
+| `WITNESS_AI_CHECKS_PER_PERSON` | `50` | Most AI checks a day for one person |
+| `WITNESS_AI_CHECKS_PER_DAY` | `500` | Most AI checks a day for the whole instance |
 | `WITNESS_MODEL_UPDATES` | `off` or `auto` | Optional; test newer models and move to one that does as well. Defaults to `off` |
 | `OPERATOR_EMAIL` | your address | Optional; told how each model test went |
 | `GOOGLE_CLIENT_ID` | `1234-abc.apps.googleusercontent.com` | Optional. Adds **Continue with Google** to the sign-in page (see below). It is public, not a secret |
@@ -305,16 +307,20 @@ Cron triggers run in UTC. Each person's schedule uses their own time zone.
 Set `WITNESS_JUDGE=anthropic` and the `ANTHROPIC_API_KEY` secret. Only
 borderline messages are sent to the model, and it may only classify text and
 pick an exact quote (see [Safety](SAFETY.md)). As a rough estimate, at about 30
-borderline messages a day, one active person costs around a dollar a month with
+checks a day, one active person costs around a dollar a month with
 the default model. People can also
 turn on a closer look for everyday kindness in their settings, which sends more
-messages: up to 100 a day for one person and 2,000 a day for the whole instance
-(`CLOSER_LOOKS_PER_DAY` and `CLOSER_LOOKS_PER_DAY_ALL` in `apps/core/src/capture.ts`).
-Each is one small model call. Tell the people who use your instance that it is on (see
+messages. Newsletters and other mail sent to many are never sent to the model.
+
+Each check is one small model call, so there is a daily limit: 50 for one person and 500 for the
+whole instance (`WITNESS_AI_CHECKS_PER_PERSON` and `WITNESS_AI_CHECKS_PER_DAY`). With the default
+model, 500 a day every day is roughly $20 a month. Past the limit the rules decide alone until
+midnight UTC, and `OPERATOR_EMAIL` hears about it once a day at most. This is a count, not a bill: for
+a hard ceiling, also set a spend limit in the Claude Console. Tell the people who use your instance that it is on (see
 [Privacy](PRIVACY.md)).
 
 Models get old. With `WITNESS_MODEL_UPDATES=auto`, Witness looks once a week for a newer model of
-the same family and gives it the same test as the one in use, on made-up messages: under 100 short
+the same family and gives it the same test as the one in use, on made-up messages: under 200 short
 questions to each, once per new model. If it does as well, Witness moves to it. If not, nothing
 changes, and `OPERATOR_EMAIL` hears about it so you can look. To choose for yourself, set
 `WITNESS_MODEL`; that always wins.

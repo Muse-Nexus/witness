@@ -1,7 +1,7 @@
 /** The closer look for everyday kindness (SPEC §6, stage 4). Fictional people only. */
 import { createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
-import { CLOSER_LOOKS_PER_DAY, capture, type CaptureInput } from '../src/capture.js';
+import { capture, type CaptureInput } from '../src/capture.js';
 import { config } from '../src/env.js';
 import worker from '../src/index.js';
 import { updateUser } from '../src/store/users.js';
@@ -63,12 +63,13 @@ describe('the closer look', () => {
   it('stops at the daily limit and starts again the next day', async () => {
     const s = await signIn();
     const noon = Date.UTC(2026, 5, 1, 12);
+    const LIMIT = config(testEnv).aiChecksPerDay.person;
     await turn(s, true, noon);
     const { read, keep } = setup(s, noon);
-    for (let i = 0; i < CLOSER_LOOKS_PER_DAY; i += 1) await keep(text(`Saved you a plate, number ${i}.`));
-    expect(read).toHaveLength(CLOSER_LOOKS_PER_DAY);
+    for (let i = 0; i < LIMIT; i += 1) await keep(text(`Saved you a plate, number ${i}.`));
+    expect(read).toHaveLength(LIMIT);
     expect((await keep(text('Saved you one more plate tonight.'))).status).toBe('excluded');
-    expect(read).toHaveLength(CLOSER_LOOKS_PER_DAY);
+    expect(read).toHaveLength(LIMIT);
     expect((await setup(s, noon + 24 * 3_600_000).keep(text('Saved you one more plate tonight.'))).status).toBe('maybe');
   });
 

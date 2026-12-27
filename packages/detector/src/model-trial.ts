@@ -6,7 +6,7 @@
 import data from '../model-cases.json';
 import { detectWithModel, lookCloser } from './model.js';
 import { detect } from './rules.js';
-import type { Candidate, ModelJudge } from './types.js';
+import type { Candidate, JudgeResult, ModelJudge } from './types.js';
 
 export interface ModelCase {
   id: string;
@@ -36,22 +36,37 @@ export const addTallies = (a: Tally, b: Tally): Tally => ({
   unanswered: a.unanswered + b.unanswered,
 });
 
+/**
+ * What a model said about one case, whatever the bar: its id, whether it called it kind and
+ * pointed at real words in it, and how sure it was. Null when there was no usable answer.
+ */
+export type CaseAnswer = [id: string, kind: boolean | null, confidence: number | null];
+
+export interface CaseResult {
+  tally: Tally;
+  answer: CaseAnswer;
+}
+
 /** One case, judged exactly the way a real message is. */
-export async function runCase(test: ModelCase, judge: ModelJudge): Promise<Tally> {
-  let answered = false;
+export async function runCase(test: ModelCase, judge: ModelJudge): Promise<CaseResult> {
+  let said: JudgeResult | null = null;
   const watched: ModelJudge = {
     async judge(input, closer) {
-      const result = await judge.judge(input, closer);
-      answered = result !== null;
-      return result;
+      said = await judge.judge(input, closer);
+      return said;
     },
   };
   const yes =
     test.stage === 'judge'
       ? (await detectWithModel(test.candidate, watched)).decision === 'save'
       : (await lookCloser(test.candidate, detect(test.candidate), watched)) !== null;
-  if (!answered) return { found: 0, wrong: 0, unanswered: 1 };
-  return { found: yes && test.want ? 1 : 0, wrong: yes && !test.want ? 1 : 0, unanswered: 0 };
+  const heard = said as JudgeResult | null;
+  if (!heard) return { tally: { found: 0, wrong: 0, unanswered: 1 }, answer: [test.id, null, null] };
+  const quote = heard.quote.trim();
+  return {
+    tally: { found: yes && test.want ? 1 : 0, wrong: yes && !test.want ? 1 : 0, unanswered: 0 },
+    answer: [test.id, heard.isEvidence && heard.directedAtRecipient && quote !== '' && test.candidate.text.includes(quote), heard.confidence],
+  };
 }
 
 /** Answers vary a little from run to run, so one missed kind thing is not a difference. A wrong one is. */
