@@ -1,9 +1,28 @@
 import { useEffect, useState } from 'react';
 import { useApi } from '../../api/context';
-import type { ItemPage, SourceType } from '../../api/types';
+import type { ApiClient } from '../../api/client';
+import type { Item, ItemPage, SourceType } from '../../api/types';
 import { Link } from '../../app/router';
 import { QuoteCard } from '../../components/QuoteCard';
 import { useItemHandlers } from '../Home';
+
+/** The list is sorted by when something was said, so an old email just forwarded can be pages down. */
+const MAX_PAGES = 10;
+
+/** The newest thing kept since `since`, or null; `sure` is false when there was more than it could read. */
+async function newestSince(api: ApiClient, types: string[], since: number): Promise<{ item: Item | null; sure: boolean }> {
+  let cursor: string | undefined;
+  for (let n = 0; n < MAX_PAGES; n += 1) {
+    const page: ItemPage = await api.listItems({ status: 'saved', limit: 100, cursor });
+    const [fresh] = page.items
+      .filter((i) => types.includes(i.sourceType) && i.createdAt >= since)
+      .sort((a, b) => b.createdAt - a.createdAt);
+    if (fresh) return { item: fresh, sure: true };
+    if (!page.nextCursor) return { item: null, sure: true };
+    cursor = page.nextCursor;
+  }
+  return { item: null, sure: false };
+}
 
 /**
  * The first kind thing, put in front of the person as soon as it is kept: the real one, in the
@@ -23,15 +42,12 @@ export function FirstKept({ types, heardAt, since }: { types: SourceType[]; hear
   useEffect(() => {
     if (!arrived) return;
     let live = true;
-    void api
-      .listItems({ status: 'saved', limit: 100 })
-      .then((page) => {
+    void newestSince(api, wanted.split(','), since)
+      .then(({ item: found, sure }) => {
         if (!live) return;
-        const fresh = page.items
-          .filter((i) => wanted.split(',').includes(i.sourceType) && i.createdAt >= since)
-          .sort((a, b) => b.createdAt - a.createdAt);
-        setPage({ items: fresh.slice(0, 1), nextCursor: null });
-        setLooked(true);
+        setPage({ items: found ? [found] : [], nextCursor: null });
+        // Never says "not kept" without having looked at everything.
+        setLooked(found != null || sure);
       })
       // The line above already says something arrived; the next arrival looks again.
       .catch(() => undefined);
@@ -46,7 +62,7 @@ export function FirstKept({ types, heardAt, since }: { types: SourceType[]; hear
       {item ? (
         <>
           <p className="first-kept__title">This came in just now, and it is kept.</p>
-          <QuoteCard item={item} handlers={handlers} mode="saved" />
+          <QuoteCard key={item.id} item={item} handlers={handlers} mode="saved" />
         </>
       ) : note ? null : (
         <p>
