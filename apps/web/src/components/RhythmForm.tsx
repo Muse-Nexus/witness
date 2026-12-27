@@ -14,6 +14,8 @@ export const WEEKDAYS: { id: Weekday; short: string; long: string }[] = [
 ];
 
 export const DEFAULT_TIME = '08:30';
+/** Twice a week to begin with, so one arriving stays a small event. Any days can be chosen. */
+export const DEFAULT_DAYS: Weekday[] = ['tue', 'fri'];
 
 function timeZones(current: string): string[] {
   let zones: string[] = [];
@@ -27,13 +29,14 @@ function timeZones(current: string): string[] {
 }
 
 export function defaultRhythm(timezone = browserTimeZone()): RhythmSettings {
-  return { enabled: false, localTime: DEFAULT_TIME, days: WEEKDAYS.map((d) => d.id), timezone, channel: 'email' };
+  return { enabled: false, localTime: DEFAULT_TIME, days: DEFAULT_DAYS, timezone, channel: 'email' };
 }
 
 function describeDays(days: Weekday[]): string {
   if (days.length === 7) return 'every day';
   const set = new Set(days);
   if (days.length === 5 && !set.has('sat') && !set.has('sun')) return 'on weekdays';
+  if (days.length === 1 || (days.length === 2 && !(set.has('sat') && set.has('sun')))) return `on ${WEEKDAYS.filter((d) => set.has(d.id)).map((d) => d.long).join(' and ')}`;
   if (days.length === 2 && set.has('sat') && set.has('sun')) return 'on weekends';
   return `on ${WEEKDAYS.filter((d) => set.has(d.id)).map((d) => d.long).join(', ')}`;
 }

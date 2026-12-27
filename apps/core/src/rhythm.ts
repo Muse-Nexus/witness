@@ -12,6 +12,8 @@ import { showableDate } from './dates.js';
 export const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 export type Weekday = (typeof WEEKDAYS)[number];
 export const ALL_DAYS: readonly Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+/** Where a new account's schedule starts (still off until it is chosen): twice a week. */
+export const DEFAULT_DAYS = 'tue,fri';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

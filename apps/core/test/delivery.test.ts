@@ -25,7 +25,7 @@ interface Rhythm {
 }
 
 async function enableRhythm(session: Session, body: Record<string, unknown> = {}): Promise<Rhythm> {
-  const res = await call('/api/v1/rhythm', asUser(session, { method: 'PUT', body: { enabled: true, localTime: '08:30', timezone: 'Pacific/Honolulu', ...body } }));
+  const res = await call('/api/v1/rhythm', asUser(session, { method: 'PUT', body: { enabled: true, localTime: '08:30', timezone: 'Pacific/Honolulu', days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], ...body } }));
   expect(res.status).toBe(200);
   return (await res.json()) as Rhythm;
 }
@@ -64,6 +64,12 @@ function post(link: string, extra: Record<string, string> = {}) {
 }
 
 describe('rhythm settings', () => {
+  it('starts a new account at twice a week, and off', async () => {
+    const session = await signIn();
+    const res = await call('/api/v1/rhythm', asUser(session));
+    expect(await res.json()).toMatchObject({ enabled: false, days: ['tue', 'fri'], localTime: '08:30' });
+  });
+
   it('enabling records consent and schedules the next local time', async () => {
     const session = await signIn();
     const before = Date.now();

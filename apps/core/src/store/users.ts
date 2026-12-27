@@ -1,4 +1,5 @@
 import { newInboundSlug } from '../crypto.js';
+import { DEFAULT_DAYS } from '../rhythm.js';
 import { first, isUniqueViolation, newId, run } from './db.js';
 
 export interface UserRow {
@@ -55,8 +56,8 @@ export async function createUser(db: D1Database, input: { email: string; timezon
           .bind(user.id, user.email, user.inbound_slug, user.timezone, user.created_at),
         db.prepare('INSERT INTO user_addresses (user_id, address, verified_at) VALUES (?1, ?2, ?3)').bind(user.id, email, input.now),
         db
-          .prepare('INSERT INTO rhythms (user_id, enabled, timezone, updated_at) VALUES (?1, 0, ?2, ?3)')
-          .bind(user.id, user.timezone, input.now),
+          .prepare('INSERT INTO rhythms (user_id, enabled, days, timezone, updated_at) VALUES (?1, 0, ?4, ?2, ?3)')
+          .bind(user.id, user.timezone, input.now, DEFAULT_DAYS),
       ]);
       return user;
     } catch (error) {
