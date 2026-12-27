@@ -721,6 +721,14 @@ Changes and additions made while building `apps/core` (details in `apps/core/REA
   is stored.
 - **Hold close.** `items.held_at` (migration `0012`), set by `PATCH /items/:id {held}`;
   items carry `held`. It only changes the order of delivery (above) and of Look back.
+- **Never taken in on its own.** Hard exclusions in `lexicon.json` drop a message with a
+  password, a card, bank account or ID number, or mail from a medical office or patient
+  portal, even beside kind words. They run before the AI check, and in Witness for Mac's
+  prefilter from the release that carries this lexicon. A person's own words about health
+  ("proud of you for getting through chemo") are kept as before.
+- **The first one, in setup.** The email step opens the person's own Gmail on the filter's
+  phrases, and each setup step shows the newest thing kept since the page opened, or says it
+  was not kept. No example stands in for a real one, and no totals are shown.
 - **Default days.** A new account's schedule starts at Tuesday and Friday, 8:30, and off
   until it is chosen. The column default in `0001` stays daily; no existing schedule changed.
 - **Pictures and printing.** A kept card can be saved as a square picture, drawn in the

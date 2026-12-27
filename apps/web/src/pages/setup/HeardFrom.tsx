@@ -3,6 +3,7 @@ import { useApi } from '../../api/context';
 import type { SourceType } from '../../api/types';
 import { relativeAgo } from '../../lib/format';
 import { useResource } from '../../lib/useResource';
+import { FirstKept } from './FirstKept';
 
 /** How often the line looks again while the page is in view, so a check shows up without a reload. */
 export const HEARD_FROM_POLL_MS = 5000;
@@ -16,6 +17,7 @@ export function HeardFrom({ types, what, check }: { types: SourceType[]; what: s
   const api = useApi();
   const status = useResource(() => api.status());
   const [now, setNow] = useState(() => Date.now());
+  const [since] = useState(() => Date.now());
   const { reload } = status;
 
   // The line says how to check, so it looks again every few seconds while the page is in view.
@@ -31,8 +33,11 @@ export function HeardFrom({ types, what, check }: { types: SourceType[]; what: s
   const times = status.data.sources.filter((s) => types.includes(s.type) && s.lastAt != null).map((s) => s.lastAt as number);
   const last = times.length ? Math.max(...times) : null;
   return (
-    <p className="step__aside heard-from" role="status">
-      {last != null ? `Witness last heard from ${what} ${relativeAgo(last, now)}.` : `Witness has not heard from ${what} yet. ${check}`}
-    </p>
+    <>
+      <p className="step__aside heard-from" role="status">
+        {last != null ? `Witness last heard from ${what} ${relativeAgo(last, now)}.` : `Witness has not heard from ${what} yet. ${check}`}
+      </p>
+      <FirstKept types={types} heardAt={last} since={since} />
+    </>
   );
 }

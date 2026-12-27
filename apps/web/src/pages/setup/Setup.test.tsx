@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { createClient } from '../../api/client';
+import { sampleItems } from '../../api/mockData';
 import { createMockApi } from '../../api/mock';
 import { App } from '../../app/App';
 import { callsTo, renderApp } from '../../test/render';
@@ -180,6 +181,17 @@ describe('Setup wizard', () => {
       mock.state.arrivals.push({ type: 'email', at: Date.now() });
       await vi.advanceTimersByTimeAsync(6000);
       expect(await screen.findByText('Witness last heard from your email just now.')).toBeInTheDocument();
+      expect(await screen.findByText(/It arrived, and was not kept as it is\./)).toBeInTheDocument();
+      // Then a kind one: the real card, there in setup, and nothing older passed off as new.
+      const [sample] = sampleItems(Date.now());
+      mock.state.items.push({ ...sample!, id: 'old', quote: 'An older one.', createdAt: Date.now() - 86_400_000 });
+      // More than a page of things said later than it: an old email just forwarded sorts below them all.
+      for (let i = 0; i < 120; i += 1) mock.state.items.push({ ...sample!, id: `later-${i}`, quote: `Later ${i}`, occurredAt: Date.now() - i, createdAt: Date.now() - 86_400_000 });
+      mock.state.items.push({ ...sample!, id: 'new', occurredAt: Date.UTC(2020, 1, 1), createdAt: Date.now() });
+      await vi.advanceTimersByTimeAsync(6000);
+      expect(await screen.findByText('This came in just now, and it is kept.')).toBeInTheDocument();
+      expect(screen.getByText(/You were the calmest person in the room today\./)).toBeInTheDocument();
+      expect(screen.queryByText('An older one.')).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }
