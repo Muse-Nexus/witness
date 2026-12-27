@@ -440,8 +440,10 @@ try {
   await step('e. rhythm: consent, save, send one now; a delivery link confirms on GET and acts on POST', async () => {
     await page.goto(`${ORIGIN}/app/setup?step=rhythm`);
     await page.setValue('Time', '07:45');
-    await page.check('Saturday', false);
-    await page.check('Sunday', false);
+    // A new account starts at Tuesday and Friday; this one wants every weekday.
+    const start = (await api('GET', '/api/v1/rhythm')).body;
+    assert(!start.enabled && start.days.join() === 'tue,fri', `starts off, at twice a week (${JSON.stringify(start)})`);
+    for (const day of ['Monday', 'Wednesday', 'Thursday']) await page.check(day);
     await page.check("I'm choosing this now, so Witness can email me on these days.");
     await page.click('Turn on emails');
     await page.waitForText('Saved. Witness will email you at 7:45 AM on weekdays.');

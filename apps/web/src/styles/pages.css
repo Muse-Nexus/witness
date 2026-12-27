@@ -1661,6 +1661,11 @@
     display: none;
   }
 
+  .page:has(.look-back) .container {
+    max-width: none;
+    padding-inline: 0;
+  }
+
   .print-area .quote-card {
     break-inside: avoid;
     box-shadow: none;
@@ -1670,7 +1675,8 @@
 
   .print-area[data-layout='stickers'] .gallery {
     display: grid;
-    grid-template-columns: repeat(3, 2.5in);
+    /* Three across on Letter, two on A4: as many whole squares as the paper holds. */
+    grid-template-columns: repeat(auto-fill, 2.5in);
     gap: 0.08in;
     align-items: start;
     columns: auto;
@@ -1688,9 +1694,17 @@
     border-radius: 0.12in;
   }
 
+  /* The whole photo, made smaller: never cropped. */
   .print-area[data-layout='stickers'] .quote-card__media {
-    max-height: 1in;
-    overflow: hidden;
+    background: none;
+    border-radius: 0;
+  }
+
+  .print-area[data-layout='stickers'] .quote-card__media img {
+    width: auto;
+    max-width: 100%;
+    max-height: 1.9in;
+    margin-inline: auto;
   }
 
   .print-area[data-layout='stickers'] .quote-card__quote {
