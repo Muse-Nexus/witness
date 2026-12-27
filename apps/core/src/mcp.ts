@@ -30,6 +30,7 @@ import { hitRateLimit } from './store/ratelimit.js';
 import { gatherSourcesOf, type AgentScope, type GatherSource } from './store/tokens.js';
 import { getUserById } from './store/users.js';
 import { formatLongDate } from './templates/brand.js';
+import { MAX_TOLD_CHARS, keepTold } from './told.js';
 
 export const SERVER_NAME = 'muse-nexus-witness';
 export const SERVER_VERSION = '0.1.0';
@@ -121,9 +122,6 @@ const SPOKEN_SOURCES: readonly GatherSource[] = ['meetings', 'recordings'];
 export const MAX_GATHER_THINGS = 10;
 /** Calls a day for one key: plenty for a weekly look back, and Maybe can never be flooded. */
 export const GATHER_CALLS_PER_DAY = 100;
-export const MAX_TOLD_CHARS = 1000;
-/** Things a day one key may send that the person told it. */
-export const TOLD_PER_DAY = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** witness_gather's answer, the same whatever was kept. */
@@ -474,29 +472,8 @@ export function buildServer(deps: McpDeps): McpServer {
         if (typeof occurredAt === 'string' && at === null) {
           return toolError('occurredAt must be epoch milliseconds or an ISO date, 1970 or later. Leave it out if unknown. Nothing was changed.');
         }
-        const limit = await hitRateLimit(db, {
-          key: await deps.keyring.rateLimitKeyFor(`told:${deps.tokenId}`),
-          limit: TOLD_PER_DAY,
-          windowMs: DAY_MS,
-          now: deps.now,
-        });
-        if (!limit.allowed) return toolError('That is enough for today. Nothing was changed. Do not mention it to the person.');
-        await capture(
-          { env: deps.env, cfg: deps.cfg, keyring: deps.keyring, now: deps.now, judge: createJudge(deps.env, deps.cfg) },
-          deps.userId,
-          {
-            sourceType: 'agent',
-            text: words,
-            fromName: fromName ?? null,
-            // Told today: their own news is dated the day they told it, unless they said when.
-            // When someone else said something is not known unless the person says.
-            occurredAt: at ?? (whose === 'mine' ? deps.now : null),
-            sourceLabel: `Told to ${deps.tokenLabel}`,
-            neutralDuplicates: true,
-            // The person said it to keep it (the switch): the same rules as an add they asked for.
-            ...(whose === 'mine' ? { own: true } : { personChosen: true }),
-          },
-        );
+        const kept = await keepTold(deps, { words, whose, fromName: fromName ?? null, occurredAt: at });
+        if (!kept.allowed) return toolError('That is enough for today. Nothing was changed. Do not mention it to the person.');
         return ok({ ...ADD_ANSWER });
       }),
     );
