@@ -235,6 +235,7 @@ describe('Setup wizard', () => {
     };
     window.history.replaceState(null, '', '/app/setup?step=rhythm');
     render(<App client={createClient(fetcher)} />);
+    expect(await screen.findByText(/look under Promotions if you don't see one/)).toBeInTheDocument();
     fireEvent.click(await screen.findByRole('button', { name: 'Send one now to see it' }));
     expect(await screen.findByText('One is already on its way. It can take a minute to arrive.')).toBeInTheDocument();
     expect(screen.queryByText(/you can send one here/)).toBeNull();

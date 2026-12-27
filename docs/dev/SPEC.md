@@ -714,8 +714,9 @@ for Tuesday"): the exact quote large (Fraunces/Georgia italic), then
 `— {fromName or "Someone"} · {Month D, YYYY or "Date unknown"} · {sourceLabel}`,
 the image (signed 7-day URL) if any, then quiet links: *Skip the next one* ·
 *Pause a week* · *Remove this from Witness* · *Never save from them* (known sender).
-It is laid out as a note, with no banner: mail apps sort by how an email looks, and
-Gmail put the earlier, more designed one under Promotions.
+It is laid out as a note, with no banner. Gmail still puts it under Promotions, as it does a
+plain operator email from the same address, while sign-in emails go to Updates or Primary, and
+SPF, DKIM and DMARC pass. So the look does not decide it; the schedule form says how to move it.
 Footer: "You chose this schedule on {date}. Change or stop it any time." and
 "If you are in crisis, call or text 988 (US) or visit findahelpline.com." No other
 commentary. Never add words that tell the person how to feel.

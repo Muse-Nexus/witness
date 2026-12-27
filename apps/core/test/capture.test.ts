@@ -874,7 +874,7 @@ describe('items API', () => {
   it('promises the first run that will send, never one that finds everything sent in the last 30 days', async () => {
     const DAY = 24 * 60 * 60 * 1000;
     const session = await signIn();
-    await call('/api/v1/rhythm', asUser(session, { method: 'PUT', body: { enabled: true, localTime: '08:30', timezone: 'Pacific/Honolulu' } }));
+    await call('/api/v1/rhythm', asUser(session, { method: 'PUT', body: { enabled: true, localTime: '08:30', days: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], timezone: 'Pacific/Honolulu' } }));
     await addManual(session, { quote: 'You made my whole week, thank you.' });
     const status = async () => (await (await call('/api/v1/status', asUser(session))).json()) as { deliverable: number; rhythm: { nextAt: number | null } };
     const deliveries = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM deliveries WHERE user_id = ?1 AND status = ?2').bind(session.userId, 'sent').first<{ n: number }>())!.n;
