@@ -11,7 +11,7 @@ chose.
 
 You set it up once. After that it needs nothing from you.
 
-This is milestone 2 (version 0.2.3): a menu-bar app, **Witness.app**, with a
+This is milestone 2 (version 0.2.4): a menu-bar app, **Witness.app**, with a
 guided setup, on top of the same Swift library and command-line tool
 (`witness-mac`) as milestone 1. Photos come next (see [Roadmap](#roadmap-m3)).
 The step-by-step guide for people is [docs/guides/mac.md](../../docs/guides/mac.md).
@@ -171,8 +171,19 @@ The rest of your address book never leaves the Mac.
   conversation, and Messages' own ID for it (so the server can skip
   duplicates). With names on, it also sends the name you saved for that
   sender (cut to 200 UTF-16 units, as the server counts, never in the middle
-  of a character). Never whole threads, never attachments, never your own
+  of a character). Never whole threads, never your own
   messages, never your address book.
+- **Pictures are off until you turn them on.** Then the picture that came with
+  kept words goes too: in the same message, or right before or after it from the
+  same person, one to one, within two minutes. It is sent only after the server
+  has kept the words (`PUT /api/v1/capture/:id/picture`), as a new JPEG of at most
+  1,600 pixels with no metadata, so without place, time or camera. No other
+  attachment is ever read or sent.
+- **A conversation is shown on your Mac and nowhere else.** **See the
+  conversation** in Witness on the web opens
+  `witness://conversation?at=<time>`. The app reads the messages around that
+  time from `chat.db`, shows them in a window, and lets them go when it closes.
+  They are never sent, saved or logged.
 - **Everything else stays on your Mac.** Messages without a positive cue, and
   anything excluded, are not sent in any form, not even as counts.
 - **One switch changes that, and it is yours.** If you turn on **Look closer for
@@ -202,7 +213,7 @@ You need macOS 14 or later and Xcode 16 or later (Swift 6).
 
 ```sh
 cd apps/mac
-scripts/build-app.sh          # .build/Witness.app and .build/Witness-0.2.3.dmg
+scripts/build-app.sh          # .build/Witness.app and .build/Witness-0.2.4.dmg
 scripts/build-app.sh --lint   # only check App/Info.plist and App/Witness.entitlements
 ```
 

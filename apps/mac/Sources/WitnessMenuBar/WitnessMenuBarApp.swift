@@ -52,6 +52,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.launch()
     }
 
+    /// Links from Witness on the web (`ConversationLink`).
+    func application(_ application: NSApplication, open urls: [URL]) {
+        #if DEBUG
+        if snapshots != nil { return }
+        #endif
+        if let url = urls.first { model.openLink(url) }
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         model.shutdown()
     }

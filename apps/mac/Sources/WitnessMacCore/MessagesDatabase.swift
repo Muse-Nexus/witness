@@ -101,8 +101,8 @@ public final class MessagesDatabase {
 
     /// Standardized file path of the open database.
     public let path: String
-    private let sqlite: ReadOnlySQLite
-    private let messageColumns: Set<String>
+    let sqlite: ReadOnlySQLite
+    let messageColumns: Set<String>
 
     public init(url: URL = MessagesDatabase.defaultURL) throws {
         path = url.standardizedFileURL.path

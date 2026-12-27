@@ -5,6 +5,7 @@ import { CATEGORIES, CATEGORY_LABELS, canBlockSender } from '../lib/categories';
 import { formatDate, fromDateInputValue, toDateInputValue } from '../lib/format';
 import { noteColor } from '../lib/noteColor';
 import { QuoteMark } from './Brand';
+import { whereItWasSaid } from '../lib/original';
 import { SharePicture } from './SharePicture';
 import { Menu, type MenuAction } from './Menu';
 
@@ -256,6 +257,8 @@ export function QuoteCard({ item, handlers, mode = 'saved' }: { item: QuoteCardI
   const [editing, setEditing] = useState(false);
   const [blocking, setBlocking] = useState(false);
   const [sharing, setSharing] = useState(false);
+  /** What to say once the original was asked for, in case nothing opened. */
+  const [opened, setOpened] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -275,6 +278,8 @@ export function QuoteCard({ item, handlers, mode = 'saved' }: { item: QuoteCardI
     actions.push({ label: 'Never save from this sender', tone: 'danger', onSelect: () => setBlocking(true) });
   }
   if (mode === 'saved' && item.quote) actions.push({ label: 'Make a picture', onSelect: () => setSharing(true) });
+  const original = whereItWasSaid(item);
+  if (original) actions.push({ label: original.label, onSelect: () => setOpened(original.open()) });
   actions.push({ label: 'Edit details', onSelect: () => setEditing(true) });
 
   const keep = handlers.onKeep;
@@ -287,6 +292,16 @@ export function QuoteCard({ item, handlers, mode = 'saved' }: { item: QuoteCardI
         <Menu label={`Options for ${about(item)} from ${who(item)}`} actions={actions} onOpenChange={setMenuOpen} />
       </div>
       <QuoteBody item={item} />
+      {opened && (
+        <div className="quote-card__confirm" role="status">
+          <p className="quote-card__confirm-note">{opened}</p>
+          <div className="button-row">
+            <button type="button" className="btn btn--quiet btn--small" onClick={() => setOpened(null)}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
       {sharing && <SharePicture item={item} onClose={() => setSharing(false)} />}
       {blocking && (
         <BlockConfirm

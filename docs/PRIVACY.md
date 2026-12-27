@@ -97,7 +97,13 @@ to. Choose an operator you trust, or run your own.
   counts, never message text. Its key is sent only to the Witness address it
   was saved for. If you turn on names, it reads your Contacts on the Mac and
   sends only the name you saved for the sender of a message it is already
-  sending; your address book stays on the Mac.
+  sending; your address book stays on the Mac. If you turn on pictures, it also
+  sends the picture that came with a message your Witness just kept, as a smaller
+  copy without where or when it was taken.
+- **Seeing a message in its conversation:** the messages around it are read and
+  shown by Witness for Mac, on your Mac. They are never sent to Witness or saved.
+  The link says only when the message was sent. **Find it in Gmail** opens a
+  search for the first few words in your own Gmail.
 - **Chats and transcripts you bring in:** your browser reads the file. The file
   is not uploaded, and no AI sees it. For each thing you tick, Witness is sent
   the kind part, who said it, when, and where it is from. Now and then it needs

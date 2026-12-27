@@ -32,7 +32,9 @@ public enum SetupCopy {
     public static let names = "Witness can look up who sent a kind message in your Contacts, so it shows their name. Your contacts stay on this Mac. Each message Witness sends carries the sender’s phone number or email; with names on, the name you saved for them goes with it too."
     public static let lookback = "Witness looks through your messages from the time you choose and sends the ones that might be kind, a few at a time. Everything else stays on this Mac, unless you turned on the closer look in your Witness settings. Your Witness keeps just the kind ones. After that, it looks only at new messages, each one once."
 
-    public static let all = [messagesAccess, names, lookback]
+    public static let pictures = "When someone sends a picture with kind words, Witness can keep it beside them. It goes only after your Witness has kept the words: a smaller copy, without where or when it was taken. No other picture leaves this Mac."
+
+    public static let all = [messagesAccess, names, lookback, pictures]
 }
 
 public enum StepOutcome: String, Codable, Equatable, Sendable {

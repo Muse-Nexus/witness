@@ -290,7 +290,8 @@ export async function deleteItems(
     db.prepare('UPDATE offers SET item_id = NULL WHERE user_id = ?1 AND item_id = ?2').bind(userId, id),
     db.prepare('UPDATE deliveries SET item_id = NULL WHERE user_id = ?1 AND item_id = ?2').bind(userId, id),
   ]);
-  await db.batch([...statements, ...also]);
+  // `also` first: it reads the rows that are about to go.
+  await db.batch([...also, ...statements]);
 }
 
 export function itemsFromSender(db: D1Database, userId: string, senderKey: string): Promise<Pick<ItemRow, 'id' | 'media_key'>[]> {

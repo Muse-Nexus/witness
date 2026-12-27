@@ -31,6 +31,10 @@ and screenshots come in M3 (see the [roadmap](../../ROADMAP.md)). The
   phone number or email, when it was sent, the service (iMessage, SMS or
   RCS), whether the chat was direct or a group, and Messages' own ID for it,
   so nothing is kept twice.
+- If you turn on **Keep the picture that came with kind words**, the picture
+  someone sent with a kept message goes to your Witness too, after the words are
+  kept: a smaller copy, without where or when it was taken. No other picture
+  leaves your Mac.
 - The menu bar shows **how it is doing**: connected or not, whether it can
   read Messages, and when it last checked. It never shows message text or who
   sent anything, and it does not count what it sent.
@@ -51,8 +55,8 @@ and screenshots come in M3 (see the [roadmap](../../ROADMAP.md)). The
 ## Get the app
 
 Download
-[Witness-0.2.3.dmg](https://github.com/Muse-Nexus/witness/releases/download/mac-v0.2.3/Witness-0.2.3.dmg)
-from the [Witness for Mac 0.2.3 release](https://github.com/Muse-Nexus/witness/releases/tag/mac-v0.2.3).
+[Witness-0.2.4.dmg](https://github.com/Muse-Nexus/witness/releases/download/mac-v0.2.4/Witness-0.2.4.dmg)
+from the [Witness for Mac 0.2.4 release](https://github.com/Muse-Nexus/witness/releases/tag/mac-v0.2.4).
 Version 0.2.1 corrects the upload disclosure before Messages access and in the
 Contacts permission prompt. If you have 0.2.0, read the release notes before
 updating. A completed setup resumes capture when Witness opens. Choose Pause
@@ -72,7 +76,7 @@ cd witness/apps/mac
 scripts/build-app.sh
 ```
 
-This makes `.build/Witness-0.2.3.dmg`. Open it and drag **Witness** into
+This makes `.build/Witness-0.2.4.dmg`. Open it and drag **Witness** into
 **Applications**, then open Witness from Applications. (Keep it in
 Applications: Full Disk Access and start at login are tied to where the app
 is.)
@@ -127,11 +131,30 @@ the menu.
    time later in **Settings…**: Witness then looks through only the older
    messages, once, and keeps nothing twice.
 
+   On the same page, **Keep the picture that came with kind words** is off until
+   you turn it on. It counts a picture in the same message, or one the same
+   person sent right before or after it, within two minutes, in a one-to-one
+   chat. Your own pictures, stickers and moving pictures are left alone.
+
 Choose **Start checking** on the last step when the key and Messages access are ready,
 or **Save setup** if you skipped either. Closing an unfinished window saves progress
 and leaves checking off. The final screen shows what is missing and opens the step
 that fixes it. Once ready, Witness checks a few seconds after new messages arrive
 and every 10 minutes.
+
+## See a message in its conversation
+
+Witness keeps only the kind words. To see what was being said around them, open
+Witness in a browser on this Mac, open the menu on a text and choose **See the
+conversation**. (From version 0.2.4. Your browser may ask whether to open
+Witness.) A small window shows the messages on either side, with a button that
+opens the chat in Messages.
+
+The window reads Messages on your Mac at that moment. Nothing in it is sent to
+Witness or saved, and the link from the web page holds only the time the message
+was sent. It works on the Mac that has your messages, not on a phone. For an
+email, the menu offers **Find it in Gmail** instead, which searches your own
+mailbox for the first few words.
 
 ## Day to day
 

@@ -578,6 +578,7 @@ All JSON errors: `{ "error": { "code": string, "message": string } }`.
 | POST `/api/v1/items/:id/block-sender` | session | Adds sender to blocked_senders, removes item |
 | GET `/api/v1/items/:id/media` | session or `?sig=` | Decrypted media stream |
 | POST `/api/v1/capture` | device(capture) / agent(add) / session | Detector → saved/maybe/excluded (see below) |
+| PUT `/api/v1/capture/:id/picture` | device(capture) | `{base64, mediaType}`: the picture that came with a `text` item kept in the last hour that has none. `{ok: true}`, or the same 404 for every item it cannot go on |
 | POST `/api/v1/told` `{words (≤ 1000), occurredAt?, sourceRef?}` | agent(told) | The person's own words, for an assistant that does not speak MCP: the same switch, rules, daily limit and `202 {status: "accepted"}` as `witness_told` with `whose: "mine"` (§9). 403 while the switch is off |
 | GET/PUT `/api/v1/rhythm` | session | `{enabled, localTime, days[], timezone, channel}`; enabling sets `consented_at` |
 | POST `/api/v1/rhythm/pause` `{days}` · `/resume` · `/send-now` | session (pause also agent) | |
@@ -1131,7 +1132,7 @@ route is a 404. Routes:
      Gmail filter, connect the Gmail API, expand model eligibility or promise full recall.
   2. **Texts & photos** — iPhone: "Send to Witness" Shortcut (device token + URL) and
      Message automation guide; Mac: Witness for Mac. As built, the Mac card's "Download
-     Witness for Mac" links to the signed, notarized disk image on the `mac-v0.2.3`
+     Witness for Mac" links to the signed, notarized disk image on the `mac-v0.2.4`
      release (a Mac-only link, bumped with each Mac release, never the repository-wide
      `releases/latest`), links the Mac guide (`docs/guides/mac.md`, which also covers
      building from source), and lists four steps: open the download, drag Witness to
@@ -1286,7 +1287,22 @@ M1 as built (details in `apps/mac/README.md`, which also holds the Mac roadmap):
   sent is over its limit). `FullDiskAccess.check` returns `.unavailable(errno)` for
   errors other than EPERM/EACCES/ENOENT. `CaptureRequest` sends no `fromName` in M1.
 
-M2 as built (source version 0.2.3; `WitnessMacVersion.current`, also the CLI's user agent):
+Since 0.2.4:
+- **In conversation.** The web card's menu offers **See the conversation** for a text from
+  Messages, on a Mac only (`apps/web/src/lib/original.ts`): `witness://conversation?at=<ms>`,
+  a time and nothing else. `MessagesDatabase.conversation(at:)` finds the incoming message
+  sent at exactly that millisecond and up to 8 on either side in the same chat (no tapbacks,
+  group events or retracted ones). `ConversationWindow` shows it; nothing is sent, saved or
+  logged, and the window is not restorable. Any page can open the link, so it only ever shows
+  the person their own screen. Email items offer **Find it in Gmail**, a search in the person's
+  own mailbox. The server has no part in either.
+- **Pictures** (`AppState.picturesEnabled`, off by default). After a capture that made a new
+  item (the answer has an `id`), `MessagesDatabase.picture(with:)` looks for a picture in the
+  same message, else in the message right before or after from the same handle with no words,
+  one to one, within 2 minutes. `PictureCopy` makes a new JPEG, at most 1,600 px, from the
+  pixels alone (no EXIF, GPS or camera). One attempt; the words are kept either way.
+
+M2 as built (source version 0.2.4; `WitnessMacVersion.current`, also the CLI's user agent):
 - `WitnessMenuBar` executable target (SwiftUI, macOS 14+): `MenuBarExtra` (window style)
   as an agent app (`LSUIElement`, no Dock icon), Muse Nexus styled (ink/cream/coral,
   `▍MUSE NEXUS` over `Witness.`). The panel shows states only: connection, Full Disk
