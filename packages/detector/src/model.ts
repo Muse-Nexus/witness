@@ -227,6 +227,8 @@ export interface AnthropicJudgeOptions {
   /** Request timeout in milliseconds. */
   timeoutMs?: number;
   maxRetries?: number;
+  /** Told when the API could not be used, with its status if there was one. Never any message text. */
+  onError?: (status: number | null) => void;
   /** Custom fetch (tests, or runtimes that need one). */
   fetch?: typeof fetch;
 }
@@ -260,7 +262,9 @@ export function anthropicJudge(opts: AnthropicJudgeOptions): ModelJudge {
         const block = response.content.find((b) => b.type === 'text');
         if (!block || block.type !== 'text') return null;
         return parseJudgeResult(JSON.parse(block.text));
-      } catch {
+      } catch (error) {
+        const status = (error as { status?: unknown } | null)?.status;
+        opts.onError?.(typeof status === 'number' ? status : null);
         return null;
       }
     },

@@ -496,7 +496,9 @@ up, with the same prompts and the same rules around the answer. It runs a few ca
 tick. The new model is used when it takes in no more that is not kind and finds as many kind
 ones (one fewer is allowed, since answers vary a little). Otherwise nothing changes, it is not
 tested again against that model, and a person looks. `OPERATOR_EMAIL` is told either way, with
-counts only. Setting `WITNESS_MODEL` to another model always wins. The closer look's set is not
+counts only, and also when Anthropic refuses the key (once a week at most), since the AI check
+then stops without anything else showing it. Each failed call logs `judge.error` with its status
+and no text. Setting `WITNESS_MODEL` to another model always wins. The closer look's set is not
 for tuning prompts on.
 
 ## 7. Crypto

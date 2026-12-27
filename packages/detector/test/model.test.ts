@@ -309,10 +309,12 @@ describe('lookCloser', () => {
       return new Response('{}', { status: 400, headers: { 'content-type': 'application/json' } });
     });
     vi.stubGlobal('fetch', fetchMock);
-    const judge = anthropicJudge({ apiKey: 'sk-test-not-real', maxRetries: 0 });
+    const errors: (number | null)[] = [];
+    const judge = anthropicJudge({ apiKey: 'sk-test-not-real', maxRetries: 0, onError: (status) => errors.push(status) });
     await look(PLATE, judge);
     await detectWithModel(BORDERLINE, judge);
     vi.unstubAllGlobals();
     expect(systems).toEqual([CLOSER_LOOK_PROMPT, JUDGE_SYSTEM_PROMPT]);
+    expect(errors).toEqual([400, 400]);
   });
 });

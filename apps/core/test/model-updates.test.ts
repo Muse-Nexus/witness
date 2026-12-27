@@ -123,6 +123,17 @@ describe('model updates', () => {
     expect(await step()).toBe('waiting');
   });
 
+  it('says so when Anthropic refuses the key, once a week at most', async () => {
+    const sent: OutgoingMail[] = [];
+    const step = (now: number) =>
+      stepModelUpdates({ env: testEnv, cfg: config(testEnv), now, mailer: { send: async (m) => (sent.push(m), {}) }, fetch: (async () => new Response('', { status: 401 })) as typeof fetch });
+    await expect(step(NOON)).rejects.toThrow('models 401');
+    expect(await step(NOON + 1000)).toBe('waiting');
+    expect(sent.map((m) => m.subject)).toEqual(['Witness: the AI check is not working']);
+    await expect(step(NOON + CHECK_EVERY_MS)).rejects.toThrow('models 401');
+    expect(sent).toHaveLength(2);
+  });
+
   it('compares only within a family, newest first', () => {
     expect(newerModel(LISTED, OLD)).toBe(NEW);
     expect(newerModel(LISTED, NEW)).toBeNull();
