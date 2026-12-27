@@ -112,6 +112,8 @@ Set these `vars` in `apps/core/wrangler.jsonc`:
 | `ALLOWED_EMAILS` | `you@example.com,friend@example.com` | Used when `SIGNUPS` is `invite` |
 | `WITNESS_JUDGE` | `none` or `anthropic` | Optional model judge; defaults to `none` |
 | `WITNESS_MODEL` | `claude-haiku-4-5` | Model for the judge |
+| `WITNESS_MODEL_UPDATES` | `off` or `auto` | Optional; test newer models and move to one that does as well. Defaults to `off` |
+| `OPERATOR_EMAIL` | your address | Optional; told how each model test went |
 | `GOOGLE_CLIENT_ID` | `1234-abc.apps.googleusercontent.com` | Optional. Adds **Continue with Google** to the sign-in page (see below). It is public, not a secret |
 | `SOCIAL_FANOUT_URL` | `https://socialfanout.com` | Where Social Fanout runs. A person's Social Fanout key is sent here once, so change it only if you host your own |
 
@@ -310,6 +312,12 @@ messages: up to 100 a day for one person and 2,000 a day for the whole instance
 (`CLOSER_LOOKS_PER_DAY` and `CLOSER_LOOKS_PER_DAY_ALL` in `apps/core/src/capture.ts`).
 Each is one small model call. Tell the people who use your instance that it is on (see
 [Privacy](PRIVACY.md)).
+
+Models get old. With `WITNESS_MODEL_UPDATES=auto`, Witness looks once a week for a newer model of
+the same family and gives it the same test as the one in use, on made-up messages: under 100 short
+questions to each, once per new model. If it does as well, Witness moves to it. If not, nothing
+changes, and `OPERATOR_EMAIL` hears about it so you can look. To choose for yourself, set
+`WITNESS_MODEL`; that always wins.
 
 ## Backups
 

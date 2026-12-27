@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./gmail": "./src/gmail.ts",
     "./rules": "./src/rules.ts",
+    "./model-trial": "./src/model-trial.ts",
     "./lexicon.json": "./lexicon.json"
   },
   "scripts": {
@@ -16,6 +17,7 @@
     "typecheck": "tsc --noEmit -p .",
     "corpus": "bun scripts/corpus-report.ts",
     "parity": "bun scripts/prefilter-parity.ts",
+    "model-cases": "bun scripts/model-cases.ts",
     "judge-eval": "bun scripts/judge-eval.ts"
   },
   "dependencies": {

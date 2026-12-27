@@ -5,6 +5,7 @@ import { runDueRhythms, type CronReport } from './delivery.js';
 import { config, type AppEnv } from './env.js';
 import { createMailer } from './mail/index.js';
 import { sweepMediaKeys } from './media.js';
+import { stepModelUpdates } from './model-updates.js';
 import { run } from './store/db.js';
 import { pruneConfirmations } from './store/confirmations.js';
 import { pruneRateLimits } from './store/ratelimit.js';
@@ -26,11 +27,17 @@ export async function housekeeping(db: D1Database, now: number): Promise<void> {
 
 export async function runScheduled(env: AppEnv, now: number): Promise<CronReport> {
   const cfg = config(env);
-  const report = await runDueRhythms({ env, cfg, keyring: Keyring.fromSecret(env.WITNESS_MASTER_KEY), mailer: createMailer(env, cfg), now });
+  const mailer = createMailer(env, cfg);
+  const report = await runDueRhythms({ env, cfg, keyring: Keyring.fromSecret(env.WITNESS_MASTER_KEY), mailer, now });
   await housekeeping(env.DB, now);
   // What deleting an account or removing an item could not finish by itself.
   const deletedAccounts = await sweepDeletedAccounts(env, now);
   const removedImages = await sweepMediaKeys(env);
-  console.log(JSON.stringify({ event: 'cron', ...report, deletedAccounts, removedImages }));
+  // Last, and never in the way of the rest: a model test that fails is tried again.
+  const modelUpdates = await stepModelUpdates({ env, cfg, mailer, now }).catch((error: unknown) => {
+    console.error(JSON.stringify({ event: 'model_updates.error', error: error instanceof Error ? error.message.slice(0, 80) : 'unknown' }));
+    return 'error';
+  });
+  console.log(JSON.stringify({ event: 'cron', ...report, deletedAccounts, removedImages, modelUpdates }));
   return report;
 }

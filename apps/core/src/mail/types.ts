@@ -1,4 +1,4 @@
-export type MailKind = 'magic_link' | 'delivery';
+export type MailKind = 'magic_link' | 'delivery' | 'operator';
 
 export interface OutgoingMail {
   kind: MailKind;
