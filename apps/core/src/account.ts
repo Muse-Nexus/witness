@@ -2,6 +2,7 @@
  * Export everything (decrypted, media as base64) and delete everything
  * (D1 rows and R2 objects). Both always work (SPEC §2).
  */
+import { leftRecord } from './store/usage.js';
 import { base64Encode, type Keyring } from './crypto.js';
 import { inboundAddressFor, type AppEnv, type Config } from './env.js';
 import { toApiItem } from './items.js';
@@ -115,6 +116,7 @@ const USER_TABLES = [
   'sessions',
   'user_addresses',
   'oauth_codes',
+  'usage_days',
 ] as const;
 
 /**
@@ -139,6 +141,7 @@ export async function deleteAccount(env: AppEnv, user: UserRow, now: number): Pr
     ...USER_TABLES.map((table) => db.prepare(`DELETE FROM ${table} WHERE user_id = ?1`).bind(user.id)),
     db.prepare('DELETE FROM magic_links WHERE email = ?1').bind(user.email),
     db.prepare('DELETE FROM users WHERE id = ?1').bind(user.id),
+    leftRecord(db, user.created_at, now),
   ]);
   try {
     mediaDeleted += await deleteAllMedia(env.MEDIA, user.id);

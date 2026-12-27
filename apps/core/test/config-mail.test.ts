@@ -150,7 +150,6 @@ describe('email templates', () => {
       ['Skip the next one', links.skip],
       ['Pause a week', links.pause],
       ['Remove this from Witness', links.remove],
-      ['Open Witness', links.open],
     ] as const) {
       expect(email.text).toContain(`${label}: ${href}`);
       expect(email.html).toContain(`href="${href}"`);
@@ -232,8 +231,8 @@ describe('email templates', () => {
     expect(noteColor(' priya   SHAH ')).toBe(noteColor('Priya Shah'));
     expect(noteColor(null)).toBe('plain');
     const input = { weekday: 'Tuesday', quote: 'Thank you.', attribution: '— Dana · Date unknown · Email', imageUrl: null, links, chosenOn: null };
-    expect(renderDeliveryEmail({ ...input, note: 'aqua' }).html).toContain(`bgcolor="${NOTE_PAPERS.aqua}"`);
-    expect(renderDeliveryEmail(input).html).toContain(`bgcolor="${NOTE_PAPERS.plain}"`);
+    expect(renderDeliveryEmail({ ...input, note: 'aqua' }).html).toContain(`border-left:6px solid ${NOTE_PAPERS.aqua}`);
+    expect(renderDeliveryEmail(input).html).toContain(`border-left:6px solid ${NOTE_PAPERS.plain}`);
   });
 
   it('say how long a sign-in link works, and that it works once', () => {

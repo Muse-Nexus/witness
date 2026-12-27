@@ -208,6 +208,22 @@ function firstImage(parsed: Email): { bytes: Uint8Array; type: NonNullable<Retur
   return null;
 }
 
+/** Smaller than this is a logo, a signature or a tracking pixel far more often than a photo. */
+export const MIN_PICTURE_BYTES = 40 * 1024;
+
+/**
+ * The picture that came with someone's words: the largest attached image, when it is big
+ * enough to be a photo. Signature logos and icons are small, so they are passed over.
+ */
+function pictureWith(parsed: Email): ReturnType<typeof firstImage> {
+  const photos = parsed.attachments.flatMap((a) => {
+    const size = typeof a.content === 'string' ? a.content.length : a.content.byteLength;
+    return size >= MIN_PICTURE_BYTES ? [{ a, size }] : [];
+  });
+  photos.sort((x, y) => y.size - x.size);
+  return firstImage({ ...parsed, attachments: photos.map((p) => p.a) });
+}
+
 async function isOwnersAddress(db: D1Database, userId: string, address: string | undefined): Promise<boolean> {
   if (!address) return false;
   const wanted = canonicalAddress(address);
@@ -341,6 +357,8 @@ export async function handleInboundEmail(message: ForwardableEmailMessage, env: 
     // A manual forward has a new Message-ID; only an auto-forward keeps the original's.
     sourceRef: evidence.forwarded ? null : messageId,
     sourceLabel: 'Email',
+    // Only when it is plain whose message the picture was in.
+    picture: ownersOwn || evidence.fromThread || evidence.quotedOnly || evidence.unfollowedForward ? null : pictureWith(parsed),
     // A "forwarded" block inside someone else's mail, or mail Cloudflare could not tie to
     // its envelope sender, is set aside for a look instead of being saved outright.
     // An earlier message picked out of a forwarded thread waits in maybe too, as does a body

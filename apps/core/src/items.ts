@@ -33,6 +33,8 @@ export interface ApiItem {
   /** Same-origin URL for the decrypted image (session cookie auth). */
   mediaUrl: string | null;
   edited: boolean;
+  /** The person chose to hold it close. */
+  held: boolean;
   canBlockSender: boolean;
   createdAt: number;
   updatedAt: number;
@@ -85,6 +87,7 @@ export async function toApiItem(row: ItemRow, keyring: Keyring): Promise<ApiItem
     mediaType: row.media_type,
     mediaUrl: row.media_key ? `/api/v1/items/${row.id}/media` : null,
     edited: row.edited === 1,
+    held: row.held_at !== null,
     canBlockSender: row.sender_key !== null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,

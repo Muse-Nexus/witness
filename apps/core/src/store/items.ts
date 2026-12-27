@@ -24,6 +24,8 @@ export interface ItemRow {
   edited: number;
   /** 1 for the person's own words (witness_told): shown as "You said". */
   own: number;
+  /** When the person chose to hold it close, or null. */
+  held_at: number | null;
   created_at: number;
   updated_at: number;
   last_delivered_at: number | null;
@@ -248,9 +250,10 @@ export interface ItemPatch {
   occurred_at?: number | null;
   quote_ct?: string;
   edited?: 1;
+  held_at?: number | null;
 }
 
-const PATCHABLE: ReadonlySet<string> = new Set(['status', 'category', 'from_name_ct', 'occurred_at', 'quote_ct', 'edited']);
+const PATCHABLE: ReadonlySet<string> = new Set(['status', 'category', 'from_name_ct', 'occurred_at', 'quote_ct', 'edited', 'held_at']);
 
 export async function updateItem(db: D1Database, userId: string, itemId: string, patch: ItemPatch, now: number): Promise<boolean> {
   const sets: string[] = [];
@@ -305,13 +308,14 @@ export interface SelectionRow {
   created_at: number;
   last_delivered_at: number | null;
   delivered_count: number;
+  held_at: number | null;
 }
 
 export function selectionCandidates(db: D1Database, userId: string): Promise<SelectionRow[]> {
   return all<SelectionRow>(
     db
       .prepare(
-        `SELECT id, kind, media_type, category, sender_key, occurred_at, created_at, last_delivered_at, delivered_count
+        `SELECT id, kind, media_type, category, sender_key, occurred_at, created_at, last_delivered_at, delivered_count, held_at
          FROM items WHERE user_id = ?1 AND status = 'saved' ORDER BY created_at ASC, id ASC`,
       )
       .bind(userId),

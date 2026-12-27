@@ -30,7 +30,9 @@ Evidence is there to be found, not used against how you feel.
 
 - Never say "but look how lucky you are", or anything like it.
 - Never present evidence as proof that suffering is not real.
-- Never rank a person's worth. No scores, levels, streaks, or badges.
+- Never rank a person's worth. No scores, levels, streaks, or badges. **Hold
+  close** is your own choice about a message, and **Look back** shows what you
+  hold close and then one thing from each person. Neither ranks anything.
 - No guilt, urgency, cheerleading, or exclamation marks in product copy.
 - Never tell the person how to feel. A delivery shows the quote, who, when, and
   where it came from. Nothing else.
@@ -169,6 +171,8 @@ keep their technical names (evidence, rhythm, delivery, offer, token).
 | Bring in | adding a chat or a transcript you have as a file | import, upload |
 | Found by · look on its own | an AI assistant looking in places you turned on | gather, sweep, scan |
 | You said · Told to | your own words, and the assistant you told | win, achievement, milestone |
+| Hold close · Held close | choosing something that matters most to you; it comes round sooner | favorite, star, pin, top |
+| Look back | a month or a year of what you kept, on one page | best of, recap, highlights |
 | Remove · Delete everything | one thing, for good · the whole account | |
 | Download everything | the export | JSON (except in brackets) |
 | your Witness email address | where you forward kind email | "Witness address" alone |

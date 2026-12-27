@@ -36,6 +36,8 @@ export interface Item {
    */
   categoryKnown?: boolean;
   edited: boolean;
+  /** The person chose to hold it close. */
+  held?: boolean;
   mediaType: string | null;
   /** Optional; when absent the client uses `/api/v1/items/:id/media`. */
   mediaUrl?: string | null;
@@ -105,6 +107,17 @@ export interface AssistantSwitches {
   told?: boolean;
 }
 
+/** `GET /api/v1/items/look-back`: a month or a year in other people's words. */
+export interface LookBack {
+  /** "2026-12" or "2026"; null when nothing kept has a date. */
+  period: string | null;
+  /** Newest first. */
+  months: string[];
+  years: string[];
+  /** Oldest first. */
+  items: Item[];
+}
+
 export interface ItemPatch {
   status?: ItemStatus;
   /** null puts the item back to unsorted: it then shows no kind. */
@@ -112,6 +125,7 @@ export interface ItemPatch {
   fromName?: string | null;
   occurredAt?: number | null;
   quote?: string;
+  held?: boolean;
 }
 
 export interface Me {

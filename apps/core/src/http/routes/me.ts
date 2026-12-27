@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { isValidTimeZone } from '../../rhythm.js';
+import { countUse } from '../../store/usage.js';
 import { statusSummary } from '../../status.js';
 import { getUserById, rotateInboundSlug, updateUser, type UserRow } from '../../store/users.js';
 import { inboundAddressFor, type Config } from '../../env.js';
@@ -38,6 +39,8 @@ const PatchMe = z
 meApi.get('/me', requireSession, async (c) => {
   const user = await getUserById(c.env.DB, requireUser(c).userId);
   if (!user) throw notFound();
+  // The web app asks this once each time it is opened.
+  c.executionCtx.waitUntil(countUse(c.env.DB, user.id, 'opened', c.get('now')));
   return c.json(meJson(user, c.get('cfg')));
 });
 

@@ -19,7 +19,8 @@ you self-host) is called the **operator** below.
 - This is **not end-to-end encryption.** The operator's server holds the master
   key, so the service's code can decrypt your evidence to show it to you,
   deliver it, search it, and export it.
-- No analytics on content, no ads, no selling data, no training on your data.
+- No analytics on content: what you do is counted, what people said to you never
+  is (see [Counts](#counts)). No ads, no selling data, no training on your data.
 - You can export everything or delete everything at any time.
 - If you want full control, you can run your own copy.
 
@@ -40,7 +41,7 @@ used once and never stored.
 | The quote (the evidence span, in the sender's exact words) | yes |
 | Context from the same message | yes |
 | The sender's display name | yes |
-| An attached image | yes |
+| An image you add, or a photo attached to a kind email | yes |
 | A keyed hash of the sender's handle, used only for "never save from this sender" | hashed, not reversible without the server key |
 | Two keyed hashes of the message (or its source id) and of its text, used only to avoid keeping the same thing twice | hashed with a key per person; a copy of the database without the server key cannot be used to check guessed words |
 | Date it happened, source type and label (for example "Email"), category, detector score and rule names (no text), status, delivery dates and counts | no |
@@ -57,6 +58,17 @@ to the kind part first.
 Google**, where it is offered, tells your Witness your email address and nothing
 else, and keeps nothing from Google. Google learns that you signed in here. The
 email link does not involve Google.
+
+### Counts
+
+Witness is new, and the people making it want to learn whether it helps and
+lasts. So it keeps a few numbers for each account: on which days it was opened,
+how often you held something close, looked back, or kept or removed something
+from Maybe. Each is a day, an action from a fixed list and a number. Nothing
+anyone said, no names, no senders, and nothing about how you feel. They are used
+as totals across everyone, are never sold or sent to an analytics company, and
+are deleted with your account. After that, all that is left is that somebody
+left, and whether it was in their first week, first month or later.
 
 ## How encryption works, and its limits
 

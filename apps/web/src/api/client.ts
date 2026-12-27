@@ -11,6 +11,7 @@ import type {
   ItemPage,
   ItemPatch,
   ItemQuery,
+  LookBack,
   Me,
   MePatch,
   NewImport,
@@ -126,6 +127,7 @@ export function createClient(fetcher: Fetcher = (input, init) => fetch(input, in
         'GET',
         `/api/v1/items${queryString({ status: query.status, cursor: query.cursor, limit: query.limit, q: query.q })}`,
       ),
+    lookBack: (period?: string) => request<LookBack>('GET', `/api/v1/items/look-back${queryString({ period })}`),
     addItem: (item: NewItem) => request<Item>('POST', '/api/v1/items', item),
     /** Keeps one thing from a chat or transcript the person looked through here. */
     bringIn: (thing: NewImport) => request<ImportResult>('POST', '/api/v1/capture', thing),
