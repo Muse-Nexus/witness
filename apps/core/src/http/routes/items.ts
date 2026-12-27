@@ -6,7 +6,7 @@ import { base64UrlDecode, base64UrlEncode, verifyMediaQuery } from '../../crypto
 import { OccurredAtMs } from '../../dates.js';
 import { itemMatches, toApiItem, type ApiItem } from '../../items.js';
 import { getMedia, removeItems } from '../../media.js';
-import { chooseLookBack, lookBackRows, periodsOf } from '../../look-back.js';
+import { chooseLookBack, lookBackRows, nameUnkeyed, periodsOf } from '../../look-back.js';
 import { getUserById } from '../../store/users.js';
 import { countUse, maybeDecision, type Use } from '../../store/usage.js';
 import { blockSender } from '../../store/senders.js';
@@ -114,6 +114,7 @@ itemsApi.get('/look-back', requireSession, async (c) => {
   const timeZone = user?.timezone ?? 'UTC';
   const { months, years } = periodsOf(rows, timeZone);
   const period = query.period ?? months[0] ?? null;
+  if (period) await nameUnkeyed(rows, period, timeZone, c.get('keyring'), userId);
   const items = period
     ? (await Promise.all(chooseLookBack(rows, period, timeZone).map((id) => getItem(db, userId, id)))).filter((r) => r !== null && r.status === 'saved')
     : [];

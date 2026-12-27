@@ -54,6 +54,22 @@ describe('look back in the app', () => {
     expect((await call('/api/v1/items/look-back')).status).toBe(401);
   });
 
+  it('counts one person once when their name was typed in by hand', async () => {
+    const s = await signIn();
+    for (let i = 0; i < 14; i += 1) await add(s, `Robin said this kind thing, number ${i}.`, utc(2026, 5, 1, i));
+    const kai = (await (await call('/api/v1/items', asUser(s, { method: 'POST', body: { quote: 'Glad you came.', fromName: 'Kai', occurredAt: utc(2026, 5, 20) } }))).json()) as { id: string };
+    const page = (await (await call('/api/v1/items/look-back?period=2026-05', asUser(s))).json()) as { items: { id: string }[] };
+    expect(page.items).toHaveLength(LOOK_BACK_LIMIT.month);
+    expect(page.items.at(-1)!.id).toBe(kai.id);
+  });
+
+  it('stays quick with a very large archive from one person', () => {
+    const rows = Array.from({ length: 30_000 }, (_, i) => row(`r${i}`, utc(2026, 5, 1) + i, 'sam'));
+    const started = performance.now();
+    expect(chooseLookBack(rows, '2026', 'UTC')).toHaveLength(LOOK_BACK_LIMIT.year);
+    expect(performance.now() - started).toBeLessThan(5000);
+  });
+
   it('holds something close and lets it go', async () => {
     const s = await signIn();
     const { id, held } = await add(s, 'We saved you a seat.');
