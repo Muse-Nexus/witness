@@ -280,6 +280,20 @@ struct LookbackStep: View {
         if let lookedBack = model.lookedBack {
             StateLine(kind: .plain, text: lookedBack)
         }
+
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle("Keep the picture that came with kind words", isOn: Binding(
+                get: { model.appState.picturesEnabled },
+                set: { model.setPictures($0) }
+            ))
+            .toggleStyle(.switch)
+            .foregroundStyle(Theme.cream)
+            Text(SetupCopy.pictures)
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.dim)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, 6)
     }
 }
 

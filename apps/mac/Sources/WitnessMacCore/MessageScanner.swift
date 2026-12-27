@@ -1,7 +1,7 @@
 import Foundation
 
 public enum WitnessMacVersion {
-    public static let current = "0.2.3"
+    public static let current = "0.2.4"
 }
 
 /// What one scan did, in counts only. Safe to print and log: it never holds message text.
@@ -151,6 +151,8 @@ public struct MessageScanner: Sendable {
     /// Names from the person's own Contacts, when they turned names on. Looked up only
     /// for a message that is being sent.
     public let names: (any ContactsResolving)?
+    /// Whether to add the picture that came with a kept message. Asked for each one.
+    public let pictures: @Sendable () -> Bool
     private let now: @Sendable () -> Date
 
     public init(
@@ -159,6 +161,7 @@ public struct MessageScanner: Sendable {
         cursorStore: CursorStore,
         sender: (any CaptureSending)?,
         names: (any ContactsResolving)? = nil,
+        pictures: @escaping @Sendable () -> Bool = { false },
         now: @escaping @Sendable () -> Date = Date.init
     ) {
         self.databaseURL = databaseURL
@@ -166,6 +169,7 @@ public struct MessageScanner: Sendable {
         self.cursorStore = cursorStore
         self.sender = sender
         self.names = names
+        self.pictures = pictures
         self.now = now
     }
 
@@ -213,7 +217,7 @@ public struct MessageScanner: Sendable {
             let rows = try database.rows(after: state.lastRowID, limit: options.batchSize)
             for row in rows {
                 summary.scanned += 1
-                let outcome = await handle(row, notBefore: state.notBefore, run: &run, summary: &summary)
+                let outcome = await handle(row, in: database, notBefore: state.notBefore, run: &run, summary: &summary)
                 if outcome.movesPast { state.lastRowID = row.rowID }
                 if end(on: outcome, run: &run, summary: &summary) { break live }
             }
@@ -236,7 +240,7 @@ public struct MessageScanner: Sendable {
                 )
                 for row in rows {
                     summary.scanned += 1
-                    let outcome = await handle(row, notBefore: window.since, run: &run, summary: &summary)
+                    let outcome = await handle(row, in: database, notBefore: window.since, run: &run, summary: &summary)
                     if outcome.movesPast { window.lastRowID = row.rowID }
                     if end(on: outcome, run: &run, summary: &summary) {
                         ended = true
@@ -322,6 +326,7 @@ public struct MessageScanner: Sendable {
 
     private func handle(
         _ row: MessageRow,
+        in database: MessagesDatabase,
         notBefore: Int64,
         run: inout Run,
         summary: inout ScanSummary
@@ -368,6 +373,11 @@ public struct MessageScanner: Sendable {
             let fromName = message.handle.flatMap { names?.name(forHandle: $0) }
             let response = try await sender.capture(CaptureRequest(message: message, fromName: fromName))
             summary.sent += 1
+            // Only once the words are kept (a new item has an id), so a picture never leaves
+            // this Mac with words that were not.
+            if let id = response.id, pictures(), let file = try? database.picture(with: message), let copy = PictureCopy.jpeg(of: file) {
+                await sender.addPicture(copy, toItem: id)
+            }
             return response.askedToSlowDown ? .doneSlowly : .done
         } catch let error as WitnessClientError {
             summary.failed += 1

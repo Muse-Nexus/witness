@@ -18,11 +18,11 @@ import { z } from 'zod';
 import { ASSISTANT_ADD_ANSWER, MAX_SUBJECT_CHARS, MAX_TEXT_CHARS, TOO_LONG_MESSAGE, capture, createJudge, type CaptureInput } from '../../capture.js';
 import { base64Decode } from '../../crypto.js';
 import { OccurredAtMs } from '../../dates.js';
-import { IMAGE_TYPES, MAX_IMAGE_BYTES, sniffImageType, type ImageType } from '../../media.js';
+import { IMAGE_TYPES, MAX_IMAGE_BYTES, addPicture, sniffImageType, type ImageType } from '../../media.js';
 import { SOURCE_TYPES } from '../../store/db.js';
 import { requireAuth } from '../auth.js';
 import { requireUser, type HonoEnv } from '../context.js';
-import { ApiError, badRequest, errorBody } from '../errors.js';
+import { ApiError, badRequest, errorBody, notFound } from '../errors.js';
 import { jsonBody } from '../middleware.js';
 
 /** Room for a 10 MB image as base64 plus the rest of the JSON. */
@@ -151,3 +151,15 @@ captureApi.post(
     return c.json(result, result.id ? 201 : 200);
   },
 );
+
+/**
+ * The picture that came with a text this Mac just sent. It comes second, and only for words
+ * that were kept, so a picture never leaves the Mac with words that were not. One answer for
+ * every item it cannot go on (not theirs, too old, has a picture already), which says nothing.
+ */
+captureApi.put('/:id/picture', requireAuth({ device: 'capture' }), async (c) => {
+  const { userId } = requireUser(c);
+  const { bytes, type } = decodeImage(await jsonBody(c, ImageInput));
+  if (!(await addPicture(c.env, c.get('keyring'), userId, c.req.param('id'), { bytes, type }, c.get('now')))) throw notFound();
+  return c.json({ ok: true });
+});

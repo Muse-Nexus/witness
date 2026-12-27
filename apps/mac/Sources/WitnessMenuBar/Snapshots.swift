@@ -88,6 +88,12 @@ struct Snapshots {
                 write(NSHostingView(rootView: StatusPanel(model: model)), name: name)
             }
 
+            for (name, result) in [("conversation", ConversationResult.found(Self.sampleConversation)), ("conversation-not-here", .notHere), ("conversation-no-access", .noAccess)] {
+                model.showConversation(result)
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                if let view = model.conversationContentView { write(view, name: name) }
+            }
+
             for step in SetupStep.allCases {
                 model.openSetup(mode: .firstRun, at: step)
                 try? await Task.sleep(nanoseconds: 400_000_000)
@@ -113,6 +119,25 @@ struct Snapshots {
             NSApp.terminate(nil)
         }
     }
+
+    /// Made-up people and words.
+    private static let sampleConversation: Conversation = {
+        let start: Int64 = 1_790_251_200_000
+        let lines: [(String, Bool)] = [
+            ("Did you get home okay?", false),
+            ("Yes, just now. That was a long one", true),
+            ("I know today was hard. You kept everyone steady and nobody else could have done it.", false),
+            ("I did not feel steady", true),
+            ("It showed anyway. Sleep in tomorrow, I have the early shift.", false),
+        ]
+        return Conversation(
+            messages: lines.enumerated().map { index, line in
+                ConversationMessage(id: Int64(index), text: line.0, isFromMe: line.1, handle: line.1 ? nil : "+15555550120",
+                                    occurredAt: start + Int64(index) * 60_000, picture: nil, hasAttachment: false)
+            },
+            keptID: 2, isGroup: false
+        )
+    }()
 
     private func writeSetup(_ model: AppModel, name: String) {
         if let view = model.setupContentView {

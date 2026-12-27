@@ -284,6 +284,8 @@ public actor CollectorEngine {
     /// Whether names are on. Checked for every message, so turning names off in the middle
     /// of a check takes effect at the next message.
     private let namesSwitch: OSAllocatedUnfairLock<Bool>
+    /// Whether pictures are on, checked for every message in the same way.
+    private let picturesSwitch: OSAllocatedUnfairLock<Bool>
     /// The lookback chosen now. A check sends only while it is still the one the check started
     /// with, checked before every attempt like the Pause gate: a new choice in the middle of a
     /// check stops it before the next message, and the check the choice asked for goes on
@@ -303,6 +305,7 @@ public actor CollectorEngine {
         activity = activityStore.load()
         gate = OSAllocatedUnfairLock(initialState: appState.pause == nil)
         namesSwitch = OSAllocatedUnfairLock(initialState: appState.namesEnabled)
+        picturesSwitch = OSAllocatedUnfairLock(initialState: appState.picturesEnabled)
         lookbackNow = OSAllocatedUnfairLock(initialState: appState.lookback)
         savedServer = Self.readSavedServer(environment)
 
@@ -401,6 +404,8 @@ public actor CollectorEngine {
         if !appState.lookback.isValid { appState.lookback = lookback }
         let namesEnabled = appState.namesEnabled
         namesSwitch.withLock { $0 = namesEnabled }
+        let picturesEnabled = appState.picturesEnabled
+        picturesSwitch.withLock { $0 = picturesEnabled }
         let chosen = appState.lookback
         lookbackNow.withLock { $0 = chosen }
         saveAppState()
@@ -537,6 +542,7 @@ public actor CollectorEngine {
 
         let gate = self.gate
         let namesSwitch = self.namesSwitch
+        let picturesSwitch = self.picturesSwitch
         let lookbackNow = self.lookbackNow
         let lookback = appState.lookback
         let scanner = MessageScanner(
@@ -553,6 +559,7 @@ public actor CollectorEngine {
                 mayContinue: { gate.withLock { $0 } && lookbackNow.withLock { $0 } == lookback }
             ),
             names: SwitchedContactsResolver(isOn: { namesSwitch.withLock { $0 } }, resolver: environment.names),
+            pictures: { picturesSwitch.withLock { $0 } },
             now: environment.now
         )
 

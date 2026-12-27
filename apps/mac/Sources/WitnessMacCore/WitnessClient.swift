@@ -180,10 +180,13 @@ public protocol CaptureSending: Sendable {
     func capture(_ request: CaptureRequest) async throws -> CaptureResponse
     /// The time from which messages with no kind phrase may be sent too, or `nil` for never.
     func closerLookSince() async -> Int64?
+    /// Adds the picture that came with words the server just kept.
+    func addPicture(_ jpeg: Data, toItem id: String) async
 }
 
 public extension CaptureSending {
     func closerLookSince() async -> Int64? { nil }
+    func addPicture(_ jpeg: Data, toItem id: String) async {}
 }
 
 /// Performs HTTP requests. Injectable so tests never touch the network.
@@ -316,6 +319,23 @@ public struct WitnessClient: CaptureSending {
             try await sleep(retryPolicy.delay(beforeRetry: attempt, retryAfter: retryAfter))
             attempt += 1
         }
+    }
+
+    /// One try, and no more: the words are kept either way, and a Witness from before pictures
+    /// answers 404. Never while paused.
+    public func addPicture(_ jpeg: Data, toItem id: String) async {
+        guard mayContinue(), !id.isEmpty, id.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || "_-".contains($0)) }) else { return }
+        struct Picture: Encodable { var base64: String; var mediaType = "image/jpeg" }
+        var request = URLRequest(url: captureURL.appendingPathComponent(id).appendingPathComponent("picture"))
+        request.httpMethod = "PUT"
+        request.timeoutInterval = 60
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+        guard let body = try? JSONEncoder().encode(Picture(base64: jpeg.base64EncodedString())) else { return }
+        request.httpBody = body
+        _ = try? await transport.send(request)
     }
 
     /// What a check of the address and key found.

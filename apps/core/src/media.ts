@@ -2,7 +2,7 @@
 import type { Keyring } from './crypto.js';
 import type { AppEnv } from './env.js';
 import { all, run } from './store/db.js';
-import { deleteItems, type ItemRow } from './store/items.js';
+import { deleteItems, getItem, type ItemRow } from './store/items.js';
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/gif'] as const;
@@ -54,6 +54,26 @@ export async function deleteMedia(bucket: R2Bucket, keys: readonly string[]): Pr
     const batch = keys.slice(i, i + 1000);
     if (batch.length > 0) await bucket.delete(batch);
   }
+}
+
+/** How long after a text was kept its picture may still arrive. */
+const PICTURE_WINDOW_MS = 60 * 60 * 1000;
+
+/** Puts a picture on a text that was just kept without one. False when there is no such text. */
+export async function addPicture(env: Pick<AppEnv, 'DB' | 'MEDIA'>, keyring: Keyring, userId: string, itemId: string, picture: { bytes: Uint8Array; type: ImageType }, now: number): Promise<boolean> {
+  const row = await getItem(env.DB, userId, itemId);
+  if (!row || row.source_type !== 'text' || !row.quote_ct || row.media_key || row.own === 1 || now - row.created_at > PICTURE_WINDOW_MS) return false;
+  // The image first, so the row never points at a missing one.
+  const key = await putMedia(env.MEDIA, keyring, userId, itemId, picture.bytes, picture.type);
+  const changed = await run(
+    env.DB
+      .prepare(`UPDATE items SET media_key = ?3, media_type = ?4, kind = 'mixed', updated_at = ?5 WHERE user_id = ?1 AND id = ?2 AND media_key IS NULL`)
+      .bind(userId, itemId, key, picture.type, now),
+  );
+  if (changed > 0) return true;
+  // Removed in the meantime: keep nothing. (Another copy of the same picture has the same key.)
+  if (!(await getItem(env.DB, userId, itemId))) await discardMedia(env, key, now);
+  return false;
 }
 
 const ITEM_KEY = /^u\/[^/]+\/[^/]+$/;

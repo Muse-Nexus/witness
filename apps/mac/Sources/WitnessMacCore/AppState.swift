@@ -33,6 +33,8 @@ public struct AppState: Codable, Equatable, Sendable {
     public var setup: SetupProgress
     /// Look up senders' names in Contacts. Only takes effect while Contacts access is allowed.
     public var namesEnabled: Bool
+    /// Add the picture that came with a kept message. Off until the person turns it on.
+    public var picturesEnabled: Bool
     /// How far back to look (setup's "How far back to look" step, and Settings). The first
     /// check starts there; a longer choice later looks through the older messages once.
     public var lookback: Lookback
@@ -41,12 +43,14 @@ public struct AppState: Codable, Equatable, Sendable {
         pause: PauseState? = nil,
         setup: SetupProgress = SetupProgress(),
         namesEnabled: Bool = false,
+        picturesEnabled: Bool = false,
         lookback: Lookback = .default
     ) {
         version = Self.currentVersion
         self.pause = pause
         self.setup = setup
         self.namesEnabled = namesEnabled
+        self.picturesEnabled = picturesEnabled
         self.lookback = lookback
     }
 
@@ -61,6 +65,7 @@ public struct AppState: Codable, Equatable, Sendable {
         pause = try? container.decodeIfPresent(PauseState.self, forKey: .pause)
         setup = (try? container.decodeIfPresent(SetupProgress.self, forKey: .setup)) ?? SetupProgress()
         namesEnabled = (try? container.decodeIfPresent(Bool.self, forKey: .namesEnabled)) ?? false
+        picturesEnabled = (try? container.decodeIfPresent(Bool.self, forKey: .picturesEnabled)) ?? false
 
         let legacy = try decoder.container(keyedBy: LegacyKeys.self)
         if container.contains(.lookback) {
@@ -76,7 +81,7 @@ public struct AppState: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case version, pause, setup, namesEnabled, lookback
+        case version, pause, setup, namesEnabled, picturesEnabled, lookback
     }
 
     private enum LegacyKeys: String, CodingKey {

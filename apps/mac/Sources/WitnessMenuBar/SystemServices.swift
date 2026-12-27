@@ -56,6 +56,15 @@ enum Links {
         base(server).appendingPathComponent("privacy")
     }
 
+    /// The chat with this phone number or email, in Messages.
+    @MainActor
+    static func openMessages(with handle: String) {
+        var components = URLComponents()
+        components.scheme = "imessage"
+        components.path = handle
+        if let url = components.url { open(url) }
+    }
+
     private static func base(_ server: String?) -> URL {
         if let server, let url = try? ConfigValidation.normalizedAPIURL(server) { return url }
         return URL(string: ServerConnector.defaultAddress)!

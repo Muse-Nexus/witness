@@ -217,6 +217,7 @@ final class SyntheticChatDatabase {
         var dateEdited: Int64 = 0
         var itemType: Int64 = 0
         var chatID: Int64?
+        var hasAttachments = false
     }
 
     let url: URL
@@ -244,6 +245,11 @@ final class SyntheticChatDatabase {
                 chat_id INTEGER REFERENCES chat (ROWID) ON DELETE CASCADE,
                 message_id INTEGER REFERENCES message (ROWID) ON DELETE CASCADE,
                 message_date INTEGER DEFAULT 0, PRIMARY KEY (chat_id, message_id));
+            CREATE TABLE attachment (
+                ROWID INTEGER PRIMARY KEY AUTOINCREMENT, guid TEXT, filename TEXT, uti TEXT,
+                mime_type TEXT, transfer_name TEXT, total_bytes INTEGER DEFAULT 0, is_sticker INTEGER DEFAULT 0);
+            CREATE TABLE message_attachment_join (
+                message_id INTEGER, attachment_id INTEGER, UNIQUE (message_id, attachment_id));
             """)
         let optionalColumns = schema == .modern
             ? ", item_type INTEGER DEFAULT 0, date_retracted INTEGER DEFAULT 0, date_edited INTEGER DEFAULT 0"
@@ -281,12 +287,13 @@ final class SyntheticChatDatabase {
 
     @discardableResult
     func addMessage(_ message: Message) throws -> Int64 {
-        var columns = ["guid", "text", "attributedBody", "handle_id", "is_from_me", "date", "service", "associated_message_type"]
+        var columns = ["guid", "text", "attributedBody", "handle_id", "is_from_me", "date", "service", "associated_message_type", "cache_has_attachments"]
         var values: [Value] = [
             .text(message.guid), message.text.map(Value.text) ?? .null,
             message.attributedBody.map(Value.blob) ?? .null, .integer(message.handleID),
             .integer(message.isFromMe ? 1 : 0), .integer(message.date),
             message.service.map(Value.text) ?? .null, .integer(message.associatedMessageType),
+            .integer(message.hasAttachments ? 1 : 0),
         ]
         if schema == .modern {
             columns += ["date_retracted", "date_edited", "item_type"]
@@ -301,6 +308,11 @@ final class SyntheticChatDatabase {
             )
         }
         return rowID
+    }
+
+    func addAttachment(to messageID: Int64, path: String, type: String = "image/jpeg", sticker: Bool = false) throws {
+        let id = try insert("INSERT INTO attachment (filename, mime_type, is_sticker) VALUES (?, ?, ?)", [.text(path), .text(type), .integer(sticker ? 1 : 0)])
+        try insert("INSERT INTO message_attachment_join (message_id, attachment_id) VALUES (?, ?)", [.integer(messageID), .integer(id)])
     }
 
     /// `message.date` in nanoseconds for a moment `days` before `now`.

@@ -80,6 +80,7 @@ final class AppModel {
     private let contacts: CachedContactsResolver
     private let services: AppServices
     private let window = SetupWindowController()
+    private let conversationWindow = ConversationWindowController()
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
     @ObservationIgnored private var accessPoll: Task<Void, Never>?
     @ObservationIgnored private var fullDiskAccessWatch = FullDiskAccessWatch()
@@ -184,6 +185,41 @@ final class AppModel {
 
     func openWitness() {
         Links.open(Links.app(server: connector.savedAddress()))
+    }
+
+    // MARK: - A kept text, in its conversation
+
+    /// A link from Witness on the web. Read here, shown here, and nowhere else: not sent, not
+    /// saved, not logged. Works while paused too, since pausing is about what is sent.
+    func openLink(_ url: URL) {
+        guard let moment = ConversationLink.moment(in: url) else { return }
+        showConversation(readConversation(at: moment))
+    }
+
+    private func readConversation(at moment: Int64) -> ConversationResult {
+        switch services.checkFullDiskAccess(paths.messagesDatabase) {
+        case .denied: return .noAccess
+        case .missing: return .notHere
+        case .granted, .unavailable: break
+        }
+        do {
+            return try MessagesDatabase(url: paths.messagesDatabase).conversation(at: moment).map(ConversationResult.found) ?? .notHere
+        } catch {
+            return .couldNotRead
+        }
+    }
+
+    func showConversation(_ result: ConversationResult) {
+        let names = appState.namesEnabled && services.contactsAccess() == .authorized ? contacts : nil
+        conversationWindow.show(ConversationView(
+            result: result,
+            name: { names?.name(forHandle: $0) },
+            openMessages: { Links.openMessages(with: $0) },
+            openAccess: { [weak self] in
+                self?.conversationWindow.close()
+                self?.openSetup(mode: self?.appState.setup.isFinished == true ? .settings : .firstRun, at: .fullDiskAccess)
+            }
+        ))
     }
 
     func quit() {
@@ -417,6 +453,12 @@ final class AppModel {
         }
     }
 
+    /// Pictures that came with kept words.
+    func setPictures(_ enabled: Bool) {
+        appState.picturesEnabled = enabled
+        Task { [engine] in await engine.update { $0.picturesEnabled = enabled } }
+    }
+
     /// Reads cursor.json for the sentence on how far back the checks so far reached: nil
     /// before the first check. Times only, never messages.
     private func refreshLookedBack() {
@@ -441,5 +483,6 @@ final class AppModel {
     }
 
     var setupContentView: NSView? { window.contentView }
+    var conversationContentView: NSView? { conversationWindow.contentView }
     #endif
 }

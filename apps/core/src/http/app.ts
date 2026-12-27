@@ -30,6 +30,7 @@ import { toldApi } from './routes/told.js';
 const JSON_BODY_LIMIT = 64 * 1024;
 
 function isLargeUpload(path: string, method: string): boolean {
+  if (method === 'PUT') return /^\/api\/v1\/capture\/[^/]+\/picture$/.test(path);
   return method === 'POST' && (path === '/api/v1/capture' || path === '/api/v1/items' || path === '/api/v1/items/');
 }
 
@@ -42,7 +43,7 @@ export function createApp(): Hono<HonoEnv> {
     await next();
   });
 
-  // Small JSON bodies everywhere except the two routes that accept images.
+  // Small JSON bodies everywhere except the routes that accept images.
   const smallBodies = bodyLimit({ maxSize: JSON_BODY_LIMIT, onError: tooLarge });
   const largeBodies = bodyLimit({ maxSize: CAPTURE_BODY_LIMIT, onError: tooLarge });
   app.use('/api/*', (c, next) => (isLargeUpload(c.req.path, c.req.method) ? largeBodies(c, next) : smallBodies(c, next)));
