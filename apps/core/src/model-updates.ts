@@ -56,11 +56,17 @@ export function newerModel(listed: readonly ListedModel[], current: string): str
   return newer[0]?.id ?? null;
 }
 
+/** Anthropic will not take this key: the AI check is not working at all, not only this look. */
+class KeyRefused extends Error {
+  override name = 'KeyRefused';
+}
+
 async function listModels(apiKey: string, fetcher: typeof fetch): Promise<ListedModel[]> {
   const res = await fetcher('https://api.anthropic.com/v1/models?limit=1000', {
     headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
     signal: AbortSignal.timeout(15_000),
   });
+  if (res.status === 401) throw new KeyRefused('models 401');
   if (!res.ok) throw new Error(`models ${res.status}`);
   const body = (await res.json()) as { data?: unknown };
   return (Array.isArray(body.data) ? body.data : []).filter(
@@ -106,7 +112,14 @@ export async function stepModelUpdates(deps: ModelUpdateDeps): Promise<string> {
   if (now - current.checked_at < CHECK_EVERY_MS) return 'waiting';
   // Written first, so a list that will not load is asked for once a week, not every 15 minutes.
   await run(db.prepare('UPDATE model_in_use SET checked_at = ?1 WHERE id = 1').bind(now));
-  const next = newerModel(await listModels(env.ANTHROPIC_API_KEY, deps.fetch ?? fetch), current.model);
+  let listed: ListedModel[];
+  try {
+    listed = await listModels(env.ANTHROPIC_API_KEY, deps.fetch ?? fetch);
+  } catch (error) {
+    if (error instanceof KeyRefused) await tellKeyRefused(deps);
+    throw error;
+  }
+  const next = newerModel(listed, current.model);
   if (!next) return 'current';
   // One that was held stays held against this model. One that could not be tested gets another go.
   const started = await run(
@@ -153,6 +166,22 @@ async function testSome(deps: ModelUpdateDeps, trial: Trial): Promise<string> {
   ]);
   await tellOperator(deps);
   return outcome;
+}
+
+/** Once a week at most, like the look itself. Without it the AI check stops and nothing says so. */
+async function tellKeyRefused({ cfg, mailer }: ModelUpdateDeps): Promise<void> {
+  if (!cfg.operatorEmail) return;
+  const lines = [
+    'Anthropic refused this Witness’s key, so the optional AI check is not working. Witness still keeps what its rules find.',
+    'To fix it, put a working key in the ANTHROPIC_API_KEY secret.',
+  ];
+  await mailer.send({
+    kind: 'operator',
+    to: cfg.operatorEmail,
+    subject: 'Witness: the AI check is not working',
+    text: lines.join('\n\n'),
+    html: lines.map((l) => `<p>${l}</p>`).join(''),
+  });
 }
 
 /** One plain email to whoever runs this Witness, about models and numbers only. */

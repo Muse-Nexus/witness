@@ -212,7 +212,10 @@ export function createJudge(env: AppEnv, cfg: Config): ModelJudge | null {
   // Looked up only when a message really goes to the model.
   return {
     async judge(input, closer) {
-      return anthropicJudge({ apiKey, model: await modelInUse(env.DB, cfg) }).judge(input, closer);
+      const model = await modelInUse(env.DB, cfg);
+      // The rules' answer stands when the model cannot be asked, so this line is the only sign of it.
+      const onError = (status: number | null) => console.error(JSON.stringify({ event: 'judge.error', status, model }));
+      return anthropicJudge({ apiKey, model, onError }).judge(input, closer);
     },
   };
 }
