@@ -213,6 +213,12 @@ export function renderJudgeInput(input: JudgeInput): string {
   return lines.join('\n');
 }
 
+/**
+ * The answer is about a hundred tokens. The rest is room for models that think first (Haiku 5.5
+ * and later), whose thinking counts here: too little, and every answer is cut short and lost.
+ */
+export const JUDGE_MAX_TOKENS = 4096;
+
 export interface AnthropicJudgeOptions {
   apiKey: string;
   /** Defaults to claude-haiku-4-5 (affordable; see SPEC §6). */
@@ -221,6 +227,8 @@ export interface AnthropicJudgeOptions {
   /** Request timeout in milliseconds. */
   timeoutMs?: number;
   maxRetries?: number;
+  /** Told when the API could not be used, with its status if there was one. Never any message text. */
+  onError?: (status: number | null) => void;
   /** Custom fetch (tests, or runtimes that need one). */
   fetch?: typeof fetch;
 }
@@ -245,7 +253,7 @@ export function anthropicJudge(opts: AnthropicJudgeOptions): ModelJudge {
       try {
         const response = await client.messages.create({
           model,
-          max_tokens: 400,
+          max_tokens: JUDGE_MAX_TOKENS,
           system: [{ type: 'text', text: closer ? CLOSER_LOOK_PROMPT : JUDGE_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
           messages: [{ role: 'user', content: renderJudgeInput(input) }],
           output_config: { format: { type: 'json_schema', schema: JUDGE_OUTPUT_SCHEMA } },
@@ -254,7 +262,9 @@ export function anthropicJudge(opts: AnthropicJudgeOptions): ModelJudge {
         const block = response.content.find((b) => b.type === 'text');
         if (!block || block.type !== 'text') return null;
         return parseJudgeResult(JSON.parse(block.text));
-      } catch {
+      } catch (error) {
+        const status = (error as { status?: unknown } | null)?.status;
+        opts.onError?.(typeof status === 'number' ? status : null);
         return null;
       }
     },

@@ -469,7 +469,7 @@ when no `ANTHROPIC_API_KEY`). Use the official `@anthropic-ai/sdk` with a JSON
 schema output (structured outputs) and a short, cached system prompt that states:
 classify only, return an exact substring, never write new words.
 As built: `messages.create` with `output_config.format` (json_schema), `max_tokens:
-400`, no extended thinking, stop reasons other than `end_turn` (refusal, truncation)
+4096` (the answer is about a hundred tokens; the rest is room for models that think first), stop reasons other than `end_turn` (refusal, truncation)
 → null. The system prompt carries `cache_control`, but Haiku 4.5 only caches
 prefixes of 4096+ tokens, so this short prompt is not actually cached on the default
 model; it is cheap either way (a few hundred tokens per call).
@@ -487,6 +487,19 @@ screenshot text keeps its rules verdict as in production):
   child's words, both labelled maybe. No hard negative was ever saved, and no exclusion
   lifted. The judge stays off by default (`WITNESS_JUDGE=none`); screenshot text never
   reaches it.
+
+**New models** (`apps/core/src/model-updates.ts`, only with `WITNESS_MODEL_UPDATES=auto`). Once a
+week the cron asks Anthropic which models there are. A newer one in the same family as the one
+in use takes a blind test beside it: `packages/detector/model-cases.json`, every corpus message
+that would really reach the model plus `blind/closer-look.jsonl` for the closer look, all made
+up, with the same prompts and the same rules around the answer. It runs a few cases per cron
+tick. The new model is used when it takes in no more that is not kind and finds as many kind
+ones (one fewer is allowed, since answers vary a little). Otherwise nothing changes, it is not
+tested again against that model, and a person looks. `OPERATOR_EMAIL` is told either way, with
+counts only, and also when Anthropic refuses the key (once a week at most), since the AI check
+then stops without anything else showing it. Each failed call logs `judge.error` with its status
+and no text. Setting `WITNESS_MODEL` to another model always wins. The closer look's set is not
+for tuning prompts on.
 
 ## 7. Crypto
 
@@ -721,6 +734,14 @@ Changes and additions made while building `apps/core` (details in `apps/core/REA
   is stored.
 - **Hold close.** `items.held_at` (migration `0012`), set by `PATCH /items/:id {held}`;
   items carry `held`. It only changes the order of delivery (above) and of Look back.
+- **Never taken in on its own.** Hard exclusions in `lexicon.json` drop a message with a
+  password, a card, bank account or ID number, or mail from a medical office or patient
+  portal, even beside kind words. They run before the AI check, and in Witness for Mac's
+  prefilter from the release that carries this lexicon. A person's own words about health
+  ("proud of you for getting through chemo") are kept as before.
+- **The first one, in setup.** The email step opens the person's own Gmail on the filter's
+  phrases, and each setup step shows the newest thing kept since the page opened, or says it
+  was not kept. No example stands in for a real one, and no totals are shown.
 - **Default days.** A new account's schedule starts at Tuesday and Friday, 8:30, and off
   until it is chosen. The column default in `0001` stays daily; no existing schedule changed.
 - **Pictures and printing.** A kept card can be saved as a square picture, drawn in the

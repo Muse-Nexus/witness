@@ -19,6 +19,22 @@ export function Privacy() {
         part. A chat or transcript you bring in is read in your browser, and only what you choose is sent.
         When a message is not kept, only a note that something arrived remains, with no content.
       </p>
+      <h2>What it never takes in on its own</h2>
+      <p>
+        Rules recognize these and drop them. What they said is not stored, and they never go to the AI check:
+      </p>
+      <ul>
+        <li>Messages with a password, a card or bank account number, or an ID number in them, even beside kind words</li>
+        <li>Bank alerts, receipts, invoices, orders and bills</li>
+        <li>Sign-in codes and security alerts</li>
+        <li>Test results and other mail from a medical office or patient portal</li>
+        <li>Newsletters, offers and other mail sent to a list</li>
+      </ul>
+      <p>
+        Rules can miss one that is worded in a new way, so if you see something here that should not be, remove it. To drop
+        a forwarded email, Witness's server does have to receive it first; a filter in your own mail stops it sooner. If you
+        choose to add something yourself, Witness does not stop you.
+      </p>
       <h2>How it is protected</h2>
       <p>
         What you keep is encrypted when it is stored, with a separate key for each person. Witness's server holds

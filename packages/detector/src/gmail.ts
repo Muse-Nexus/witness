@@ -21,6 +21,7 @@ export const GMAIL_FILTER_SUFFIX = [
   '-to:undisclosed-recipients',
   '-unsubscribe',
   '-"out of office" -"out of the office" -"automatic reply" -"auto-reply"',
+  '-"password" -"verification code" -"account number" -"patient portal"',
   '-"sign up" -"register" -"payment" -"invoice" -"receipt" -"your order" -"policy" -"discount" -"webinar"',
   '-from:(noreply OR no-reply OR no_reply OR donotreply OR do-not-reply OR notifications OR notification OR support OR billing OR receipts OR newsletter OR marketing OR mailer-daemon OR careers OR jobs OR recruiting OR talent OR info OR news)',
   '-category:promotions -category:social -category:updates -category:forums',

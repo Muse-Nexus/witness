@@ -578,6 +578,8 @@
       { "id": "organization_name", "re": "\\b(team|support|rewards|customer (care|service)|billing|notifications|newsletter|digest|alerts|careers|recruiting|talent acquisition)( team)?( [^\\s@]+@[^\\s@]+| \\+?[0-9][0-9 ().-]{4,})?$", "soft": true }
     ],
     "subjectPatterns": [
+      { "id": "bank", "re": "\\b(low balance|balance alert|wire transfer|direct deposit|credit score|fraud alert|tax (return|document|form)s?|w-?2|1099)\\b" },
+      { "id": "medical_office", "re": "\\b(your (test|lab|imaging|biopsy) results|patient portal|mychart|explanation of benefits|appointment (reminder|confirmation)|prescription (is )?ready)\\b" },
       { "id": "order_status", "re": "\\b(order|shipment|package|delivery)\\b[^\\n]{0,40}\\b(confirm(ed|ation)?|shipped|on (its|the) way|out for delivery|delivered|received|is ready|update|number)\\b", "soft": true },
       { "id": "your_account_item", "re": "\\byour (order|package|delivery|shipment|receipt|invoice|statement|bill|subscription|trial|account|payment|refund)\\b", "soft": true },
       { "id": "receipt", "re": "\\b(receipt|invoice|payment (received|confirmation|due|failed|reminder)|billing|statement (is )?(ready|available)|autopay|(subscription|membership|policy|plan|auto[- ]?|contract|license|domain|lease) renewal|renewal (notice|reminder|date|confirmation|invoice|due)|subscription|trial (ends|ending|expir))", "soft": true },
@@ -591,6 +593,11 @@
       { "id": "transaction_thanks", "re": "\\b(donation receipt|tax receipt|thank you for your (donation|order|purchase|payment|business|subscription))\\b" }
     ],
     "bodyPatterns": [
+      { "id": "card_number", "re": "(\\b[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}\\b|\\b3[47][0-9]{2}[ -]?[0-9]{6}[ -]?[0-9]{5}\\b)" },
+      { "id": "id_number", "re": "(\\b[0-9]{3}-[0-9]{2}-[0-9]{4}\\b|\\b(social security|passport|driver'?s license) (number|no\\.?|#))" },
+      { "id": "password_shared", "re": "\\b(password|passcode|pin code|pin number)( [a-z]+){0,3} ?(is|was|:|=)" },
+      { "id": "bank_account", "re": "\\b((routing|account|iban|sort code) (number|no\\.?|#)|(account|card) (ending|ends) (in |with )?[*x.]{0,4}[0-9]{3,4}|available balance|minimum payment|overdraft fee|credit score)\\b" },
+      { "id": "medical_office", "re": "\\b(patient portal|mychart|explanation of benefits|(test|lab|imaging|biopsy) results (are|is) (now )?(ready|available|in your))\\b" },
       { "id": "otp", "re": "\\b(code|otp|passcode|pin)\\b([^\\n0-9#]{0,25}(\\bis|\\bwas|:|=))?:?\\s?[0-9]{4,8}\\b" },
       { "id": "otp_number_first", "re": "\\b[0-9]{4,8}\\b[^\\n]{0,25}\\b(verification|security|login|sign[- ]in|one[- ]time|confirmation|access|auth|authentication) code\\b" },
       { "id": "verification_language", "re": "\\b(verification|security|login|sign[- ]in|one[- ]time|2fa|two[- ]factor) (code|pin|link|password)\\b" },

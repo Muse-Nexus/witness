@@ -1633,6 +1633,24 @@
   }
 }
 
+/* ---------- The first one, in setup ---------- */
+
+.find-one {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.first-kept {
+  max-width: 30rem;
+  margin-top: 1rem;
+}
+
+.first-kept__title {
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
 /* ---------- Printing a look back ---------- */
 
 .look-back__print {

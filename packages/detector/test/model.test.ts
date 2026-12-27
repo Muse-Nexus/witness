@@ -204,7 +204,7 @@ describe('anthropicJudge', () => {
     expect(request!.url).toBe('https://api.test/v1/messages');
     expect(request!.headers.get('x-api-key')).toBe('sk-ant-test');
     expect(request!.body.model).toBe('claude-haiku-4-5');
-    expect(request!.body.max_tokens).toBe(400);
+    expect(request!.body.max_tokens).toBe(4096);
     expect(request!.body.thinking).toBeUndefined();
     expect(request!.body.system).toEqual([{ type: 'text', text: JUDGE_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }]);
     expect(request!.body.output_config).toEqual({ format: { type: 'json_schema', schema: JUDGE_OUTPUT_SCHEMA } });
@@ -309,10 +309,12 @@ describe('lookCloser', () => {
       return new Response('{}', { status: 400, headers: { 'content-type': 'application/json' } });
     });
     vi.stubGlobal('fetch', fetchMock);
-    const judge = anthropicJudge({ apiKey: 'sk-test-not-real', maxRetries: 0 });
+    const errors: (number | null)[] = [];
+    const judge = anthropicJudge({ apiKey: 'sk-test-not-real', maxRetries: 0, onError: (status) => errors.push(status) });
     await look(PLATE, judge);
     await detectWithModel(BORDERLINE, judge);
     vi.unstubAllGlobals();
     expect(systems).toEqual([CLOSER_LOOK_PROMPT, JUDGE_SYSTEM_PROMPT]);
+    expect(errors).toEqual([400, 400]);
   });
 });
