@@ -1605,6 +1605,34 @@
   margin-top: 1rem;
 }
 
+/* ---------- Why ---------- */
+
+.why {
+  display: grid;
+  gap: 1.5rem 4rem;
+}
+
+.why__body {
+  max-width: 38rem;
+  font-size: 1.125rem;
+}
+
+.why__body p + p {
+  margin-top: 1rem;
+}
+
+.why__who {
+  color: var(--fg-muted);
+  font-size: 1rem;
+}
+
+@media (min-width: 900px) {
+  .why {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
 /* ---------- The first one, in setup ---------- */
 
 .find-one {

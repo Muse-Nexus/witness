@@ -163,6 +163,24 @@ export function Landing() {
         </div>
       </section>
 
+      <section className="section" aria-labelledby="why-title">
+        <div className="container why">
+          <h2 id="why-title" className="display-md">
+            Your mind keeps the bad. Witness keeps the good.
+          </h2>
+          <div className="why__body">
+            <p>
+              People say kind things to you all the time, and it matters when they do. Then they disappear. We are built
+              to hold on to the bad and let the good go by, so the balance gets way off.
+            </p>
+            <p>
+              It was happening to me, so I made Witness to improve that ratio. My story is everybody’s story.
+            </p>
+            <p className="why__who">Mark, who made it</p>
+          </div>
+        </div>
+      </section>
+
       <section className="band" aria-labelledby="sources-title">
         <div className="container band__grid">
           <div>
