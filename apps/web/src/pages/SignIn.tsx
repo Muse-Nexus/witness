@@ -12,22 +12,22 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * Whether sign-ups are invite-only, from the public config. It never says whether a
  * particular address is invited; the check-email page reads the same either way.
  */
-function useSignups(): 'open' | 'invite' | null {
+function useSignups(): { signups: 'open' | 'invite' | null; google: boolean } {
   const api = useApi();
   const config = useResource(() => api.config());
-  return config.data?.signups ?? null;
+  return { signups: config.data?.signups ?? null, google: config.data?.googleSignIn === true };
 }
 
-function NewHere({ signups }: { signups: 'open' | 'invite' | null }) {
+function NewHere({ signups, google }: { signups: 'open' | 'invite' | null; google: boolean }) {
   if (signups === 'invite') {
     return (
       <p className="fine-print">
-        New here? Witness is invite-only for now. If your email has been invited, the same link creates your account.
+        New here? Witness is invite-only for now. If your email has been invited, {google ? 'either way' : 'the same link'} creates your account.
       </p>
     );
   }
   if (signups === 'open') {
-    return <p className="fine-print">New here? The same link creates your account. It is free and open source.</p>;
+    return <p className="fine-print">New here? {google ? 'Either way' : 'The same link'} creates your account. It is free and open source.</p>;
   }
   return null;
 }
@@ -36,7 +36,7 @@ export function SignIn() {
   useTitle('Sign in');
   const api = useApi();
   const id = useId();
-  const signups = useSignups();
+  const { signups, google } = useSignups();
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,8 +63,20 @@ export function SignIn() {
   return (
     <PublicPage className="container narrow auth">
       <Eyebrow>Sign in</Eyebrow>
-      <h1 className="display-sm">Sign in with your email.</h1>
-      <p className="lede">Use an email link to sign in. There is no password to remember.</p>
+      <h1 className="display-sm">{google ? 'Sign in to Witness.' : 'Sign in with your email.'}</h1>
+      <p className="lede">
+        {google ? 'Use your Google account or an email link.' : 'Use an email link to sign in.'} There is no password to remember.
+      </p>
+      {google && (
+        <div className="auth__google">
+          {/* A plain link: the Worker answers it, not this app. */}
+          <a className="btn btn--primary btn--block" href="/auth/google">
+            Continue with Google
+          </a>
+          <p className="fine-print">Google tells Witness your email address and nothing else.</p>
+          <p className="auth__or">Or get a link by email</p>
+        </div>
+      )}
       <form className="auth__form" onSubmit={submit} noValidate>
         <div className="field">
           <label htmlFor={`${id}-email`}>Email</label>
@@ -86,11 +98,11 @@ export function SignIn() {
             {error}
           </p>
         )}
-        <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
+        <button type="submit" className={`btn btn--block ${google ? 'btn--ghost' : 'btn--primary'}`} disabled={busy}>
           {busy ? 'Sending…' : 'Send the link'}
         </button>
       </form>
-      <NewHere signups={signups} />
+      <NewHere signups={signups} google={google} />
     </PublicPage>
   );
 }
@@ -102,7 +114,7 @@ export function CheckEmail() {
   const email = (state as { email?: unknown } | null)?.email;
   const address = typeof email === 'string' ? email : null;
   const [resent, setResent] = useState<'idle' | 'requested' | 'failed'>('idle');
-  const signups = useSignups();
+  const { signups } = useSignups();
 
   async function resend() {
     if (!address) return;

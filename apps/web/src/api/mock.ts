@@ -68,6 +68,7 @@ export interface MockOptions {
   signups?: PublicConfig['signups'];
   /** Whether the optional AI check is on (default false). */
   aiCheck?: boolean;
+  googleSignIn?: boolean;
   /**
    * How many things one search request reads (core reads up to 2,000). A page can then come
    * back empty with a cursor, meaning "nothing in these, more to read". Default: no bound.
@@ -136,7 +137,7 @@ function initialState(options: Required<Pick<MockOptions, 'seed' | 'signedIn' | 
   };
   return {
     // Like the hosted preview: invite-only, and no AI check.
-    config: { signups: 'invite', aiCheck: false },
+    config: { signups: 'invite', aiCheck: false, googleSignIn: false },
     signedIn: options.signedIn,
     me,
     items: seed ? sampleItems(now) : [],
@@ -191,6 +192,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   const state = initialState({ seed: options.seed ?? true, signedIn: options.signedIn ?? true, now });
   if (options.signups) state.config.signups = options.signups;
   if (options.aiCheck != null) state.config.aiCheck = options.aiCheck;
+  if (options.googleSignIn != null) state.config.googleSignIn = options.googleSignIn;
   const calls: MockCall[] = [];
 
   function route(method: string, url: URL, body: unknown): Response {

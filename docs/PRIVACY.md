@@ -53,7 +53,10 @@ make: a screenshot or photo is kept as the whole image you send, so a
 screenshot of a conversation keeps everyone's messages that are in it. Crop it
 to the kind part first.
 
-**Access tokens and sign-in links** are stored only as hashes.
+**Access tokens and sign-in links** are stored only as hashes. **Continue with
+Google**, where it is offered, tells your Witness your email address and nothing
+else, and keeps nothing from Google. Google learns that you signed in here. The
+email link does not involve Google.
 
 ## How encryption works, and its limits
 

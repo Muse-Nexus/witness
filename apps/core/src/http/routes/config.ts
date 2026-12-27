@@ -13,6 +13,8 @@ export interface PublicConfig {
   signups: 'open' | 'invite';
   /** The optional model judge (SAFETY §8) runs here: configured and given a key. */
   aiCheck: boolean;
+  /** "Continue with Google" is offered on the sign-in page. */
+  googleSignIn: boolean;
 }
 
 /** Short, so a changed setting shows within minutes. */
@@ -22,7 +24,7 @@ export const configApi = new Hono<HonoEnv>();
 
 configApi.get('/', (c) => {
   const cfg = c.get('cfg');
-  const body: PublicConfig = { signups: cfg.signups, aiCheck: cfg.judge !== 'none' };
+  const body: PublicConfig = { signups: cfg.signups, aiCheck: cfg.judge !== 'none', googleSignIn: cfg.googleClientId !== null };
   c.header('Cache-Control', `public, max-age=${PUBLIC_CONFIG_MAX_AGE_S}`);
   return c.json(body);
 });

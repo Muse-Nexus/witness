@@ -703,6 +703,19 @@ Changes and additions made while building `apps/core` (details in `apps/core/REA
   that browser; anywhere else it shows "Continue as a•••@example.com?" and the POST needs
   that click (`confirm=1`) or the cookie. An address that may not sign up logs a
   content-free `auth.signup_not_allowed` line.
+- **Google sign-in** (only with `GOOGLE_CLIENT_ID`; `googleSignIn` in `/api/v1/config`).
+  `GET /auth/google` sends the browser to Google with `response_type=id_token`,
+  `response_mode=form_post`, `scope=openid email`; there is no client secret and no access
+  token. `state` and `nonce` are hashes of one random value in the cookie `wit_google`
+  (path `/auth/google`, 10 minutes, `SameSite=None` because Google posts back from its own
+  site). `POST /auth/google/callback` checks the cookie, `state`, the RS256 signature
+  against Google's published keys, `iss`, `aud`, `nonce`, `exp`, `iat` and `email_verified`,
+  and is limited to 30 per hour per visitor. The address counts only when Google runs the
+  mailbox (`gmail.com`, or `hd` equal to its domain); any other gets "Use an email link".
+  An existing account signs in, by address, through `GET /auth/continue` (same site, so
+  the cookie for a waiting app is there). With no account the page asks before starting
+  one, using a normal one-time link token; invite-only still applies. Nothing from Google
+  is stored.
 - **Cookies** drop `Secure` only when `APP_URL` is plain-http localhost.
 - **Response shapes.** `GET /items` → `{items, nextCursor}` (item: `id, status,
   kind, quote, context, fromName, occurredAt, sourceType, sourceLabel, category,

@@ -18,7 +18,7 @@ describe('public config', () => {
   it('answers signed out, with a short cache and the usual API headers', async () => {
     const res = await call('/api/v1/config');
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ signups: 'open', aiCheck: false });
+    expect(await res.json()).toEqual({ signups: 'open', aiCheck: false, googleSignIn: false });
     expect(res.headers.get('Content-Type')).toContain('application/json');
     expect(res.headers.get('Cache-Control')).toBe(`public, max-age=${PUBLIC_CONFIG_MAX_AGE_S}`);
     expect(PUBLIC_CONFIG_MAX_AGE_S).toBeLessThanOrEqual(300);
@@ -48,7 +48,7 @@ describe('public config', () => {
     const settings: Partial<AppEnv> = { SIGNUPS: 'invite', ALLOWED_EMAILS: invited, WITNESS_JUDGE: 'anthropic', ANTHROPIC_API_KEY: 'sk-test-not-real' };
     const anonymous = await configWith(settings);
     const body = await anonymous.text();
-    expect(Object.keys(JSON.parse(body) as object).sort()).toEqual(['aiCheck', 'signups']);
+    expect(Object.keys(JSON.parse(body) as object).sort()).toEqual(['aiCheck', 'googleSignIn', 'signups']);
     for (const secret of [invited, 'example.com', 'sk-test', 'claude', 'localhost', 'witness@']) expect(body).not.toContain(secret);
 
     // Signed in, with a device key, or with a key that does not work: the same bytes, and no lookup of who it is.
