@@ -13,6 +13,8 @@ export type AppEnv = Omit<Env, 'EMAIL' | 'SOCIAL_FANOUT_URL'> & {
   WITNESS_PERSONAL_LIST_REVIEW?: string;
   /** Where Social Fanout runs, for people who host their own. Defaults to https://socialfanout.com. */
   SOCIAL_FANOUT_URL?: string;
+  /** Public OAuth client id for "Continue with Google". Absent: email links only. */
+  GOOGLE_CLIENT_ID?: string;
 };
 
 export type MailerKind = 'log' | 'cloudflare' | 'resend';
@@ -36,6 +38,8 @@ export interface Config {
   model: string;
   /** Origin of Social Fanout. Only the operator sets it: a person's key is sent here. */
   socialFanoutUrl: string;
+  /** OAuth client id for signing in with Google, or null when that is not offered. */
+  googleClientId: string | null;
   /** Cookies get `Secure` everywhere except plain-http localhost development. */
   secureCookies: boolean;
   /** GET /api/v1/dev/outbox exists only for the log mailer on localhost. */
@@ -118,6 +122,14 @@ function socialFanoutOrigin(value: string | undefined): string {
   return url.origin;
 }
 
+/** A Google client id is public, but a client secret pasted here by mistake must never be served. */
+function googleClientId(value: string | undefined): string | null {
+  const v = (value ?? '').trim();
+  if (v === '') return null;
+  if (!/^[0-9a-z-]+\.apps\.googleusercontent\.com$/.test(v)) throw new ConfigError('GOOGLE_CLIENT_ID must look like 1234-abc.apps.googleusercontent.com');
+  return v;
+}
+
 export function config(env: AppEnv): Config {
   let appUrl: URL;
   try {
@@ -148,6 +160,7 @@ export function config(env: AppEnv): Config {
     judge: judgeRequested === 'anthropic' && env.ANTHROPIC_API_KEY ? 'anthropic' : 'none',
     socialFanoutUrl: socialFanoutOrigin(env.SOCIAL_FANOUT_URL),
     model: (env.WITNESS_MODEL ?? '').trim() || 'claude-haiku-4-5',
+    googleClientId: googleClientId(env.GOOGLE_CLIENT_ID),
     secureCookies: !(local && appUrl.protocol === 'http:'),
     devOutbox: mailer === 'log' && local,
   };

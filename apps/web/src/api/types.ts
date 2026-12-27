@@ -152,6 +152,8 @@ export interface PublicConfig {
   signups: 'open' | 'invite';
   /** Whether the optional AI check for messages Witness is unsure about is on. */
   aiCheck: boolean;
+  /** Whether "Continue with Google" is offered on the sign-in page. */
+  googleSignIn: boolean;
 }
 
 export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';

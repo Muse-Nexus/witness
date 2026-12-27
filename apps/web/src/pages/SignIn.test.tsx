@@ -30,6 +30,19 @@ describe('Sign in', () => {
     expect(callsTo(mock, 'POST', '/api/v1/auth/start')).toHaveLength(0);
   });
 
+  it('offers Google first where it is set up, and keeps the email link', async () => {
+    renderApp('/signin', { signedIn: false, signups: 'open', googleSignIn: true });
+    expect(await screen.findByRole('link', { name: 'Continue with Google' })).toHaveAttribute('href', '/auth/google');
+    expect(screen.getByRole('button', { name: 'Send the link' })).toBeInTheDocument();
+    expect(screen.getByText(/New here\? Either way creates your account/)).toBeInTheDocument();
+  });
+
+  it('does not mention Google where it is not set up', async () => {
+    renderApp('/signin', { signedIn: false });
+    await screen.findByText(/invite-only for now/);
+    expect(screen.queryByText(/Google/)).toBeNull();
+  });
+
   it('says plainly when sign-ups are invite-only', async () => {
     renderApp('/signin', { signedIn: false });
     expect(await screen.findByText(/Witness is invite-only for now/)).toBeInTheDocument();

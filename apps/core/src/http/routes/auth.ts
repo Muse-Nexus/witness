@@ -17,6 +17,7 @@ import { z } from 'zod';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { hashToken, newToken, randomBytes, base64UrlEncode, sha256Hex } from '../../crypto.js';
 import { appLink } from '../../env.js';
+import { GOOGLE_AUTH_URL, verifyGoogleIdToken } from '../../google.js';
 import { createMailer } from '../../mail/index.js';
 import { consumeMagicLink, createMagicLink, createSession, deleteSession, peekMagicLink } from '../../store/auth.js';
 import { hitRateLimit } from '../../store/ratelimit.js';
@@ -157,6 +158,26 @@ function expiredLinkPage(c: AppContext) {
   );
 }
 
+function inviteOnlyPage(c: AppContext) {
+  return htmlPage(
+    c,
+    {
+      title: 'Invite-only for now',
+      eyebrow: 'Sign in',
+      heading: 'Witness is invite-only for now',
+      paragraphs: ['Your email is not on the invite list yet. If you expected to be on it, ask the person who runs this Witness.'],
+    },
+    403,
+  );
+}
+
+async function startSession(c: AppContext, userId: string): Promise<void> {
+  const now = c.get('now');
+  const session = newToken('wit_sess_');
+  await createSession(c.env.DB, { idHash: await hashToken(session), userId, now, expiresAt: now + SESSION_TTL_MS });
+  setSessionCookie(c, session);
+}
+
 /** True when this browser holds the pre-auth cookie the link was made for. */
 async function sameBrowser(c: AppContext, nonceHash: string | null): Promise<boolean> {
   const nonce = getCookie(c, PREAUTH_COOKIE);
@@ -217,27 +238,133 @@ authPages.post('/callback', async (c) => {
     if (!mayCreateAccount(c, email)) {
       // Only reachable with a link from this person's own inbox (the invite list changed after
       // it was sent), so saying the address is not invited tells nobody else anything.
-      return htmlPage(
-        c,
-        {
-          title: 'Invite-only for now',
-          eyebrow: 'Sign in',
-          heading: 'Witness is invite-only for now',
-          paragraphs: ['Your email is not on the invite list yet. If you expected to be on it, ask the person who runs this Witness.'],
-        },
-        403,
-      );
+      return inviteOnlyPage(c);
     }
     user = await createUser(db, { email, timezone: 'UTC', now });
     firstSignIn = true;
   }
 
-  const session = newToken('wit_sess_');
-  await createSession(db, { idHash: await hashToken(session), userId: user.id, now, expiresAt: now + SESSION_TTL_MS });
-  setSessionCookie(c, session);
+  await startSession(c, user.id);
   // Signed in to connect an app: back to that app's connect page, where the person still decides.
   const back = takeOAuthReturn(c);
   if (back !== null) return c.redirect(back, 303);
   return c.redirect(firstSignIn ? '/app/setup' : '/app', 303);
 });
 
+// ---------------------------------------------------------------------------
+// Sign in with Google: /auth/google (SPEC §8)
+// ---------------------------------------------------------------------------
+
+/** Ties Google's answer to the browser that asked. Google posts back from its own site, so SameSite=None. */
+export const GOOGLE_COOKIE = 'wit_google';
+const GOOGLE_TTL_S = 10 * 60;
+
+/** The two values sent to Google, both from the one random value only this browser holds. */
+async function googleRequest(secret: string): Promise<{ state: string; nonce: string }> {
+  return { state: await sha256Hex(`state|${secret}`), nonce: await sha256Hex(`nonce|${secret}`) };
+}
+
+function googleFailedPage(c: AppContext, status: 400 | 502 = 400) {
+  return htmlPage(
+    c,
+    {
+      title: 'Google sign-in did not finish',
+      eyebrow: 'Sign in',
+      heading: 'Google sign-in did not finish.',
+      paragraphs: ['You are not signed in. Try again, or use an email link instead.'],
+      links: [
+        { href: '/auth/google', label: 'Try Google again' },
+        { href: '/signin', label: 'Use an email link' },
+      ],
+    },
+    status,
+  );
+}
+
+authPages.get('/google', async (c) => {
+  const cfg = c.get('cfg');
+  if (!cfg.googleClientId) return c.redirect('/signin', 303);
+  const secret = base64UrlEncode(randomBytes(32));
+  setCookie(c, GOOGLE_COOKIE, secret, { httpOnly: true, secure: true, sameSite: 'None', path: '/auth/google', maxAge: GOOGLE_TTL_S });
+  const url = new URL(GOOGLE_AUTH_URL);
+  url.search = new URLSearchParams({
+    client_id: cfg.googleClientId,
+    redirect_uri: appLink(cfg, '/auth/google/callback'),
+    response_type: 'id_token',
+    response_mode: 'form_post',
+    // The address, and nothing else in the account.
+    scope: 'openid email',
+    prompt: 'select_account',
+    ...(await googleRequest(secret)),
+  }).toString();
+  return c.redirect(url.toString(), 303);
+});
+
+// No Origin check: this comes from Google's site. The cookie, state and nonce stand in for it.
+authPages.post('/google/callback', async (c) => {
+  const cfg = c.get('cfg');
+  if (!cfg.googleClientId) return c.redirect('/signin', 303);
+  const secret = getCookie(c, GOOGLE_COOKIE);
+  deleteCookie(c, GOOGLE_COOKIE, { path: '/auth/google', secure: true, sameSite: 'None' });
+  const form = await c.req.parseBody();
+  if (!secret) return googleFailedPage(c);
+  const { state, nonce } = await googleRequest(secret);
+  if (form.state !== state) return googleFailedPage(c);
+  // They chose Cancel at Google.
+  if (form.error === 'access_denied') return c.redirect('/signin', 303);
+  if (typeof form.id_token !== 'string') return googleFailedPage(c);
+
+  const db = c.env.DB;
+  const now = c.get('now');
+  const hit = await hitRateLimit(db, { key: `auth-google-ip:${await c.get('keyring').rateLimitKeyFor(`ip|${clientIp(c)}`)}`, limit: 30, windowMs: 60 * 60 * 1000, now });
+  if (!hit.allowed) throw rateLimited(hit.retryAfterMs / 1000);
+
+  let who;
+  try {
+    who = await verifyGoogleIdToken(form.id_token, { clientId: cfg.googleClientId, nonce, now });
+  } catch (error) {
+    console.error(JSON.stringify({ event: 'auth.google_unreachable', error: error instanceof Error ? error.name : 'unknown' }));
+    return googleFailedPage(c, 502);
+  }
+  if (!who) return googleFailedPage(c);
+  if (!who.runsMailbox) {
+    return htmlPage(
+      c,
+      {
+        title: 'Use an email link',
+        eyebrow: 'Sign in',
+        heading: 'Use an email link for this address.',
+        paragraphs: [`Google does not run the mailbox for ${maskedEmail(who.email)}, so it cannot show that the address is still yours. A link sent there can.`],
+        links: [
+          { href: '/signin', label: 'Get an email link' },
+          { href: '/auth/google', label: 'Use a different Google account' },
+        ],
+      },
+      403,
+    );
+  }
+
+  const user = await getUserByEmail(db, who.email);
+  if (user) {
+    await startSession(c, user.id);
+    // One more step on our own site: the cookie that says which app was waiting is not sent with Google's post.
+    return c.redirect('/auth/continue', 303);
+  }
+  if (!mayCreateAccount(c, who.email)) return inviteOnlyPage(c);
+  // Never a new, empty Witness by surprise: many people have more than one Google account.
+  // Their address is proven, so the usual one-time token carries it to their click.
+  const token = newToken('wit_link_');
+  await createMagicLink(db, { tokenHash: await hashToken(token), email: who.email, expiresAt: now + MAGIC_LINK_TTL_MS });
+  const masked = maskedEmail(who.email);
+  return htmlPage(c, {
+    title: 'New here?',
+    eyebrow: 'Sign in',
+    heading: `There is no Witness for ${masked} yet.`,
+    paragraphs: ['If you already have one, it uses a different email address. Go back and choose that one. Otherwise, you can start here.'],
+    form: { action: '/auth/callback', button: `Start one with ${masked}`, hidden: { token, confirm: '1' } },
+    links: [{ href: '/auth/google', label: 'Use a different Google account' }],
+  });
+});
+
+/** Where a finished Google sign-in goes: the app that was waiting to be connected, or Witness. */
+authPages.get('/continue', (c) => c.redirect(takeOAuthReturn(c) ?? '/app', 303));

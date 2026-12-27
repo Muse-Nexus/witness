@@ -112,9 +112,17 @@ Set these `vars` in `apps/core/wrangler.jsonc`:
 | `ALLOWED_EMAILS` | `you@example.com,friend@example.com` | Used when `SIGNUPS` is `invite` |
 | `WITNESS_JUDGE` | `none` or `anthropic` | Optional model judge; defaults to `none` |
 | `WITNESS_MODEL` | `claude-haiku-4-5` | Model for the judge |
+| `GOOGLE_CLIENT_ID` | `1234-abc.apps.googleusercontent.com` | Optional. Adds **Continue with Google** to the sign-in page (see below). It is public, not a secret |
 | `SOCIAL_FANOUT_URL` | `https://socialfanout.com` | Where Social Fanout runs. A person's Social Fanout key is sent here once, so change it only if you host your own |
 
 For a personal instance, use `SIGNUPS=invite`.
+
+**Sign in with Google (optional).** In the [Google Cloud console](https://console.cloud.google.com/auth/clients),
+create an OAuth client of type **Web application** with one authorized redirect
+URI, `<APP_URL>/auth/google/callback`, and put its client ID in
+`GOOGLE_CLIENT_ID`. Witness never uses the client secret, so do not store it.
+Publish the app under **Audience** so people outside your test list can use it;
+Witness asks only for the email address, which needs no Google review.
 
 Set `APP_URL` and `MAILER` **before the first deploy**. The shipped
 `APP_URL=http://localhost:8787` and `MAILER=log` are local-only: while either is
