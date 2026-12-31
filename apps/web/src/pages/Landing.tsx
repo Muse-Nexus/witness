@@ -23,16 +23,16 @@ const EXAMPLE: QuoteCardItem = {
 };
 
 // Fictional too. Each sits on its person's paper, like any note: nothing marks the rough one,
-// because the point is that nothing has to.
+// because the point is that nothing has to. (No orange paper here: the band behind is orange.)
 const NOTES = [
   { from: 'Ben', words: 'You made my whole week.' },
   { from: 'Theo', words: 'So glad you were there.' },
   { from: 'Dana', words: 'I trust you with this.' },
-  { from: 'June', words: 'Best soup I ever had.' },
-  { from: 'Eli', words: 'You could have done better.' },
-  { from: 'Jo', words: 'You always make me laugh.' },
-  { from: 'Mia', words: 'Thank you for listening.' },
-  { from: 'Marcus', words: 'I learned that from you.' },
+  { from: 'Noa', words: 'Best soup I ever had.' },
+  { from: 'Mia', words: 'You could have done better.' },
+  { from: 'Dad', words: 'You always make me laugh.' },
+  { from: 'Eli', words: 'Thank you for listening.' },
+  { from: 'Jo', words: 'I learned that from you.' },
 ];
 
 export function Landing() {
