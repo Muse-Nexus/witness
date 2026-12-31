@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, useLocation } from '../app/router';
 import { useOptionalSession } from '../app/sessionContext';
 import { LINKS } from '../lib/links';
+import { useLightOnly } from '../lib/theme';
 import { Wordmark } from './Brand';
 
 function NavLink({ to, children }: { to: string; children: ReactNode }) {
@@ -142,6 +143,7 @@ export function PublicPage({
   block?: Paint;
   top?: ReactNode;
 }) {
+  useLightOnly();
   return (
     <div className="page page--public" data-top={top ? block : undefined}>
       <SkipLink />

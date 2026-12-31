@@ -76,7 +76,8 @@ Heavily branded Muse Nexus. Match https://musenexus.studio.
 - Tagline: **A witness to your life.**
 - Sub-line: *Witness quietly keeps the real, kind things people say and do for
   you, and emails you one on the days you choose.*
-- Palette (CSS custom properties; light is the default, dark follows the device):
+- Palette (CSS custom properties; the public pages are always light; in the signed-in
+  app light is the default and dark follows the device):
   - `--coral` `#ff8379` · `--aqua` `#85ced1` · `--orange-pop` `#ff9a3c` ·
     `--illuminating` `#f5df4d` · `--seafoam` `#a8ddbd`
   - words are `--lagoon` `#123b40` on a `#f6fbf9` page. Dark mode is deep lagoon
