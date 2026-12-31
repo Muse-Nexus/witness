@@ -361,7 +361,7 @@ try {
     await page.waitForText('988');
     const text = await page.eval('document.body.textContent');
     assert(/muse nexus/i.test(text) && text.includes('Witness'), 'wordmark: Muse Nexus Witness');
-    assert(text.includes('A witness to your life.'), 'tagline');
+    assert(text.includes("People tell you nice things all the time. Here’s proof."), 'headline');
     assert(/call or text\s*988/.test(text) && text.includes('findahelpline.com'), 'crisis line in the footer');
     const fonts = await page.eval(`getComputedStyle(document.querySelector('h1') ?? document.body).fontFamily`);
     assert(/Fraunces/.test(fonts), `display type is Fraunces (${fonts})`);

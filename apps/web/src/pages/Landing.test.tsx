@@ -9,7 +9,7 @@ describe('Landing', () => {
     expect(home.length).toBeGreaterThan(0);
     expect(home[0]).toHaveTextContent('Muse Nexus');
     expect(home[0]).toHaveTextContent('Witness.');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('A witness to your life.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("People tell you nice things all the time. Here’s proof.");
     expect(
       screen.getByText('Witness saves the kind things people say to you, and emails you one on the days you choose.'),
     ).toBeInTheDocument();
