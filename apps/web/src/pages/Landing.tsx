@@ -49,7 +49,7 @@ export function Landing() {
           <div className="hero__text">
             <Eyebrow>Muse Nexus Witness · Free</Eyebrow>
             <h1 id="hero-title" className="display">
-              A witness to <span className="hero__line">your life.</span>
+              People tell you nice things all the time. <span className="hero__line">Here’s proof.</span>
             </h1>
             <p className="lede hero__lede">
               Witness saves the kind things people say to you, and emails you one on the days you choose.

@@ -17,7 +17,7 @@ const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 const work = join(root, 'node_modules/.prerender');
 const SITE = (process.env.WITNESS_SITE_URL || 'https://witness.musenexus.studio').replace(/\/+$/, '');
-const IMAGE_ALT = 'Muse Nexus Witness. A witness to your life. An example of a kept message on a paper note.';
+const IMAGE_ALT = "Muse Nexus Witness. People tell you nice things all the time. Here’s proof. An example of a kept message on a paper note.";
 
 await build({
   root,

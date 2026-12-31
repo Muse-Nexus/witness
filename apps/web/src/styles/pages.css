@@ -58,6 +58,9 @@
 
 .hero .display {
   margin-top: 1.25rem;
+  font-size: clamp(2.375rem, 1.55rem + 3.4vw, 4.5rem);
+  line-height: 1.02;
+  text-wrap: balance;
 }
 
 .hero__line {
