@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Turn the built web app into real pages, after `vite build` (part of `bun run build`):
 //
-//   /, /try, /safety, /privacy   their own words, title, description, link preview and structured data
+//   /, /how, /safety, /privacy   their own words, title, description, link preview and structured data
 //   /signin                      its own words, kept out of search
 //   /app…, /check-email          an empty page the app fills in, kept out of search
 //   404.html                     what any other address gets, with a 404 status
@@ -91,6 +91,12 @@ function write(name, head, body, path) {
   if (/<script/i.test(body)) throw new Error(`${name}: the page came out with an inline script, which the content security policy refuses`);
   let html = replaceOnce(shell, '<title>Muse Nexus Witness</title>', head);
   html = replaceOnce(html, '<div id="root"></div>', body ? `<div id="root" data-page="${escape(path)}">${body}</div>` : '<div id="root"></div>');
+  // Pages with words in them are the public ones, and those are always light (src/lib/theme.ts).
+  if (body) {
+    html = replaceOnce(html, '<html lang="en">', '<html lang="en" data-theme="light">');
+    html = replaceOnce(html, 'name="color-scheme" content="light dark"', 'name="color-scheme" content="light"');
+    html = replaceOnce(html, 'media="(prefers-color-scheme: dark)"', 'media="not all"');
+  }
   const file = join(dist, name);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);

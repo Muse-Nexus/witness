@@ -76,7 +76,8 @@ Heavily branded Muse Nexus. Match https://musenexus.studio.
 - Tagline: **A witness to your life.**
 - Sub-line: *Witness quietly keeps the real, kind things people say and do for
   you, and emails you one on the days you choose.*
-- Palette (CSS custom properties; light is the default, dark follows the device):
+- Palette (CSS custom properties; the public pages are always light; in the signed-in
+  app light is the default and dark follows the device):
   - `--coral` `#ff8379` · `--aqua` `#85ced1` · `--orange-pop` `#ff9a3c` ·
     `--illuminating` `#f5df4d` · `--seafoam` `#a8ddbd`
   - words are `--lagoon` `#123b40` on a `#f6fbf9` page. Dark mode is deep lagoon
@@ -1095,18 +1096,20 @@ counts describe setup, never the person.
 
 React 19 + Vite, plain CSS with the §4 tokens (no CSS framework), tiny client
 router (History API). Talks only to the same-origin core API. The build writes every
-route to its own HTML file (`scripts/prerender.mjs`): the public pages (`/`, `/try`,
+route to its own HTML file (`scripts/prerender.mjs`): the public pages (`/`, `/how`,
 `/safety`, `/privacy`) with their words, title, description and link preview in the
 HTML and in `sitemap.xml`; every other route marked `noindex`. An address with no
 route is a 404. Routes:
 
-- `/` public landing: wordmark, tagline, 3 short beats (It keeps the real things ·
-  It comes to you · It's yours: private, open source, self-hostable), a sample
-  evidence card clearly labeled "Example", CTA "Start", links to GitHub, Safety,
-  Privacy, Self-host. Crisis line in footer.
-  Then six plain questions ("Is it like a smile file or a compliment jar?").
-- `/try` no account: paste a message or pick a sample, and the rules-only detector, in
-  the browser, shows what Witness would keep. Nothing is sent or saved.
+- `/` public landing, short on purpose: it shows the idea and leaves the explaining to
+  `/how`. Wordmark, tagline, CTA "Start"; one made-up message as it was sent, as it is
+  kept (a sample card clearly labeled "Example") and as it comes back; eight made-up notes,
+  one of them rough, with one published finding on negativity bias and its source; who made
+  it and why; the crisis line, in the page and in the footer.
+- `/how` the longer answer: 3 short beats (It keeps the real things · It comes to you ·
+  It's yours: private, open source, self-hostable), where kind words can come from, and six
+  plain questions ("Is it like a smile file or a compliment jar?"). `/try` is gone and
+  redirects to `/` (`apps/web/public/_redirects`).
 - `/signin` email → "Check your email". A signed-out visit to `/app/maybe`,
   `/app/setup` or `/app/settings` keeps that page (and its `step`, nothing else) in
   this browser's `localStorage` for 15 minutes, the life of a sign-in link; the first

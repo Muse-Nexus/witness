@@ -319,7 +319,7 @@ try {
     const titles = new Set();
     for (const [path, words] of [
       ['/', 'emails you one on the days you'],
-      ['/try', 'See what Witness would keep.'],
+      ['/how', 'Set it up once, on a good day.'],
       ['/safety', 'It never argues with pain'],
       ['/privacy', 'What it never does'],
     ]) {
@@ -341,7 +341,7 @@ try {
     assert((sitemap.match(/<loc>/g) ?? []).length === 4, 'the sitemap lists the public pages');
     assert((await (await fetch(`${ORIGIN}/robots.txt`)).text()).includes('Sitemap: https://witness.musenexus.studio/sitemap.xml'), 'robots.txt names the sitemap');
     // React must take each page over as it is: a difference is an error in the console.
-    for (const path of ['/try', '/safety', '/privacy', '/signin']) {
+    for (const path of ['/how', '/safety', '/privacy', '/signin']) {
       await page.goto(`${ORIGIN}${path}`);
       await page.waitForText('988');
       page.assertClean(path);
@@ -351,9 +351,9 @@ try {
     await page.click('Sign in');
     await page.waitForText('Sign in with your email.');
     assert((await page.eval(`document.head.querySelectorAll('[data-head]').length + ':' + document.querySelector('meta[name=robots]')?.content`)) === '0:noindex', 'sign-in, reached by a link, is kept out of search');
-    await page.goto(`${ORIGIN}/try`);
-    await page.click('A thank-you text');
-    await page.waitForText('Witness would keep this.');
+    // Old links to the try page, which is gone, open the front page.
+    const old = await fetch(`${ORIGIN}/try`, { redirect: 'manual' });
+    assert(old.status === 301 && new URL(old.headers.get('location'), ORIGIN).pathname === '/', `/try opens the front page (${old.status})`);
   });
 
   await step('a. landing page: brand, crisis line, no console errors or CSP violations', async () => {

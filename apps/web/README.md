@@ -65,7 +65,8 @@ never black; Fraunces for display and for every quoted word (italic, with a larg
 mark), Inter for the interface; one person's words always on the same paper
 (`src/lib/noteColor.ts`); hairline rules; lots of space. Copy is calm, plain and
 second person, with no exclamation marks and nothing that tells anyone how to feel.
-Append `?theme=light` or `?theme=dark` to any URL to pin a theme.
+The public pages are always light. In the signed-in app, append `?theme=light` or `?theme=dark` to
+a URL to pin a theme.
 
 ## Images
 
