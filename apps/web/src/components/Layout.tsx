@@ -28,10 +28,7 @@ export function SiteHeader() {
       <div className="container site-header__inner">
         <Wordmark />
         <nav className="nav nav--public" aria-label="Main">
-          <Link to="/#how" className="nav__link nav__link--wide">
-            How it works
-          </Link>
-          <NavLink to="/try">Try it</NavLink>
+          <NavLink to="/how">How it works</NavLink>
           <NavLink to="/safety">Safety</NavLink>
           <NavLink to="/privacy">Privacy</NavLink>
           <a className="nav__link nav__link--wide" href={LINKS.repo} rel="noopener noreferrer">
@@ -82,7 +79,7 @@ export function Footer() {
         <div className="site-footer__top">
           <Wordmark />
           <nav className="site-footer__links" aria-label="Footer">
-            <Link to="/try">Try it</Link>
+            <Link to="/how">How it works</Link>
             <Link to="/safety">Safety</Link>
             <Link to="/privacy">Privacy</Link>
             <a href={LINKS.selfHost} rel="noopener noreferrer">

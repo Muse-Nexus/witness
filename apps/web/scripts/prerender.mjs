@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Turn the built web app into real pages, after `vite build` (part of `bun run build`):
 //
-//   /, /try, /safety, /privacy   their own words, title, description, link preview and structured data
+//   /, /how, /safety, /privacy   their own words, title, description, link preview and structured data
 //   /signin                      its own words, kept out of search
 //   /app…, /check-email          an empty page the app fills in, kept out of search
 //   404.html                     what any other address gets, with a 404 status

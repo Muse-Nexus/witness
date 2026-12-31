@@ -73,45 +73,100 @@
   margin-top: 2.25rem;
 }
 
-/* What arrives: the subject line, then the note. */
-.arrival {
-  width: 100%;
-  max-width: 470px;
-  justify-self: end;
-}
-
-.delivery-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 0.9rem;
-  color: var(--fg-muted);
-  font-size: 0.875rem;
-}
-
-.delivery-chip__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--coral);
-}
-
 .section {
   padding-top: var(--section);
 }
 
-.section__head {
+/* One message, three times: sent, kept, back again. */
+.story {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 2.5rem clamp(2rem, 6vw, 6rem);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin-block: 0;
+  list-style: none;
 }
 
-.section__intro {
-  margin-top: 1.5rem;
-  max-width: 30rem;
+.story__step {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.story__scene {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  min-height: 21rem;
+  padding: clamp(1.25rem, 2.4vw, 2rem);
+  border-radius: var(--radius-lg);
+  background: var(--block-coral);
+}
+
+.story__step:nth-child(2) .story__scene {
+  background: var(--block-yellow);
+}
+
+.story__step:nth-child(3) .story__scene {
+  background: var(--block-aqua);
+}
+
+.story__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.story .quote-card--example {
+  padding: 1.25rem 1.4rem;
+}
+
+.story .quote-card--example .quote-card__quote p {
+  font-size: 1.375rem;
+}
+
+.bubble {
+  padding: 1rem 1.25rem 1.1rem;
+  border-radius: 1.5rem 1.5rem 1.5rem 0.35rem;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  box-shadow: var(--shadow-card);
+}
+
+.bubble__who {
+  display: block;
+  margin-bottom: 0.25rem;
   color: var(--fg-muted);
-  font-size: 1.0625rem;
+  font-size: 0.8125rem;
+}
+
+.inbox {
+  padding: 1.1rem 1.25rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--shadow-card);
+}
+
+.inbox__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--fg-muted);
+  font-size: 0.8125rem;
+}
+
+.inbox__subject {
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+.inbox__words {
+  margin-top: 0.35rem;
+  color: var(--fg-muted);
 }
 
 .beats {
@@ -146,6 +201,70 @@
 
 .beat p {
   margin-top: 0.875rem;
+  color: var(--fg-muted);
+}
+
+/* Eight notes, one of them rough, and one finding. */
+.science {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3.25rem);
+}
+
+.science .display-md {
+  max-width: 21ch;
+}
+
+.science__notes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.6vw, 1.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.science__note {
+  display: grid;
+  align-items: center;
+  min-height: 9.5rem;
+  padding: 1.25rem;
+  border-radius: 4px;
+  background: var(--note);
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: clamp(1.1875rem, 1rem + 0.7vw, 1.5rem);
+  line-height: 1.25;
+  box-shadow: var(--shadow-card);
+  transform: rotate(-1.4deg);
+}
+
+.science__note:nth-child(even) {
+  transform: rotate(1.1deg);
+}
+
+.science__note:nth-child(3n) {
+  transform: rotate(-0.4deg) translateY(0.35rem);
+}
+
+.science__fact {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 0.5rem clamp(2rem, 6vw, 6rem);
+  font-size: 1.1875rem;
+}
+
+.science__finding {
+  grid-row: span 2;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  line-height: 1.1;
+}
+
+.science__source {
+  font-size: 0.875rem;
+}
+
+.science__source a {
   color: var(--fg-muted);
 }
 
@@ -281,17 +400,11 @@
   text-align: center;
 }
 
-.link-row {
-  grid-column: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 2rem;
-}
-
 @media (max-width: 900px) {
-  .section__head,
+  .story,
   .band__grid,
-  .honest {
+  .honest,
+  .science__fact {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -325,12 +438,26 @@
     align-items: stretch;
   }
 
-  .arrival {
-    justify-self: start;
+  .story {
+    gap: 2.75rem;
   }
 
-  .link-row {
-    grid-column: 1;
+  .story__step {
+    gap: 1rem;
+  }
+
+  .story__scene {
+    min-height: 0;
+    padding-block: 2.25rem;
+  }
+
+  .science__notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .science__note {
+    min-height: 7.5rem;
+    padding: 1rem;
   }
 
   .beats {
@@ -1415,79 +1542,17 @@
   color: var(--fg);
 }
 
-/* Try it, no account ------------------------------------------------------ */
+/* How it works ------------------------------------------------------------ */
 
-.try-page {
-  padding-bottom: var(--section);
+.how-page__top {
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
 }
 
-.try-page__top {
-  max-width: 44rem;
-}
-
-.try-page__top .lede {
-  margin-top: 1rem;
-}
-
-/* Half on the colour, like the box on Bring in. */
-.try-page__desk {
-  position: relative;
+.how-page__end {
   display: grid;
+  justify-items: start;
   gap: 2rem;
-  margin-top: -2.25rem;
-  padding: 1.5rem;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-}
-
-@media (min-width: 60rem) {
-  .try-page__desk {
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    min-height: 24rem;
-    padding: 2.25rem;
-  }
-}
-
-.try-page__form {
-  display: grid;
-  align-content: start;
-  gap: 1.25rem;
-}
-
-.try-page__samples {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.try-page__result h2 {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 500;
-}
-
-.try-page__result p + .quote-card,
-.try-page__result h2 + p {
-  margin-top: 0.6rem;
-}
-
-.try-page__result .quote-card {
-  margin-top: 1.25rem;
-}
-
-.try-page__hint {
-  color: var(--fg-muted);
-}
-
-.try-page__about {
-  max-width: 44rem;
-  margin-top: 3rem;
+  padding-block: clamp(3rem, 6vw, 4.5rem) 0;
 }
 
 /* Bring in a chat or a transcript ---------------------------------------- */
@@ -1612,13 +1677,18 @@
   gap: 1.5rem 4rem;
 }
 
-.why__body {
-  max-width: 38rem;
-  font-size: 1.125rem;
+.why__photo {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  filter: var(--photo-filter);
 }
 
-.why__body p + p {
-  margin-top: 1rem;
+.why__body {
+  display: grid;
+  gap: 1rem;
+  max-width: 38rem;
+  font-size: 1.1875rem;
 }
 
 .why__who {
@@ -1629,7 +1699,7 @@
 @media (min-width: 900px) {
   .why {
     grid-template-columns: 1fr 1fr;
-    align-items: start;
+    align-items: center;
   }
 }
 

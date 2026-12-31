@@ -22,6 +22,8 @@ export const LINKS = {
   socialFanout: 'https://socialfanout.com',
   musa: 'https://bookmusa.com',
   choros: 'https://choros.dev',
+  // The finding on the front page.
+  negativityStudy: 'https://doi.org/10.1073/pnas.1908369116',
   crisisUS: 'https://988lifeline.org',
   crisisWorld: 'https://findahelpline.com',
 } as const;

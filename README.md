@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://witness.musenexus.studio"><b>Open Witness</b></a> ·
-  <a href="https://witness.musenexus.studio/try">Try it, no account</a> ·
+  <a href="https://witness.musenexus.studio/how">How it works</a> ·
   <a href="docs/guides">Guides</a> ·
   <a href="docs/SELF_HOSTING.md">Run your own</a> ·
   <a href="docs/SAFETY.md">Safety</a>

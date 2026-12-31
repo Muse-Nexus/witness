@@ -8,8 +8,8 @@ What it takes in: forwarded email (Gmail, Outlook, iCloud), iPhone texts and scr
 
 ## Pages
 
-- [What Witness is](https://witness.musenexus.studio/): how it works, what it takes in, common questions
-- [Try it](https://witness.musenexus.studio/try): check a message in the browser, no account
+- [What Witness is](https://witness.musenexus.studio/): the idea, shown on one page
+- [How it works](https://witness.musenexus.studio/how): what it takes in, common questions
 - [Safety](https://witness.musenexus.studio/safety): the rules it keeps
 - [Privacy](https://witness.musenexus.studio/privacy): what it keeps, how it is encrypted, where it lives
 

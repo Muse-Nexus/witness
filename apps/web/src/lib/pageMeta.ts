@@ -12,10 +12,10 @@ export const PAGE_META = {
     description:
       'Witness saves the kind texts, emails and chats people send you, word for word, and emails you one on the days you choose. Free and open source.',
   },
-  '/try': {
-    title: `Try it: see what Witness would keep · ${BRAND}`,
+  '/how': {
+    title: `How it works: keep kind texts and emails · ${BRAND}`,
     description:
-      'Paste a message, or pick a sample, and see what Witness would keep from it, word for word. It runs in your browser. No account, and nothing is sent or saved.',
+      'Set Witness up once. It keeps kind texts, emails, chats and photos in the exact words people used, and emails you one on the days you choose. Common questions, answered.',
   },
   '/safety': {
     title: `Safety: the rules Witness keeps · ${BRAND}`,
